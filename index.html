@@ -1371,6 +1371,29 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
    const coins=[...new Set(S.assets.filter(a=>a.type==="crypto").map(a=>a.coin||"bitcoin"))].join(",");
    const r=await fetch("https://api.coingecko.com/api/v3/simple/price?ids="+coins+"&vs_currencies=idr");if(!r.ok)return;const j=await r.json();localStorage.setItem("dm_cg",JSON.stringify(j));localStorage.setItem("dm_cg_t",Date.now());nwUI()}catch(e){}}
   setInterval(()=>{try{nwUI()}catch(e){}},2500); setTimeout(()=>{try{nwFetch()}catch(e){}},12000); setInterval(()=>{try{nwFetch()}catch(e){}},900000);
+  /* 👥 patungan & split bill (Supabase) */
+  function socAnchor(){if(!document.getElementById("socc")){const an=document.querySelector('[data-x="ocr"]');const card=an?an.closest(".card"):null;if(!card)return null;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="socc"></div>')}return document.getElementById("socc")}
+  async function socLoad(){const g=JSON.parse(localStorage.getItem("dm_group")||"null");if(!g)return null;const r=await sb.from("dm_groups").select("id,code,name").eq("id",g.id).maybeSingle();if(!r.data){localStorage.removeItem("dm_group");return null}
+   const ms=await sb.from("dm_group_members").select("email,name").eq("group_id",g.id);const tx=await sb.from("dm_group_tx").select("id,payer,amt,note,date,splits").eq("group_id",g.id).order("date",{ascending:false}).limit(30);
+   return{...r.data,members:ms.data||[],tx:tx.data||[]}}
+  async function socUI(){try{if(typeof S==="undefined"||!S)return;const u=await sbUser();if(!u)return;const c=socAnchor();if(!c)return;
+   const g=await socLoad();if(!g){c.innerHTML='<h2>👥 Patungan & split bill</h2><div class="sub" style="margin-bottom:8px">Bikin grup bareng teman, catat jajan/kas bersama, siapa berapa otomatis.</div><button class="btn pri" data-soc="new">+ Buat grup</button> <button class="btn" data-soc="join">Gabung pakai kode</button>';
+    c.querySelector('[data-soc="new"]').onclick=()=>ask("👥 Buat grup patungan","Nama grup","",async nm=>{nm=(nm||"").trim();if(!nm)return;const code=Math.random().toString(36).slice(2,7).toUpperCase();const em=(u.email||"").toLowerCase();
+     const r=await sb.from("dm_groups").insert({code,name:nm,owner_email:em}).select().single();if(r.error)return toast("Gagal: "+r.error.message);
+     await sb.from("dm_group_members").insert({group_id:r.data.id,email:em,name:(S.ownerName||em.split("@")[0])});localStorage.setItem("dm_group",JSON.stringify(r.data));render();toast("Grup dibuat! Kode: "+code)});
+    c.querySelector('[data-soc="join"]').onclick=()=>ask("Gabung grup","Kode grup","",async cd=>{cd=(cd||"").trim().toUpperCase();if(!cd)return;const r=await sb.from("dm_groups").select().eq("code",cd).maybeSingle();if(!r.data)return toast("Kode tidak ditemukan");
+     const em=(u.email||"").toLowerCase();await sb.from("dm_group_members").insert({group_id:r.data.id,email:em,name:(S.ownerName||em.split("@")[0])});localStorage.setItem("dm_group",JSON.stringify(r.data));render();toast("Gabung grup: "+r.data.name)});return}
+   const bal={};g.members.forEach(m=>bal[m.email]=0);g.tx.forEach(t=>{const parts=(t.splits&&t.splits.length?t.splits:g.members.map(m=>m.email));const sh=(+t.amt)/Math.max(1,parts.length);parts.forEach(e=>{if(bal[e]!==undefined)bal[e]-=sh});if(bal[t.payer]!==undefined)bal[t.payer]+=(+t.amt)});
+   const em=(u.email||"").toLowerCase();const rows=g.tx.map(t=>"<div class='row'><span>"+esc(t.note||"patungan")+" — "+esc(t.payer)+"</span><b>"+rp(+t.amt)+"</b></div>").join("")||"<div class='sub'>Belum ada biaya bersama.</div>";
+   const bl=g.members.map(m=>{const b=bal[m.email]||0;return "<div class='row'><span>"+esc(m.name||m.email)+"</span><b style='color:"+(b>=0?"var(--acc,#6d5ce8)":"var(--red,#e5484d)")+"'>"+(b>=0?rp(b):"-"+rp(-b))+"</b></div>"}).join("");
+   c.innerHTML='<h2>👥 '+esc(g.name)+' <span class="sub">kode '+g.code+'</span></h2><div class="sub" style="margin-bottom:6px">Anggota: '+g.members.map(m=>esc(m.name||m.email)).join(", ")+"</div>"+rows+
+   "<h2 style='margin-top:10px'>Rekap</h2>"+bl+'<div class="sub" style="margin-top:6px">(+ berarti sudah lebih bayar, − berarti masih kas)</div>'+
+   '<div style="margin-top:10px"><button class="btn pri" data-soc="add">+ Catat biaya bersama</button> <button class="btn" data-soc="out">Keluar grup</button></div>';
+   c.querySelector('[data-soc="add"]').onclick=()=>ask("Biaya bersama","Keterangan","",(nt,am)=>{const n=Math.round(+am);if(!(n>0))return toast("Isi jumlahnya");socAdd(g,n,nt||"patungan",em)});
+   c.querySelector('[data-soc="out"]').onclick=()=>{localStorage.removeItem("dm_group");render();toast("Kembali ke menu patungan")};
+  }catch(e){}}
+  async function socAdd(g,amt,note,payer){try{await sb.from("dm_group_tx").insert({group_id:g.id,payer,amt,note,splits:g.members.map(m=>m.email)});toast("Tercatat: "+note+" "+rp(amt));render()}catch(e){toast("Gagal: "+(e.message||e))}}
+  setInterval(()=>{try{socUI()}catch(e){}},3000);
   /* tawarkan pulihkan otomatis kalau data cloud lebih baru dari perangkat ini */
   async function sbMaybeRestore(){try{const u=await sbUser();if(!u)return;const r=await sb.from("duitmate_backup").select("updated_at").eq("user_id",u.id).maybeSingle();if(!r.data)return;const cu=new Date(r.data.updated_at).getTime(),lc=S.lastCloud?new Date(S.lastCloud).getTime():0;if(cu>lc+60000)ask("☁️ Data cloud lebih baru","Ketik YA untuk pulihkan data dari cloud (perubahan terakhir "+new Date(cu).toLocaleString("id-ID")+")","",y=>{if(String(y).trim().toUpperCase()==="YA")sbPull();else toast("Dipulihkan nanti lewat Alat → Cloud sync")},{msg:"Perangkat ini terakhir sinkron "+(S.lastCloud?new Date(S.lastCloud).toLocaleString("id-ID"):"belum pernah")+". Data lokal tidak disentuh kalau tidak menjawab YA."})}catch(e){}}
  /* 💎 DuitMate Pro: cek lisensi di tabel pro_users (email harus sama dengan akun cloud) */
