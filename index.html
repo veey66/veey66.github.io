@@ -1308,6 +1308,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
  /* ☁️ cloud sync via Supabase: satu baris backup JSONB per akun, RLS membatasi ke pemiliknya */
  const SB_URL="https://kpijxagnouapywulhknr.supabase.co",SB_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtwaWp4YWdub3VhcHl3dWxoa25yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyOTA1MjEsImV4cCI6MjExMzg2NjUyMX0.A49gFg1POdpn9AkG8FwuIDNX2KYMpTM76xF9Of1kUYg";
  const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_ANON):null;
+ const PRO_URL="https://saweria.co/veey66",PRO_CONTACT="WhatsApp/email kamu (ganti di kode: PRO_CONTACT)";
  let sbU=null,pushT=null;
  async function sbUser(){if(!sbU&&sb){try{const r=await sb.auth.getUser();sbU=(r.data&&r.data.user)||null}catch(e){}}return sbU}
  function sbQueue(){clearTimeout(pushT);pushT=setTimeout(sbPush,6000)}
@@ -1315,9 +1316,17 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
  async function sbPull(){try{const u=await sbUser();if(!u)return toast("Masuk cloud dulu");const r=await sb.from("duitmate_backup").select("data").eq("user_id",u.id).maybeSingle();if(r.error)return toast("Gagal ambil: "+r.error.message);if(!r.data)return toast("Belum ada data di cloud");S=Object.assign({},r.data.data);try{dmGameIn(S)}catch(e){}fix();save();vm=0;render();toast("☁️ Data dipulihkan dari cloud")}catch(e){toast("Gagal pulihkan: "+e)}}
  const _save=save;save=function(){_save.apply(this,arguments);try{sbQueue()}catch(e){}};
  try{sbUser().then(u=>{if(u)toast("☁️ Cloud sync aktif: "+u.email)})}catch(e){}
+ /* 💎 DuitMate Pro: cek lisensi di tabel pro_users (email harus sama dengan akun cloud) */
+ async function proCheck(){try{const u=await sbUser();if(!u){try{document.body.classList.remove("dm-pro");localStorage.setItem("dm_pro","0")}catch(e){}return false}
+  const em=(u.email||"").toLowerCase(),r=await sb.from("pro_users").select("plan,expires_at").eq("email",em).maybeSingle();
+  const ok=r.data&&new Date(r.data.expires_at)>new Date();
+  try{document.body.classList.toggle("dm-pro",!!ok);localStorage.setItem("dm_pro",ok?"1":"0");if(ok)document.cookie="dmp=1;max-age=86400;path=/"}catch(e){}
+  if(ok)toast("💎 DuitMate Pro aktif sampai "+new Date(r.data.expires_at).toLocaleDateString("id-ID"));
+  return !!ok}catch(e){return false}}
+ try{sbUser().then(u=>{if(u)proCheck()})}catch(e){}
  /* kartu dan tombol */
  $("det").closest(".card").insertAdjacentHTML("beforebegin",'<div class="card" data-tab="r" id="insc"><h2>Insight otomatis</h2><div id="insb"></div></div>');
- [...document.querySelectorAll(".sg")].find(x=>/Alat/.test(x.querySelector(".lbl").textContent)).querySelector("div:last-child").insertAdjacentHTML("beforeend",'<button class="btn" data-x="wksum">📅 Ringkasan mingguan</button><button class="btn" data-x="notif">🔔 Pengingat tagihan & batas harian</button><button class="btn" data-x="cloud">☁️ Cloud sync</button><button class="btn" data-x="pwa">📲 Pasang aplikasi</button>');
+ [...document.querySelectorAll(".sg")].find(x=>/Alat/.test(x.querySelector(".lbl").textContent)).querySelector("div:last-child").insertAdjacentHTML("beforeend",'<button class="btn" data-x="wksum">📅 Ringkasan mingguan</button><button class="btn" data-x="notif">🔔 Pengingat tagihan & batas harian</button><button class="btn" data-x="cloud">☁️ Cloud sync</button><button class="btn" data-x="pro">💎 DuitMate Pro</button><button class="btn" data-x="pwa">📲 Pasang aplikasi</button>');
  document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x)return;const a=x.dataset.x;
   if(a==="wksum")wkShow(false);
   else if(a==="notif"){if(!("Notification" in window))return toast("Browser ini belum mendukung notifikasi");
@@ -1337,6 +1346,12 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
          if(!r.data.session)return toast("Cek emailmu: buka tautan konfirmasi, lalu masuk lagi")}
        else if(r.error)return toast("Gagal masuk: "+r.error.message);
        sbU=r.data.user;localStorage.setItem("dm_cloud","1");toast("☁️ Cloud aktif: "+em);sbPush()},{msg:"Belum punya akun? Password ini otomatis membuat akun cloud baru."})})}})();
+  else if(a==="pro")(async()=>{
+   const ok=await proCheck();
+   const t=ok
+    ? "💎 DUITMATE PRO — AKTIF\n\nTerima kasih sudah mendukung DuitMate! 💜\nLisensi terikat ke email akun cloud-mu dan dicek ulang tiap kali masuk.\n\nFitur Pro di perangkat ini sudah terbuka."
+    : "💎 DUITMATE PRO\nBuka semua potensi DuitMate:\n\n• Riwayat cloud & sinkronisasi prioritas\n• AI Mate tanpa batas harian\n• Laporan & fitur Pro berikutnya lebih dulu\n• Dukung DuitMate tetap gratis untuk semua\n\nHarga: Rp10.000 / bulan\n\nCara aktif:\n1. Bayar lewat tautan: "+PRO_URL+"\n2. Kirim bukti transfer + email akun cloud-mu ke "+PRO_CONTACT+"\n3. Masuk Cloud sync lagi → Pro otomatis aktif 💎";
+   showRes("DuitMate Pro",t)})();
   else if(a==="pwa"){if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)toast("Aplikasi sudah terpasang");else if(dip){dip.prompt();dip=null}else toast("Chrome: menu ⋮ lalu Instal aplikasi. iPhone Safari: Bagikan lalu Tambah ke Layar Utama.")}});
  try{insUpd()}catch(e){}
  const wfind=n=>S.wallets.find(w=>w.toLowerCase()===String(n).trim().toLowerCase())||S.wallets.find(w=>w.toLowerCase().includes(String(n).trim().toLowerCase()));
@@ -1388,7 +1403,7 @@ showLoad(1200);
   chat:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/>',theme:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/>',priv:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',col:'<path d="M14 6l-6 6 6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',menu:'<path d="M4 7h16M4 12h16M4 17h10"/>'};
  const NAV=[["r","Ringkasan"],["t","Transaksi"],["g","Target"],["a","Analisis"],["k","Alat"]];
  const sb=document.createElement("aside");sb.id="sb";sb.setAttribute("aria-label","Navigasi utama");
- sb.innerHTML='<div class="sb-in"><div class="sb-top"><div class="logo">D</div><b class="sb-name">DuitMate</b></div>'
+ sb.innerHTML='<div class="sb-in"><div class="sb-top"><div class="logo">D</div><b class="sb-name">DuitMate'+(document.body.classList.contains("dm-pro")?' 💎':'')+'</b></div>'
   +'<nav class="sb-nav" id="sbnav"><i class="sb-pill" id="sbpill"></i>'+NAV.map(n=>'<button data-nav="'+n[0]+'" title="'+n[1]+'" aria-label="'+n[1]+'">'+ico(P[n[0]])+'<span class="sb-lb">'+n[1]+'</span></button>').join("")+'</nav>'
   +'<div class="sb-sep"></div>'
   +'<button class="sb-item sb-chat" data-x="chat" title="Chat DuitMate" aria-label="Chat DuitMate">'+ico(P.chat)+'<span class="sb-lb">Chat DuitMate</span></button>'
