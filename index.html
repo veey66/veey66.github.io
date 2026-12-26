@@ -1315,7 +1315,17 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
  async function sbPush(){try{const u=await sbUser();if(!u)return null;S.lastCloud=new Date().toISOString();const r=await sb.from("duitmate_backup").upsert({user_id:u.id,data:JSON.parse(JSON.stringify(S)),updated_at:new Date().toISOString()});if(r.error)toast("☁️ Gagal simpan ke cloud: "+r.error.message);return r.error||null}catch(e){return e}}
  async function sbPull(){try{const u=await sbUser();if(!u)return toast("Masuk cloud dulu");const r=await sb.from("duitmate_backup").select("data").eq("user_id",u.id).maybeSingle();if(r.error)return toast("Gagal ambil: "+r.error.message);if(!r.data)return toast("Belum ada data di cloud");S=Object.assign({},r.data.data);try{dmGameIn(S)}catch(e){}fix();save();vm=0;render();toast("☁️ Data dipulihkan dari cloud")}catch(e){toast("Gagal pulihkan: "+e)}}
  const _save=save;save=function(){_save.apply(this,arguments);try{sbQueue()}catch(e){}};
- try{sbUser().then(u=>{if(u){toast("☁️ Cloud sync aktif: "+u.email);proCheck();sbMaybeRestore()}})}catch(e){}
+ try{sbUser().then(u=>{if(u){toast("☁️ Cloud sync aktif: "+u.email);proCheck();sbMaybeRestore()}profUI()})}catch(e){}
+  /* kartu profil akun: email, status Pro & sisa masa, sinkron terakhir */
+  async function profUI(){try{const anchor=document.querySelector('[data-x="cloud"]')&&document.querySelector('[data-x="cloud"]').closest(".card");if(!anchor)return;
+   if(!document.getElementById("profcard")){const d=document.createElement("div");d.id="profcard";d.className="card";d.style.marginTop="8px";anchor.insertAdjacentElement("afterend",d)}
+   const u=await sbUser();
+   if(!u){document.getElementById("profcard").innerHTML='<h2>👤 Akun</h2><div class="sub">Belum masuk cloud. Pakai ☁️ Cloud sync untuk membuat akun dan menyinkronkan data antar perangkat.</div>';return}
+   const em=u.email||"";let pro="Gratis";
+   try{const r=await sb.from("pro_users").select("expires_at").eq("email",em.toLowerCase()).maybeSingle();if(r.data&&new Date(r.data.expires_at)>new Date()){const days=Math.ceil((new Date(r.data.expires_at)-new Date())/86400000);pro="💎 Pro · sisa "+days+" hari"}}catch(e){}
+   document.getElementById("profcard").innerHTML='<h2>👤 Akun</h2><div class="row"><span>Email</span><b>'+esc(em)+'</b></div><div class="row"><span>Status</span><b>'+pro+'</b></div><div class="row"><span>☁️ Sinkron terakhir</span><b>'+(S.lastCloud?new Date(S.lastCloud).toLocaleString("id-ID"):"–")+'</b></div><div style="margin-top:8px"><button class="btn" data-x="cloud">☁️ Kelola cloud sync</button></div>';
+  }catch(e){}}
+  const _render=render;render=function(){const r=_render.apply(this,arguments);try{profUI()}catch(e){}return r};
   /* tawarkan pulihkan otomatis kalau data cloud lebih baru dari perangkat ini */
   async function sbMaybeRestore(){try{const u=await sbUser();if(!u)return;const r=await sb.from("duitmate_backup").select("updated_at").eq("user_id",u.id).maybeSingle();if(!r.data)return;const cu=new Date(r.data.updated_at).getTime(),lc=S.lastCloud?new Date(S.lastCloud).getTime():0;if(cu>lc+60000)ask("☁️ Data cloud lebih baru","Ketik YA untuk pulihkan data dari cloud (perubahan terakhir "+new Date(cu).toLocaleString("id-ID")+")","",y=>{if(String(y).trim().toUpperCase()==="YA")sbPull();else toast("Dipulihkan nanti lewat Alat → Cloud sync")},{msg:"Perangkat ini terakhir sinkron "+(S.lastCloud?new Date(S.lastCloud).toLocaleString("id-ID"):"belum pernah")+". Data lokal tidak disentuh kalau tidak menjawab YA."})}catch(e){}}
  /* 💎 DuitMate Pro: cek lisensi di tabel pro_users (email harus sama dengan akun cloud) */
@@ -1339,7 +1349,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
    if(u){ask("☁️ Cloud sync (masuk: "+u.email+")","Ketik 1 = simpan sekarang · 2 = pulihkan dari cloud · 3 = keluar","",async v=>{
      if(v==="1"){toast("☁️ Menyimpan…");const e=await sbPush();if(!e)toast("✓ Tersimpan ke cloud")}
      else if(v==="2"){ask("Pulihkan dari cloud","Ketik YA untuk konfirmasi","",y=>{if(String(y).trim().toUpperCase()==="YA")sbPull();else toast("Dibatalkan")},{msg:"Data lokal akan DIGANTI dengan data terakhir di cloud. Backup lokal dulu kalau ragu."})}
-     else if(v==="3"){await sb.auth.signOut();sbU=null;localStorage.setItem("dm_cloud","0");toast("Keluar dari cloud")}})}
+     else if(v==="3"){await sb.auth.signOut();sbU=null;localStorage.setItem("dm_cloud","0");toast("Keluar dari cloud");profUI()}})}
    else{ask("☁️ Masuk Cloud sync","Email","",em=>{if(!em||em.indexOf("@")<0)return toast("Email tidak valid");
      ask("Password","Password (min. 6 karakter)","",async pw=>{if(pw==="RESET"){await sb.auth.resetPasswordForEmail(em);return toast("📧 Email reset password terkirim ke "+em+". Cek inbox/spam, lalu masuk pakai password baru.")}
        if(!pw||pw.length<6)return toast("Password terlalu pendek");
@@ -1348,7 +1358,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
          if(r.error)return toast("Gagal daftar: "+r.error.message);
          if(!r.data.session)return toast("Cek emailmu: buka tautan konfirmasi, lalu masuk lagi")}
        else if(r.error)return toast("Gagal masuk: "+r.error.message);
-       sbU=r.data.user;localStorage.setItem("dm_cloud","1");toast("☁️ Cloud aktif: "+em);sbPush()},{msg:"Belum punya akun? Password ini otomatis membuat akun cloud baru. Lupa password? Ketik RESET di sini (email di langkah sebelumnya dipakai untuk kirim tautan reset)."})})}})();
+       sbU=r.data.user;localStorage.setItem("dm_cloud","1");toast("☁️ Cloud aktif: "+em);sbPush();profUI()},{msg:"Belum punya akun? Password ini otomatis membuat akun cloud baru. Lupa password? Ketik RESET di sini (email di langkah sebelumnya dipakai untuk kirim tautan reset)."})})}})();
   else if(a==="pro")(async()=>{
    const ok=await proCheck();
    if(!document.getElementById("prodlg")){const d=document.createElement("dialog");d.id="prodlg";d.style.cssText="max-width:92vw;border:none;border-radius:16px;padding:18px;background:var(--card,#fff)";d.innerHTML='<h2 style="margin:0 0 10px">\ud83d\udc8e DuitMate Pro</h2><div id="probody"></div><div style="text-align:right;margin-top:12px"><button class="btn" id="proclose">Tutup</button></div>';document.body.appendChild(d);document.getElementById("proclose").onclick=()=>d.close()}
