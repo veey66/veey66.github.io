@@ -304,7 +304,7 @@ html:not(.dm-owner) [data-x="aiset"],html:not(.dm-owner) [data-x="ocr"],html:not
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1551bf1ff6774b8a80bdf3ec2bba0255"}'></script>
 </head>
 <body class="loading">
-<div class="wrap"><div class="hero"><small>Sisihkan buat barang incaranmu</small><div class="hm-bub" id="mateMiniLine" aria-live="polite"></div><div class="hm" id="mateMini" data-x="mate" role="button" tabindex="0" aria-label="Buka Mate, agen AI 3D"><div class="mm-cv"><canvas id="mateMiniCv" aria-hidden="true"></canvas><div class="mm-img" id="mateMiniImg"><img class="mm-pic" id="mateMiniPic" alt=""></div><div class="mm-fb" id="mateMiniFb">🪙</div></div></div></div>
+<div class="wrap"><div class="hero"><small>Catat dalam hitungan detik — ketik, suara, atau jepret struk 📸</small><div class="hm-bub" id="mateMiniLine" aria-live="polite"></div><div class="hm" id="mateMini" data-x="mate" role="button" tabindex="0" aria-label="Buka Mate, agen AI 3D"><div class="mm-cv"><canvas id="mateMiniCv" aria-hidden="true"></canvas><div class="mm-img" id="mateMiniImg"><img class="mm-pic" id="mateMiniPic" alt=""></div><div class="mm-fb" id="mateMiniFb">🪙</div></div></div></div>
 <header>
  <div class="logo">D</div>
  <h1>DuitMate<small>Tau duit lo lari ke mana<span id="prof"></span></small></h1><button class="btn" id="prev" title="Bulan sebelumnya">‹</button><b id="mon" style="min-width:110px;text-align:center"></b><button class="btn" id="next" title="Bulan berikutnya">›</button>
@@ -1290,6 +1290,9 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
   /* pengingat batas harian: notifikasi sekali sehari kalau pengeluaran hari ini melebihi batas aman */
   try{const ym=dk.slice(0,7),tx=(S.tx||[]).filter(t=>t.type==="out"&&t.date&&t.date.slice(0,7)===ym),O=tx.reduce((s,t)=>s+t.amt,0),dim=new Date(today.getFullYear(),today.getMonth()+1,0).getDate(),left=dim-today.getDate()+1,rem=(S.budget||0)-O,lim=rem>0?rem/left:0,sp=tx.filter(t=>t.date===dk).reduce((s,t)=>s+t.amt,0),k="dayover-"+dk;
    if(lim>0&&sp>lim&&last[k]!==dk){last[k]=dk;ch=1;nShow("Batas harian terlampaui 💸","Terpakai "+rp(sp)+" dari batas "+rp(lim)+". Sisa budget "+rp(Math.max(0,rem))+".","dayover")}}catch(e){}
+  /* pengingat malam: belum catat transaksi hari ini (sekali sehari, mulai jam 21:00) */
+  try{const hr=new Date().getHours(),k2="jurnal-"+dk;
+   if(hr>=21&&last[k2]!==dk&&!(S.tx||[]).some(t=>t.date===dk)){last[k2]=dk;ch=1;nShow("Belum catat hari ini? 📝","Catat pengeluaranmu malam ini biar streak & laporan tetap akurat.","jurnal")}}catch(e){}
   if(ch)try{localStorage.setItem(NL,JSON.stringify(last))}catch(e){}}
  setTimeout(nCheck,4000);setInterval(nCheck,30*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)nCheck()});
  /* pasang aplikasi (PWA) */
