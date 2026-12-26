@@ -302,6 +302,7 @@ html:not(.dm-owner) [data-x="aiset"],html:not(.dm-owner) [data-x="ocr"],html:not
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- pengunjung: statistik tanpa cookie via Cloudflare Web Analytics -->
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1551bf1ff6774b8a80bdf3ec2bba0255"}'></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 </head>
 <body class="loading">
 <div class="wrap"><div class="hero"><small>Catat dalam hitungan detik — ketik, suara, atau jepret struk 📸</small><div class="hm-bub" id="mateMiniLine" aria-live="polite"></div><div class="hm" id="mateMini" data-x="mate" role="button" tabindex="0" aria-label="Buka Mate, agen AI 3D"><div class="mm-cv"><canvas id="mateMiniCv" aria-hidden="true"></canvas><div class="mm-img" id="mateMiniImg"><img class="mm-pic" id="mateMiniPic" alt=""></div><div class="mm-fb" id="mateMiniFb">🪙</div></div></div></div>
@@ -1304,14 +1305,38 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
   ICON=mk(192);const i512=mk(512),base=location.href.split("#")[0],man={name:"DuitMate",short_name:"DuitMate",description:"Catat dan pahami keuanganmu, lengkap dengan chat AI pribadi.",start_url:base,scope:base.replace(/[^\/]*$/,""),display:"standalone",orientation:"portrait",background_color:"#0d100a",theme_color:"#6d5ce8",lang:"id",icons:[{src:ICON,sizes:"192x192",type:"image/png",purpose:"any maskable"},{src:i512,sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
   const lm=document.createElement("link");lm.rel="manifest";lm.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:"application/manifest+json"}));document.head.appendChild(lm);
   const la=document.createElement("link");la.rel="apple-touch-icon";la.href=ICON;document.head.appendChild(la)}catch(e){}
+ /* ☁️ cloud sync via Supabase: satu baris backup JSONB per akun, RLS membatasi ke pemiliknya */
+ const SB_URL="https://kpijxagnouapywulhknr.supabase.co",SB_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtwaWp4YWdub3VhcHl3dWxoa25yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyOTA1MjEsImV4cCI6MjExMzg2NjUyMX0.A49gFg1POdpn9AkG8FwuIDNX2KYMpTM76xF9Of1kUYg";
+ const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_ANON):null;
+ let sbU=null,pushT=null;
+ async function sbUser(){if(!sbU&&sb){try{const r=await sb.auth.getUser();sbU=(r.data&&r.data.user)||null}catch(e){}}return sbU}
+ function sbQueue(){clearTimeout(pushT);pushT=setTimeout(sbPush,6000)}
+ async function sbPush(){try{const u=await sbUser();if(!u)return null;S.lastCloud=iso(today);const r=await sb.from("duitmate_backup").upsert({user_id:u.id,data:JSON.parse(JSON.stringify(S)),updated_at:new Date().toISOString()});if(r.error)toast("☁️ Gagal simpan ke cloud: "+r.error.message);return r.error||null}catch(e){return e}}
+ async function sbPull(){try{const u=await sbUser();if(!u)return toast("Masuk cloud dulu");const r=await sb.from("duitmate_backup").select("data").eq("user_id",u.id).maybeSingle();if(r.error)return toast("Gagal ambil: "+r.error.message);if(!r.data)return toast("Belum ada data di cloud");S=Object.assign({},r.data.data);try{dmGameIn(S)}catch(e){}fix();save();vm=0;render();toast("☁️ Data dipulihkan dari cloud")}catch(e){toast("Gagal pulihkan: "+e)}}
+ const _save=save;save=function(){_save.apply(this,arguments);try{sbQueue()}catch(e){}};
+ try{sbUser().then(u=>{if(u)toast("☁️ Cloud sync aktif: "+u.email)})}catch(e){}
  /* kartu dan tombol */
  $("det").closest(".card").insertAdjacentHTML("beforebegin",'<div class="card" data-tab="r" id="insc"><h2>Insight otomatis</h2><div id="insb"></div></div>');
- [...document.querySelectorAll(".sg")].find(x=>/Alat/.test(x.querySelector(".lbl").textContent)).querySelector("div:last-child").insertAdjacentHTML("beforeend",'<button class="btn" data-x="wksum">📅 Ringkasan mingguan</button><button class="btn" data-x="notif">🔔 Pengingat tagihan & batas harian</button><button class="btn" data-x="pwa">📲 Pasang aplikasi</button>');
+ [...document.querySelectorAll(".sg")].find(x=>/Alat/.test(x.querySelector(".lbl").textContent)).querySelector("div:last-child").insertAdjacentHTML("beforeend",'<button class="btn" data-x="wksum">📅 Ringkasan mingguan</button><button class="btn" data-x="notif">🔔 Pengingat tagihan & batas harian</button><button class="btn" data-x="cloud">☁️ Cloud sync</button><button class="btn" data-x="pwa">📲 Pasang aplikasi</button>');
  document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x)return;const a=x.dataset.x;
   if(a==="wksum")wkShow(false);
   else if(a==="notif"){if(!("Notification" in window))return toast("Browser ini belum mendukung notifikasi");
    if(nOn()){try{localStorage.setItem(NK,"0")}catch(er){}return toast("Pengingat tagihan dimatikan")}
    Notification.requestPermission().then(p=>{if(p==="granted"){try{localStorage.setItem(NK,"1")}catch(er){}toast("Pengingat tagihan & batas harian aktif");nCheck()}else toast("Izin notifikasi ditolak. Aktifkan lewat pengaturan situs di browser.")})}
+  else if(a==="cloud")(async()=>{if(!sb)return toast("Pustaka cloud belum termuat — cek koneksi lalu muat ulang");
+   const u=await sbUser();
+   if(u){ask("☁️ Cloud sync (masuk: "+u.email+")","Ketik 1 = simpan sekarang · 2 = pulihkan dari cloud · 3 = keluar","",async v=>{
+     if(v==="1"){toast("☁️ Menyimpan…");const e=await sbPush();if(!e)toast("✓ Tersimpan ke cloud")}
+     else if(v==="2"){ask("Pulihkan dari cloud","Ketik YA untuk konfirmasi","",y=>{if(String(y).trim().toUpperCase()==="YA")sbPull();else toast("Dibatalkan")},{msg:"Data lokal akan DIGANTI dengan data terakhir di cloud. Backup lokal dulu kalau ragu."})}
+     else if(v==="3"){await sb.auth.signOut();sbU=null;localStorage.setItem("dm_cloud","0");toast("Keluar dari cloud")}})}
+   else{ask("☁️ Masuk Cloud sync","Email","",em=>{if(!em||em.indexOf("@")<0)return toast("Email tidak valid");
+     ask("Password","Password (min. 6 karakter)","",async pw=>{if(!pw||pw.length<6)return toast("Password terlalu pendek");
+       toast("Menghubungi server…");let r=await sb.auth.signInWithPassword({email:em,password:pw});
+       if(r.error&&/invalid login/i.test(r.error.message||"")){r=await sb.auth.signUp({email:em,password:pw});
+         if(r.error)return toast("Gagal daftar: "+r.error.message);
+         if(!r.data.session)return toast("Cek emailmu: buka tautan konfirmasi, lalu masuk lagi")}
+       else if(r.error)return toast("Gagal masuk: "+r.error.message);
+       sbU=r.data.user;localStorage.setItem("dm_cloud","1");toast("☁️ Cloud aktif: "+em);sbPush()},{msg:"Belum punya akun? Password ini otomatis membuat akun cloud baru."})})}})();
   else if(a==="pwa"){if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)toast("Aplikasi sudah terpasang");else if(dip){dip.prompt();dip=null}else toast("Chrome: menu ⋮ lalu Instal aplikasi. iPhone Safari: Bagikan lalu Tambah ke Layar Utama.")}});
  try{insUpd()}catch(e){}
  const wfind=n=>S.wallets.find(w=>w.toLowerCase()===String(n).trim().toLowerCase())||S.wallets.find(w=>w.toLowerCase().includes(String(n).trim().toLowerCase()));
