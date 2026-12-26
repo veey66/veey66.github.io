@@ -300,6 +300,8 @@ html.lgoff .tb-lens.lg-refract{-webkit-backdrop-filter:saturate(1.7) brightness(
 html:not(.dm-owner) [data-x="aiset"],html:not(.dm-owner) [data-x="ocr"],html:not(.dm-owner) [data-x="gds"],html:not(.dm-owner) [data-x="gdr"],html:not(.dm-owner) #chmod{display:none!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- pengunjung: statistik tanpa cookie via GoatCounter (aktif setelah akun goatcounter.com dengan kode di bawah dibuat) -->
+<script data-goatcounter="https://veey66.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body class="loading">
 <div class="wrap"><div class="hero"><small>Sisihkan buat barang incaranmu</small><div class="hm-bub" id="mateMiniLine" aria-live="polite"></div><div class="hm" id="mateMini" data-x="mate" role="button" tabindex="0" aria-label="Buka Mate, agen AI 3D"><div class="mm-cv"><canvas id="mateMiniCv" aria-hidden="true"></canvas><div class="mm-img" id="mateMiniImg"><img class="mm-pic" id="mateMiniPic" alt=""></div><div class="mm-fb" id="mateMiniFb">🪙</div></div></div></div>
@@ -1285,6 +1287,9 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
  async function nShow(title,body,tag){try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg&&reg.showNotification){await reg.showNotification(title,{body,tag,icon:ICON});return}new Notification(title,{body,tag,icon:ICON});return}catch(e){}try{toast("🔔 "+title+": "+body)}catch(e){}}
  function nCheck(){if(!S||!nOn())return;let last={};try{last=JSON.parse(localStorage.getItem(NL)||"{}")}catch(e){}const dk=iso(today);let ch=0;
   dueBills(2).forEach(x=>{if(last[x.b.id]===dk)return;last[x.b.id]=dk;ch=1;nShow("Tagihan "+x.b.name,dueTxt(x.d).replace(/^./,c=>c.toUpperCase())+" · "+rp(x.b.amt),"bill-"+x.b.id)});
+  /* pengingat batas harian: notifikasi sekali sehari kalau pengeluaran hari ini melebihi batas aman */
+  try{const ym=dk.slice(0,7),tx=(S.tx||[]).filter(t=>t.type==="out"&&t.date&&t.date.slice(0,7)===ym),O=tx.reduce((s,t)=>s+t.amt,0),dim=new Date(today.getFullYear(),today.getMonth()+1,0).getDate(),left=dim-today.getDate()+1,rem=(S.budget||0)-O,lim=rem>0?rem/left:0,sp=tx.filter(t=>t.date===dk).reduce((s,t)=>s+t.amt,0),k="dayover-"+dk;
+   if(lim>0&&sp>lim&&last[k]!==dk){last[k]=dk;ch=1;nShow("Batas harian terlampaui 💸","Terpakai "+rp(sp)+" dari batas "+rp(lim)+". Sisa budget "+rp(Math.max(0,rem))+".","dayover")}}catch(e){}
   if(ch)try{localStorage.setItem(NL,JSON.stringify(last))}catch(e){}}
  setTimeout(nCheck,4000);setInterval(nCheck,30*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)nCheck()});
  /* pasang aplikasi (PWA) */
@@ -1298,12 +1303,12 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
   const la=document.createElement("link");la.rel="apple-touch-icon";la.href=ICON;document.head.appendChild(la)}catch(e){}
  /* kartu dan tombol */
  $("det").closest(".card").insertAdjacentHTML("beforebegin",'<div class="card" data-tab="r" id="insc"><h2>Insight otomatis</h2><div id="insb"></div></div>');
- [...document.querySelectorAll(".sg")].find(x=>/Alat/.test(x.querySelector(".lbl").textContent)).querySelector("div:last-child").insertAdjacentHTML("beforeend",'<button class="btn" data-x="wksum">📅 Ringkasan mingguan</button><button class="btn" data-x="notif">🔔 Pengingat tagihan</button><button class="btn" data-x="pwa">📲 Pasang aplikasi</button>');
+ [...document.querySelectorAll(".sg")].find(x=>/Alat/.test(x.querySelector(".lbl").textContent)).querySelector("div:last-child").insertAdjacentHTML("beforeend",'<button class="btn" data-x="wksum">📅 Ringkasan mingguan</button><button class="btn" data-x="notif">🔔 Pengingat tagihan & batas harian</button><button class="btn" data-x="pwa">📲 Pasang aplikasi</button>');
  document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x)return;const a=x.dataset.x;
   if(a==="wksum")wkShow(false);
   else if(a==="notif"){if(!("Notification" in window))return toast("Browser ini belum mendukung notifikasi");
    if(nOn()){try{localStorage.setItem(NK,"0")}catch(er){}return toast("Pengingat tagihan dimatikan")}
-   Notification.requestPermission().then(p=>{if(p==="granted"){try{localStorage.setItem(NK,"1")}catch(er){}toast("Pengingat tagihan aktif");nCheck()}else toast("Izin notifikasi ditolak. Aktifkan lewat pengaturan situs di browser.")})}
+   Notification.requestPermission().then(p=>{if(p==="granted"){try{localStorage.setItem(NK,"1")}catch(er){}toast("Pengingat tagihan & batas harian aktif");nCheck()}else toast("Izin notifikasi ditolak. Aktifkan lewat pengaturan situs di browser.")})}
   else if(a==="pwa"){if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)toast("Aplikasi sudah terpasang");else if(dip){dip.prompt();dip=null}else toast("Chrome: menu ⋮ lalu Instal aplikasi. iPhone Safari: Bagikan lalu Tambah ke Layar Utama.")}});
  try{insUpd()}catch(e){}
  const wfind=n=>S.wallets.find(w=>w.toLowerCase()===String(n).trim().toLowerCase())||S.wallets.find(w=>w.toLowerCase().includes(String(n).trim().toLowerCase()));
