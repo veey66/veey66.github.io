@@ -942,7 +942,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
 (function(){const root=document.documentElement;
  const g=[...document.querySelectorAll(".sg")].find(x=>/Pengaturan/.test(x.textContent)).querySelector("div:last-child");
  g.insertAdjacentHTML("beforeend",'<button class="btn" data-x="neon">Tema Neon</button>');
- const ap=()=>{if(S.neon===undefined)S.neon=false;root.classList.toggle("neon",!!S.neon)};
+ const ap=()=>{if(S.neon===undefined)S.neon=false;if(localStorage.getItem("dm_neonMig")!=="1"){S.neon=false;localStorage.setItem("dm_neonMig","1");save()}root.classList.toggle("neon",!!S.neon)};
  document.addEventListener("click",e=>{if(e.target.closest('[data-x="neon"]')){S.neon=!S.neon;save();render();toast(S.neon?"🟣 Tema Neon aktif":"Tema Neon dimatikan")}});
  const _r=render;render=function(){ap();_r.apply(this,arguments)};
 })();
