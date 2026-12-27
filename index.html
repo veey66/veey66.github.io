@@ -1720,7 +1720,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
    L.innerHTML=rows.map(function(o){const st=o.status==="paid"?'<span style="color:var(--ok)">✅ paid</span>':'<button class="btn sm pri" data-dp="'+o.code+'">Aktifkan</button>';
     return "<div style='margin:6px 0'><b>"+o.code+"</b> · "+o.email+" · Rp"+Number(o.amount).toLocaleString("id-ID")+" · "+st+"</div>"}).join("");
    L.querySelectorAll("[data-dp]").forEach(function(b){b.onclick=async function(){toast("Memproses…");
-    const a=await sb.rpc("activate_order",{p_code:b.dataset.dp});toast(a.error?"Gagal: "+a.error.message:(a.data||"OK"));duitpayUI()}})};
+    const a=await sb.rpc("activate_order",{p_code:b.dataset.dp});toast(a.error?"Gagal: "+a.error.message:(a.data||"OK"));duitpayUI()}});
   }catch(e){}}
   setInterval(()=>{try{duitpayUI()}catch(e){}},8000);
   async function sbMaybeRestore(){try{const u=await sbUser();if(!u)return;const r=await sb.from("duitmate_backup").select("updated_at").eq("user_id",u.id).maybeSingle();if(!r.data)return;const cu=new Date(r.data.updated_at).getTime(),lc=S.lastCloud?new Date(S.lastCloud).getTime():0;if(cu>lc+60000)ask("☁️ Data cloud lebih baru","Ketik YA untuk pulihkan data dari cloud (perubahan terakhir "+new Date(cu).toLocaleString("id-ID")+")","",y=>{if(String(y).trim().toUpperCase()==="YA")sbPull();else toast("Dipulihkan nanti lewat Alat → Cloud sync")},{msg:"Perangkat ini terakhir sinkron "+(S.lastCloud?new Date(S.lastCloud).toLocaleString("id-ID"):"belum pernah")+". Data lokal tidak disentuh kalau tidak menjawab YA."})}catch(e){}}
