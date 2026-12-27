@@ -1469,6 +1469,19 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
     g.querySelectorAll("[data-picid]").forEach(img=>img.onclick=()=>{const t=pics.find(x=>x.id===img.getAttribute("data-picid"));if(t&&t.pic)window.open(t.pic,"_blank")})}
   }catch(e){}}
   setInterval(()=>{try{picUI()}catch(e){}},3500);
+  /* 🎯 countdown target di Ringkasan */
+  function goalBanner(){try{if(typeof S==="undefined"||!S)return;const g=(S.goals||[])[0];
+   if(!document.getElementById("goalc")){const an=document.getElementById("briecard")||document.getElementById("det");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="r" id="goalc"></div>')}
+   const c=document.getElementById("goalc");if(!g){c.style.display="none";return}c.style.display="";
+   const dk=iso(today),due=(S.goaldue||{})[g.id]||"",pct=Math.min(100,Math.round((g.saved||0)/g.target*100)),rem=Math.max(0,g.target-(g.saved||0));
+   let extra="";if(due){const dl=Math.round((new Date(due)-today)/864e5);const pd=dl>0?Math.ceil(rem/dl):0;extra=dl>0?"🎯 Butuh <b>"+rp(pd)+"/hari</b> — <b>"+dl+" hari</b> lagi sampai "+due:"⏰ Tanggal target sudah lewat — geser jadwalnya?";
+    extra+="<br><button class='btn' data-gd='edit' style='margin-top:6px'>Ubah tenggat</button>"}
+   else extra="<button class='btn pri' data-gd='set' style='margin-top:6px'>🎯 Set tenggat → countdown harian</button>";
+   c.innerHTML="<h2>🎯 "+esc(g.name||"Target")+"</h2><div class='row'><span>"+rp(g.saved||0)+" / "+rp(g.target)+"</span><b>"+pct+"%</b></div><div style='height:8px;border-radius:99px;background:var(--line,#eee);overflow:hidden;margin:6px 0'><div style='height:100%;width:"+pct+"%;background:var(--acc,#6d5ce8)'></div></div><div class='sub'>"+extra+"</div>";
+   const setDue=()=>ask("🎯 Tenggat "+(g.name||"target"),"Tanggal (YYYY-MM-DD)","",(d)=>{d=(d||"").trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return toast("Format: 2027-01-31");S.goaldue=S.goaldue||{};S.goaldue[g.id]=d;save();render();toast("Tenggat diset — countdown aktif 🎯")});
+   const b=c.querySelector("[data-gd='set']")||c.querySelector("[data-gd='edit']");if(b)b.onclick=setDue;
+  }catch(e){}}
+  setInterval(()=>{try{goalBanner()}catch(e){}},3000);
   /* tawarkan pulihkan otomatis kalau data cloud lebih baru dari perangkat ini */
   async function sbMaybeRestore(){try{const u=await sbUser();if(!u)return;const r=await sb.from("duitmate_backup").select("updated_at").eq("user_id",u.id).maybeSingle();if(!r.data)return;const cu=new Date(r.data.updated_at).getTime(),lc=S.lastCloud?new Date(S.lastCloud).getTime():0;if(cu>lc+60000)ask("☁️ Data cloud lebih baru","Ketik YA untuk pulihkan data dari cloud (perubahan terakhir "+new Date(cu).toLocaleString("id-ID")+")","",y=>{if(String(y).trim().toUpperCase()==="YA")sbPull();else toast("Dipulihkan nanti lewat Alat → Cloud sync")},{msg:"Perangkat ini terakhir sinkron "+(S.lastCloud?new Date(S.lastCloud).toLocaleString("id-ID"):"belum pernah")+". Data lokal tidak disentuh kalau tidak menjawab YA."})}catch(e){}}
  /* 💎 DuitMate Pro: cek lisensi di tabel pro_users (email harus sama dengan akun cloud) */
