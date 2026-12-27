@@ -1709,6 +1709,20 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
     b.onclick=()=>{try{src.click()}catch(e){}};sp.parentNode.insertBefore(b,sp);src.style.display="none"})};
    const t=setInterval(()=>{try{mv()}catch(e){}},1500);setTimeout(()=>clearInterval(t),30000);
   })();
+  /* 💳 DuitPay: order pending + aktivasi (RPC owner-only) */
+  async function duitpayUI(){try{if(typeof S==="undefined"||!S)return;
+   if(!document.getElementById("dpcard")){const an=document.getElementById("ostcard");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="dpcard"><h2>💳 DuitPay — order Pro</h2><div class="sub" style="margin-bottom:8px">Checkout otomatis di <a href="/pay.html" target="_blank" style="color:var(--acc)">pay.html</a>. Jumlah transfer unik per order; aktifkan di sini setelah QRIS masuk.</div><div id="dplist" class="sub">Memuat…</div></div>')}
+   const L=document.getElementById("dplist");if(!L)return;
+   const r=await sb.from("dm_orders").select("code,email,amount,status,created_at").order("created_at",{ascending:false}).limit(10);
+   if(r.error){L.textContent="Login Cloud Sync (pemilik) untuk melihat order.";return}
+   const rows=(r.data||[]);
+   if(!rows.length){L.textContent="Belum ada order. Bagikan link pay.html ke calon pembeli.";return}
+   L.innerHTML=rows.map(function(o){const st=o.status==="paid"?'<span style="color:var(--ok)">✅ paid</span>':'<button class="btn sm pri" data-dp="'+o.code+'">Aktifkan</button>';
+    return "<div style='margin:6px 0'><b>"+o.code+"</b> · "+o.email+" · Rp"+Number(o.amount).toLocaleString("id-ID")+" · "+st+"</div>"}).join("");
+   L.querySelectorAll("[data-dp]").forEach(function(b){b.onclick=async function(){toast("Memproses…");
+    const a=await sb.rpc("activate_order",{p_code:b.dataset.dp});toast(a.error?"Gagal: "+a.error.message:(a.data||"OK"));duitpayUI()}})};
+  }catch(e){}}
+  setInterval(()=>{try{duitpayUI()}catch(e){}},8000);
   async function sbMaybeRestore(){try{const u=await sbUser();if(!u)return;const r=await sb.from("duitmate_backup").select("updated_at").eq("user_id",u.id).maybeSingle();if(!r.data)return;const cu=new Date(r.data.updated_at).getTime(),lc=S.lastCloud?new Date(S.lastCloud).getTime():0;if(cu>lc+60000)ask("☁️ Data cloud lebih baru","Ketik YA untuk pulihkan data dari cloud (perubahan terakhir "+new Date(cu).toLocaleString("id-ID")+")","",y=>{if(String(y).trim().toUpperCase()==="YA")sbPull();else toast("Dipulihkan nanti lewat Alat → Cloud sync")},{msg:"Perangkat ini terakhir sinkron "+(S.lastCloud?new Date(S.lastCloud).toLocaleString("id-ID"):"belum pernah")+". Data lokal tidak disentuh kalau tidak menjawab YA."})}catch(e){}}
  /* 💎 DuitMate Pro: cek lisensi di tabel pro_users (email harus sama dengan akun cloud) */
  async function proCheck(){try{const u=await sbUser();if(!u){try{document.body.classList.remove("dm-pro");localStorage.setItem("dm_pro","0")}catch(e){}return false}
