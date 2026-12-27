@@ -1588,6 +1588,46 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
    toast("🗓️ Minggu lalu: masuk "+rp(inn)+", keluar "+rp(out)+" — terbesar "+(top||"-")+" ("+(top?rp(cats[top]):"")+")");
   }catch(e){}}
   setInterval(()=>{try{digestUI()}catch(e){}},8000);
+  /* 🧾 scan struk fisik pakai OCR + AI (tesseract.js + aiCall) */
+  function ocrAIUI(){try{if(typeof S==="undefined"||!S)return;
+   if(!document.getElementById("ocracard")){const an=document.getElementById("subcard");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="ocracard"><h2>🧾 Scan struk (AI)</h2><div class="sub" style="margin-bottom:8px">Jepret struk fisik → AI baca merchant, total, dan tanggal → tinggal konfirmasi. Butuh AI diaktifkan di Pengaturan AI.</div><input type="file" id="ocrfile" accept="image/*" capture="environment" style="display:none"><button class="btn pri" data-ocra="go">📷 Pilih foto struk</button></div>')}
+   const c=document.getElementById("ocracard");if(!c||c.dataset.w)return;c.querySelector('[data-ocra="go"]').onclick=()=>c.querySelector("#ocrfile").click();
+   c.querySelector("#ocrfile").onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;
+    try{toast("Membaca struk... 📖");c.dataset.w="1";
+     await new Promise((res,rj)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";sc.onload=res;sc.onerror=()=>rj(new Error("Gagal muat OCR"));document.head.appendChild(sc)});
+     const img=new Image;img.src=URL.createObjectURL(f);await new Promise(r=>img.onload=r);
+     const cv=document.createElement("canvas"),mxc=Math.max(img.width,img.height);const sc2=Math.min(1,1600/mxc);cv.width=img.width*sc2;cv.height=img.height*sc2;cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+     const res=await Tesseract.recognize(cv,"ind+eng");const txt=res.data.text||"";
+     if(!txt.trim())throw new Error("Teks tidak terbaca");
+     let j=null;try{const raw=await aiCall([{role:"user",content:'Dari struk berikut, balas HANYA JSON: {"merchant":"nama toko","total":angka,"date":"YYYY-MM-DD","cat":"kategori singkat"}. Struk:\n'+txt.slice(0,2500)}],null);j=JSON.parse((raw.match(/\{[\s\S]*\}/)||["{}"])[0])}catch(e){}
+     const askAmt=j&&j.total>0?String(j.total):"",askNote=j&&j.merchant?j.merchant:"",askDate=j&&j.date?j.date:iso(today);
+     ask("🧾 Konfirmasi struk",(j&&j.merchant?"Merchant: "+j.merchant+"\n":"")+"Ketik: catatan | jumlah (pisah pakai |). Default tanggal "+askDate,askNote+" | "+askAmt,m=>{const p=String(m||"").split("|");const note=(p[0]||askNote||"Struk").trim(),amt=parseAmt(p[1]||"");
+      if(!(amt>0))return toast("Jumlah tidak valid");
+      S.tx.push({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),type:"out",amt:amt,cat:(j&&j.cat)||"Lainnya",note:note,date:askDate,w:S.wallets[0]});save();render();toast("Transaksi dari struk dicatat ✅")});
+    }catch(e){toast("Gagal scan: "+e.message)}finally{delete c.dataset.w;c.querySelector("#ocrfile").value=""}};
+  }catch(e){}}
+  setInterval(()=>{try{ocrAIUI()}catch(e){}},6000);
+  /* 🏆 referral leaderboard */
+  function lbUI(){try{if(typeof S==="undefined"||!S)return;
+   if(!document.getElementById("lbcard")){const an=document.getElementById("refcard");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="lbcard"><h2>🏆 Leaderboard referral</h2><div class="sub" style="margin-bottom:8px">Siapa paling rajin ngajak teman? Top recruiter dapat hadiah Pro 🎁</div><div id="lblist" class="sub">Memuat...</div></div>')}
+   const L=document.getElementById("lblist");if(!L)return;
+   sb.rpc("get_ref_leaderboard").then(r=>{if(r.error){L.textContent="Login Cloud Sync buat lihat leaderboard.";return}
+    const rows=r.data||[];if(!rows.length){L.textContent="Belum ada yang ngajak teman. Jadi yang pertama! 🚀";return}
+    L.innerHTML=rows.map((x,i)=>"<div>"+["🥇","🥈","🥉","4.","5."][i]+" <b>"+x.email+"</b> — "+x.invited+" teman"+(i===0?" 👑":"")+"</div>").join("")});
+  }catch(e){}}
+  setInterval(()=>{try{lbUI()}catch(e){}},8000);
+  /* 🧪 upsell Pro cerdas: muncul kalau sering lewat batas harian & belum Pro */
+  function nudUI(){try{if(typeof S==="undefined"||!S||document.body.classList.contains("dm-pro"))return;
+   const ym2=iso(today).slice(0,7);if(localStorage.getItem("dm_nudge")===ym2)return;
+   const over=Object.keys(localStorage).filter(k=>k.indexOf("dayover-")===0&&k.slice(13,15)===ym2.slice(5,7)).length;
+   if(over<2)return;
+   const ab=localStorage.getItem("dm_ab")||(Math.random()<0.5?"A":"B");localStorage.setItem("dm_ab",ab);
+   const msg=ab==="A"?"Kamu "+over+"× melewati batas harian bulan ini 😬 DuitMate Pro punya briefing + mode fokus biar gak kejebol lagi.":over+"× over budget bulan ini. Pengguna Pro rata-rata hemat 20% di bulan kedua. Gemuk hati? 💎";
+   if(!document.getElementById("nudcard")){const det=document.getElementById("det");if(!det)return;det.insertAdjacentHTML("afterend",'<div class="card" data-tab="r" id="nudcard"><div class="sub" style="margin:0">💡 '+msg+'<br><button class="btn pri sm" data-nud="go">💎 Lihat Pro</button> <button class="btn sm" data-nudskip="1">Nanti</button></div></div>')}
+   const c=document.getElementById("nudcard");c.querySelector('[data-nud="go"]').onclick=()=>{try{showRes&&0}catch(e){};const p=document.querySelector('[data-x="pro"]');if(p)p.click();else toast("Buka Alat → 💎 DuitMate Pro");localStorage.setItem("dm_nudge",ym2);c.remove()};
+   c.querySelector("[data-nudskip]").onclick=()=>{localStorage.setItem("dm_nudge",ym2);c.remove()};
+  }catch(e){}}
+  setInterval(()=>{try{nudUI()}catch(e){}},9000);
   async function sbMaybeRestore(){try{const u=await sbUser();if(!u)return;const r=await sb.from("duitmate_backup").select("updated_at").eq("user_id",u.id).maybeSingle();if(!r.data)return;const cu=new Date(r.data.updated_at).getTime(),lc=S.lastCloud?new Date(S.lastCloud).getTime():0;if(cu>lc+60000)ask("☁️ Data cloud lebih baru","Ketik YA untuk pulihkan data dari cloud (perubahan terakhir "+new Date(cu).toLocaleString("id-ID")+")","",y=>{if(String(y).trim().toUpperCase()==="YA")sbPull();else toast("Dipulihkan nanti lewat Alat → Cloud sync")},{msg:"Perangkat ini terakhir sinkron "+(S.lastCloud?new Date(S.lastCloud).toLocaleString("id-ID"):"belum pernah")+". Data lokal tidak disentuh kalau tidak menjawab YA."})}catch(e){}}
  /* 💎 DuitMate Pro: cek lisensi di tabel pro_users (email harus sama dengan akun cloud) */
  async function proCheck(){try{const u=await sbUser();if(!u){try{document.body.classList.remove("dm-pro");localStorage.setItem("dm_pro","0")}catch(e){}return false}
