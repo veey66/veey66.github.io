@@ -1516,7 +1516,34 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
   document.addEventListener("click",e=>{try{const b=e.target.closest('[data-sb="add"]');if(!b)return;if(!S||!S.focus||S._fok)return;e.stopPropagation();e.preventDefault();
    const dk=iso(today),ym=dk.slice(0,7),o=(S.tx||[]).filter(t=>t.type==="out"&&t.date&&t.date.slice(0,7)===ym).reduce((s,t)=>s+t.amt,0),B=S.budget||0,dim=new Date(today.getFullYear(),today.getMonth()+1,0).getDate(),left=dim-today.getDate()+1;
    ask("🌙 Mode fokus belanja","Sisa budget "+(B?rp(Math.max(0,B-o))+" untuk "+left+" hari.":"belum diatur.")+"\nTetap mau catat pengeluaran? Ketik LANJUT.","",y=>{if(String(y).trim().toUpperCase()==="LANJUT"){S._fok=1;b.click();setTimeout(()=>{S._fok=0},150)}})}catch(e){}},true);
-  /* tawarkan pulihkan otomatis kalau data cloud lebih baru dari perangkat ini */
+  /* 🧠 mate hint makan, 💬 feedback, 📝 changelog, 📲 install prompt */
+  function hintUI(){try{if(typeof S==="undefined"||!S)return;
+   if(!document.getElementById("hintcard")){const an=document.getElementById("briecard");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="r" id="hintcard"></div>')}
+   const c=document.getElementById("hintcard"),h=today.getHours(),ym=iso(today).slice(0,7);
+   const ate=(S.tx||[]).some(t=>t.type==="out"&&t.date===iso(today)&&(t.cat||"").toLowerCase().includes("makan"));
+   let msg="";if(!ate&&(h===12||h===13))msg="🍚 Jam makan! Catat pengeluarannya pas selesai ya — biar Tambi gak kelaparan.";
+   else if(!ate&&(h===19||h===20))msg="🍜 Malam makan apa? Jangan lupa dicatat sebelum lupa.";
+   else if(h>=21&&(S.tx||[]).filter(t=>t.date===iso(today)).length===0)msg="🌙 Hari ini masih polos (alias kosong). Isi cepet 10 detik kok.";
+   if(!msg){c.style.display="none";return}c.style.display="";
+   if(c.dataset.h!==msg){c.dataset.h=msg;c.innerHTML="<div class='sub' style='margin:0'>💡 "+msg+"</div>"}
+  }catch(e){}}
+  setInterval(()=>{try{hintUI()}catch(e){}},4000);
+  function fbUI(){try{if(typeof S==="undefined"||!S)return;
+   if(!document.getElementById("fbcard")){const an=document.querySelector('[data-x="ocr"]');const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="fbcard"><h2>💬 Masukan & lapor bug</h2><div class="sub" style="margin-bottom:8px">Ada fitur aneh, bug, atau ide? Kirim langsung ke pemilik DuitMate dari sini.</div><button class="btn" data-fb="go">✍️ Kirim masukan</button> <a class="btn" href="/changelog.html" target="_blank">📝 Apa yang baru</a></div>')}
+   const c=document.getElementById("fbcard");c.querySelector('[data-fb="go"]').onclick=async()=>{const u=await sbUser();if(!u)return toast("Login Cloud Sync dulu supaya masukanmu bisa dibalas");
+    ask("💬 Masukan untuk DuitMate","Tulis di sini (maks 300 huruf)","",async m=>{m=(m||"").trim().slice(0,300);if(!m)return;
+     const r=await sb.from("dm_feedback").insert({email:(u.email||"").toLowerCase(),msg:m});toast(r.error?"Gagal kirim: "+r.error.message:"Terkirim! Makasih 🙏")})};
+  }catch(e){}}
+  setInterval(()=>{try{fbUI()}catch(e){}},4000);
+  /* 📲 smart install prompt (setelah 3 hari pakai) */
+  let dmBip=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dmBip=e});
+  function instUI(){try{if(typeof S==="undefined"||!S||!dmBip)return;
+   if(!localStorage.getItem("dm_firstday")){localStorage.setItem("dm_firstday",iso(today));return}
+   const days=Math.round((today-new Date(localStorage.getItem("dm_firstday")))/864e5);if(days<3||document.getElementById("instcard"))return;
+   const an=document.getElementById("det");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="r" id="instcard"><h2>📲 Install ke HP</h2><div class="sub" style="margin-bottom:8px">Udah '+days+' hari setia pakai DuitMate 😄 Pasang ke layar utama biar buka 1 tap + notifikasi jalan.</div><button class="btn pri" data-inst="go">📲 Install sekarang</button></div>');
+   document.querySelector('[data-inst="go"]').onclick=async()=>{if(!dmBip)return;dmBip.prompt();try{await dmBip.userChoice}catch(e){}dmBip=null;const c=document.getElementById("instcard");if(c)c.remove()};
+  }catch(e){}}
+  setInterval(()=>{try{instUI()}catch(e){}},5000);
   async function sbMaybeRestore(){try{const u=await sbUser();if(!u)return;const r=await sb.from("duitmate_backup").select("updated_at").eq("user_id",u.id).maybeSingle();if(!r.data)return;const cu=new Date(r.data.updated_at).getTime(),lc=S.lastCloud?new Date(S.lastCloud).getTime():0;if(cu>lc+60000)ask("☁️ Data cloud lebih baru","Ketik YA untuk pulihkan data dari cloud (perubahan terakhir "+new Date(cu).toLocaleString("id-ID")+")","",y=>{if(String(y).trim().toUpperCase()==="YA")sbPull();else toast("Dipulihkan nanti lewat Alat → Cloud sync")},{msg:"Perangkat ini terakhir sinkron "+(S.lastCloud?new Date(S.lastCloud).toLocaleString("id-ID"):"belum pernah")+". Data lokal tidak disentuh kalau tidak menjawab YA."})}catch(e){}}
  /* 💎 DuitMate Pro: cek lisensi di tabel pro_users (email harus sama dengan akun cloud) */
  async function proCheck(){try{const u=await sbUser();if(!u){try{document.body.classList.remove("dm-pro");localStorage.setItem("dm_pro","0")}catch(e){}return false}
