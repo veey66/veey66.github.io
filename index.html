@@ -1523,7 +1523,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
    const c=document.getElementById("ostcard");c.querySelector('[data-ost="go"]').onclick=async()=>{toast("Mengambil data...");
     const r=await sb.rpc("get_owner_stats");if(r.error)return toast("Login Cloud Sync dulu pakai akun pemilik (onlyova@gmail.com) supaya statistik bisa dibuka");const d=r.data||{};
     const prolist=(d.prolist||[]).map(p=>"• "+p.email+" — s/d "+new Date(p.expires).toLocaleDateString("id-ID")).join("\n");
-    ask("📈 Statistik DuitMate","User cloud: "+(d.users||0)+" (aktif 30 hari: "+(d.active30||0)+")\nPro aktif: "+(d.pro||0)+" = potensi Rp"+((d.pro||0)*10000).toLocaleString("id-ID")+"/bln\nReferral: "+(d.referrals||0)+"\nGrup patungan: "+(d.groups||0)+" ("+(d.gtx||0)+" biaya bersama)\nAntrean import belum diproses: "+(d.pend||0)+"\n\nDaftar Pro aktif:\n"+prolist,"",()=>{})};
+    ask("📈 Statistik DuitMate","User cloud: "+(d.users||0)+" (aktif 30 hari: "+(d.active30||0)+")\nPro aktif: "+(d.pro||0)+" = potensi Rp"+((d.pro||0)*10000).toLocaleString("id-ID")+"/bln\nReferral: "+(d.referrals||0)+"\nGrup patungan: "+(d.groups||0)+" ("+(d.gtx||0)+" biaya bersama)\nAntrean import belum diproses: "+(d.pend||0)+"\nKunjungan web 24 jam: "+(d.v_today||0)+" (7 hari: "+(d.v7||0)+")\n\nDaftar Pro aktif:\n"+prolist,"",()=>{})};
   }catch(e){}}
   setInterval(()=>{try{ostatsUI()}catch(e){}},5000);
   function focUI(){try{if(typeof S==="undefined"||!S)return;
