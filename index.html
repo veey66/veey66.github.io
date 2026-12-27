@@ -1425,6 +1425,24 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
     if(d===1||d===3){const k="dm_bhw"+d+"-"+dk+"-"+(b.id||b.name);if(localStorage.getItem(k))return;localStorage.setItem(k,"1");
      new Notification("DuitMate",(d===1?"⏰ BESOK":"📌 3 hari lagi")+" tagihan "+(b.name||"tagihan")+" "+rp(b.amt||0))}})}catch(e){}}
   setInterval(()=>{try{billWarn()}catch(e){}},60000); setTimeout(()=>{try{billWarn()}catch(e){}},15000);
+  /* 📍 geotag: catat lokasi transaksi + rekap "boros di mana" */
+  let dmPos=null;
+  function dmGetPos(){try{if(!S.geotag)return;if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>{dmPos={la:+p.coords.latitude.toFixed(4),lo:+p.coords.longitude.toFixed(4)}},()=>{},{maximumAge:300000,timeout:8000})}catch(e){}}
+  setInterval(()=>{try{dmGetPos()}catch(e){}},120000); setTimeout(()=>{try{dmGetPos()}catch(e){}},4000);
+  async function dmLocName(la,lo){try{const k="dm_lc"+la+","+lo,c=localStorage.getItem(k);if(c)return c;const r=await fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=14&lat="+la+"&lon="+lo);if(!r.ok)return"";const j=await r.json(),a=j.address||{};const nm=[a.suburb||a.village||a.city_district,a.city||a.county].filter(Boolean).join(", ");localStorage.setItem(k,nm);return nm}catch(e){return""}}
+  const _dmSave=save;save=function(){try{if(S&&S.geotag&&dmPos){const ym=iso(today).slice(0,7);(S.tx||[]).forEach(t=>{if(t.type==="out"&&!t.loc&&t.date&&t.date.slice(0,7)===ym)t.loc=dmPos.la+","+dmPos.lo})}}catch(e){}return _dmSave.apply(this,arguments)};
+  async function locUI(){try{if(typeof S==="undefined"||!S)return;
+   if(!document.getElementById("loccard")){const an=document.querySelector('.card[data-tab="a"]');if(!an)return;an.insertAdjacentHTML("beforebegin",'<div class="card" data-tab="a" id="loccard"></div>')}
+   const c=document.getElementById("loccard"),ym=iso(today).slice(0,7);
+   if(!S.geotag){c.innerHTML='<h2>📍 Boros di mana?</h2><div class="sub" style="margin-bottom:8px">Nyalain geotag: tiap transaksi dicatat lokasinya, nanti kelihatan area mana yang paling bocor. Lokasi cuma disimpan di perangkatmu.</div><button class="btn pri" data-loc="on">📍 Nyalakan geotag</button>';
+    c.querySelector('[data-loc="on"]').onclick=()=>{S.geotag=1;save();dmGetPos();render();toast("Geotag aktif — transaksi berikutnya dicatat lokasinya 📍")};return}
+   const rows=[];const byL={};(S.tx||[]).filter(t=>t.type==="out"&&t.date&&t.date.slice(0,7)===ym&&t.loc).forEach(t=>{byL[t.loc]=(byL[t.loc]||0)+t.amt});
+   const tops=Object.entries(byL).sort((a,b)=>b[1]-a[1]).slice(0,6);
+   for(const[lg,v]of tops){const nm=await dmLocName(lg);rows.push("<div class='row'><span>📍 "+(nm||lg)+"</span><b>"+rp(v)+"</b></div>")}
+   c.innerHTML='<h2>📍 Boros di mana? <span class="sub">bulan ini</span></h2>'+(rows.join("")||"<div class='sub'>Belum ada transaksi bertanda lokasi — catat transaksi baru dulu 📍</div>")+'<div style="margin-top:8px"><button class="btn" data-loc="off">Matikan geotag</button></div>';
+   c.querySelector('[data-loc="off"]').onclick=()=>{S.geotag=0;save();render();toast("Geotag dimatikan")};
+  }catch(e){}}
+  setInterval(()=>{try{locUI()}catch(e){}},3500);
   /* tawarkan pulihkan otomatis kalau data cloud lebih baru dari perangkat ini */
   async function sbMaybeRestore(){try{const u=await sbUser();if(!u)return;const r=await sb.from("duitmate_backup").select("updated_at").eq("user_id",u.id).maybeSingle();if(!r.data)return;const cu=new Date(r.data.updated_at).getTime(),lc=S.lastCloud?new Date(S.lastCloud).getTime():0;if(cu>lc+60000)ask("☁️ Data cloud lebih baru","Ketik YA untuk pulihkan data dari cloud (perubahan terakhir "+new Date(cu).toLocaleString("id-ID")+")","",y=>{if(String(y).trim().toUpperCase()==="YA")sbPull();else toast("Dipulihkan nanti lewat Alat → Cloud sync")},{msg:"Perangkat ini terakhir sinkron "+(S.lastCloud?new Date(S.lastCloud).toLocaleString("id-ID"):"belum pernah")+". Data lokal tidak disentuh kalau tidak menjawab YA."})}catch(e){}}
  /* 💎 DuitMate Pro: cek lisensi di tabel pro_users (email harus sama dengan akun cloud) */
