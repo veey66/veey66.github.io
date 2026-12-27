@@ -1407,6 +1407,18 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
    c.querySelector('[data-ref="use"]').onclick=()=>ask("🎁 Masuk kode referral","Kode teman","",async cd=>{cd=(cd||"").trim().toUpperCase();if(!cd)return;const r=await sb.from("dm_referrals").select("owner_email").eq("code",cd).maybeSingle();if(!r.error&&r.data){try{await sb.from("dm_referrals").insert({code:cd,owner_email:r.data.owner_email,invited_email:em})}catch(e){}render();toast("Kode diterima — temanmu dapat +3 hari Pro! 🎉")}else toast("Kode tidak ditemukan")});
   }catch(e){}}
   setInterval(()=>{try{refUI()}catch(e){}},4000);
+  /* 🤝 hutang-piutang personal */
+  function debtUI(){try{if(typeof S==="undefined"||!S)return;
+   if(!document.getElementById("dbtcard")){const an=document.querySelector('[data-x="ocr"]');const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="dbtcard"></div>')}
+   const c=document.getElementById("dbtcard"),D=S.debts||(S.debts=[]);const inA=D.filter(d=>d.dir==="in").reduce((s,d)=>s+d.amt,0),outA=D.filter(d=>d.dir==="out").reduce((s,d)=>s+d.amt,0);
+   const rows=D.map((d,i)=>"<div class='row'><span>"+(d.dir==="in"?"🟢 ":"🔴 ")+esc(d.name)+" — "+esc(d.note||"")+"</span><b>"+rp(d.amt)+' <button data-dbdel="'+i+'" style="background:none;border:none;color:var(--red,#e5484d)">✓</button></b></div>').join("")||"<div class='sub'>Bersih! Tidak ada hutang-piutang tercatat.</div>";
+   c.innerHTML='<h2>🤝 Hutang-piutang</h2><div class="row"><span>Dibayar ke aku</span><b style="color:var(--acc,#6d5ce8)">'+rp(inA)+'</b></div><div class="row"><span>Aku harus bayar</span><b style="color:var(--red,#e5484d)">'+rp(outA)+"</b></div>"+rows+
+   '<div style="margin-top:8px;display:flex;gap:6px"><button class="btn pri" data-db="in">+ Dikasih pinjam</button><button class="btn" data-db="out">+ Aku pinjam</button></div>';
+   c.querySelectorAll("[data-dbdel]").forEach(b=>b.onclick=()=>{D.splice(+b.getAttribute("data-dbdel"),1);save();render()});
+   const mk=dir=>ask(dir==="in"?"🟢 Dicatat: dia hutang ke aku":"🔴 Dicatat: aku hutang","Nama orang","",nm=>{if(!(nm||"").trim())return;ask("Jumlah","Nomor","",am=>{const n=Math.round(+am);if(!(n>0))return toast("Isi jumlahnya");D.push({id:Date.now(),dir,name:nm.trim(),amt:n,note:"",date:iso(today)});save();render();toast("Tercatat "+rp(n))})});
+   c.querySelector('[data-db="in"]').onclick=()=>mk("in");c.querySelector('[data-db="out"]').onclick=()=>mk("out");
+  }catch(e){}}
+  setInterval(()=>{try{debtUI()}catch(e){}},3000);
   /* tawarkan pulihkan otomatis kalau data cloud lebih baru dari perangkat ini */
   async function sbMaybeRestore(){try{const u=await sbUser();if(!u)return;const r=await sb.from("duitmate_backup").select("updated_at").eq("user_id",u.id).maybeSingle();if(!r.data)return;const cu=new Date(r.data.updated_at).getTime(),lc=S.lastCloud?new Date(S.lastCloud).getTime():0;if(cu>lc+60000)ask("☁️ Data cloud lebih baru","Ketik YA untuk pulihkan data dari cloud (perubahan terakhir "+new Date(cu).toLocaleString("id-ID")+")","",y=>{if(String(y).trim().toUpperCase()==="YA")sbPull();else toast("Dipulihkan nanti lewat Alat → Cloud sync")},{msg:"Perangkat ini terakhir sinkron "+(S.lastCloud?new Date(S.lastCloud).toLocaleString("id-ID"):"belum pernah")+". Data lokal tidak disentuh kalau tidak menjawab YA."})}catch(e){}}
  /* 💎 DuitMate Pro: cek lisensi di tabel pro_users (email harus sama dengan akun cloud) */
