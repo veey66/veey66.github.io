@@ -328,7 +328,7 @@ dialog{border-radius:12px}
 <header>
  <div class="logo">D</div>
  <h1>DuitMate<small>Tau duit lo lari ke mana<span id="prof"></span></small></h1><button class="btn" id="prev" title="Bulan sebelumnya">‹</button><b id="mon" style="min-width:110px;text-align:center"></b><button class="btn" id="next" title="Bulan berikutnya">›</button>
- <button class="btn" id="chbtn" data-x="chat" title="Chat DuitMate">💬</button><button class="btn" id="theme" title="Ganti tema">🌓</button><button class="btn" id="priv" title="Mode privasi">👁</button>
+ <button class="btn" id="chbtn" data-x="chat" title="Chat DuitMate" aria-label="Chat DuitMate"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2.5-3A8 8 0 1 1 21 12z"></path></svg></button><button class="btn" id="theme" title="Ganti tema">🌓</button><button class="btn" id="priv" title="Mode privasi">👁</button>
  <button class="btn" id="reset">Reset data</button>
  <button class="btn pri" id="add">+ Transaksi</button>
 </header>
@@ -2436,7 +2436,7 @@ function open(){
 
 /* ---------- Pintu masuk ---------- */
 const hb=$$("chbtn");
-if(hb&&!$$("mateBtn"))hb.insertAdjacentHTML("afterend",'<button class="btn" id="mateBtn" title="Mate, agen AI 3D" aria-label="Buka Mate, agen AI 3D">🧊</button>');
+if(hb&&!$$("mateBtn"))hb.insertAdjacentHTML("afterend",'<button class="btn" id="mateBtn" title="Mate, agen AI 3D" aria-label="Buka Mate, agen AI 3D"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="10" rx="3"></rect><path d="M12 8V4m-4 8h.01M16 12h.01M9 15h6"></path></svg></button>');
 const grp=[...D.querySelectorAll(".sg")].find(x=>x.querySelector(".lbl")&&/Alat/.test(x.querySelector(".lbl").textContent));
 if(grp){const box=grp.querySelector("div:last-child");if(box)box.insertAdjacentHTML("beforeend",'<button class="btn" data-x="mate">🧊 Agen 3D Mate</button><button class="btn" id="mvoiceBtn" data-x="mvoice">🔇 Suara Mate: mati</button><button class="btn" data-x="mphoto">📷 Ganti wujud Mate</button><button class="btn" data-x="mskin">🤖 Balik ke robot 3D</button>')}
 D.body.insertAdjacentHTML("beforeend",'<input type="file" id="mateFile" accept="image/*" hidden>');
@@ -7950,6 +7950,15 @@ html:root{--acc:#5e6ad2;--accink:#fff}
 html:root[data-theme="dark"],html:root:not([data-theme="light"]){--acc:#7170ff}
 @media(prefers-color-scheme:dark){html:root:not([data-theme="light"]){--acc:#7170ff}}
 .btn.pri{background:var(--acc);border-color:var(--acc)}
+
+/* == header toolbar polish == */
+header .btn{height:36px;min-width:36px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;font-size:13px;font-weight:500}
+header .btn .ic{width:17px;height:17px}
+#chbtn,#mateBtn,#theme,#priv{width:36px;padding:0;font-size:15px}
+#prev,#next{width:34px;padding:0;font-size:16px;color:var(--mut)}
+#reset{font-size:12px;color:var(--mut);background:transparent;border-color:transparent}
+#reset:hover{color:var(--red);background:rgba(229,72,77,.08)}
+#simp{font-size:12.5px}
 </style>
 </body>
 </html>
