@@ -1544,6 +1544,50 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
    document.querySelector('[data-inst="go"]').onclick=async()=>{if(!dmBip)return;dmBip.prompt();try{await dmBip.userChoice}catch(e){}dmBip=null;const c=document.getElementById("instcard");if(c)c.remove()};
   }catch(e){}}
   setInterval(()=>{try{instUI()}catch(e){}},5000);
+  /* 💡 deteksi langganan: pola pengeluaran bulanan berulang → jadikan tagihan */
+  function subsUI(){try{if(typeof S==="undefined"||!S)return;
+   if(!document.getElementById("subcard")){const an=document.getElementById("fbcard");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="subcard"><h2>💡 Deteksi langganan</h2><div class="sub" style="margin-bottom:8px">Pola pengeluaran bulanan yang berulang (Netflix, WiFi, dll) bisa jadi tagihan otomatis.</div><div id="sublist" class="sub"></div></div>')}
+   const L=document.getElementById("sublist");if(!L)return;
+   const by={};(S.tx||[]).forEach(t=>{if(t.type!=="out")return;const k=(t.note||t.cat||"").toLowerCase().trim().slice(0,24);if(k.length<3)return;(by[k]=by[k]||[]).push(t)});
+   const sug=Object.keys(by).filter(k=>{const ts=by[k],ms=[...new Set(ts.map(t=>t.date.slice(0,7)))];if(ms.length<2)return false;
+    const amts=ts.map(t=>t.amt),avg=amts.reduce((a,b)=>a+b,0)/amts.length;
+    return amts.every(a=>Math.abs(a-avg)/avg<0.25)&&(S.bills||[]).every(b=>b.name.toLowerCase()!==k)});
+   if(!sug.length){L.textContent="Belum ada pola langganan terdeteksi.";return}
+   let html="";sug.slice(0,3).forEach(k=>{const ts=by[k],avg=Math.round(ts.reduce((a,b)=>a+b.amt,0)/ts.length);
+    if(!localStorage.getItem("dm_subsug"+k))html+='<div style="margin:6px 0">🔁 <b>'+k+"</b> ±"+rp(avg)+"/bln ("+ts.length+'×) <button class="btn sm" data-sub="'+k+'" data-amt="'+avg+'">Jadikan tagihan</button> <button class="btn sm" data-subskip="'+k+'">Skip</button></div>'});
+   L.innerHTML=html||"Semua pola sudah ditangani 👍";
+   L.querySelectorAll("[data-subskip]").forEach(b=>b.onclick=()=>{localStorage.setItem("dm_subsug"+b.dataset.subskip,"1");subsUI()});
+   L.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>{const k=b.dataset.sub,amt=+b.dataset.amt;
+    ask("Jadikan tagihan: "+k,"Tanggal bayar tiap bulan (1-31)?","",d=>{const dy=parseInt(d);if(!(dy>=1&&dy<=31))return toast("Tanggal 1-31 ya");
+     S.bills.push({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),name:k,amt:amt,day:dy});save();render();toast("Tagihan dibuat ✅")})});
+  }catch(e){}}
+  setInterval(()=>{try{subsUI()}catch(e){}},5000);
+  /* 📣 broadcast pemilik → semua user, tampil sebagai kartu pengumuman */
+  async function bcastUI(){try{if(typeof S==="undefined"||!S)return;
+   const an=document.getElementById("ostcard");if(an){
+    if(!an.querySelector("[data-bc]"))an.querySelector('[data-ost="go"]').insertAdjacentHTML("afterend",' <button class="btn" data-bc="go">📣 Broadcast</button>');
+    const bb=an.querySelector("[data-bc]");bb.onclick=async()=>{const u=await sbUser();if(!u||((u.email||"").toLowerCase()!=="onlyova@gmail.com"))return toast("Cuma pemilik yang bisa broadcast");
+     ask("📣 Broadcast ke semua user","Tulis pengumuman (maks 280 huruf)","",async m=>{m=(m||"").trim().slice(0,280);if(!m)return;
+      const r=await sb.from("dm_broadcast").insert({msg:m});toast(r.error?"Gagal: "+r.error.message:"Terkirim ke semua user 📣")})}}
+   const r=await sb.from("dm_broadcast").select("id,msg,created_at").order("created_at",{ascending:false}).limit(1);
+   if(r.error||!r.data||!r.data.length)return;const b0=r.data[0];
+   if(localStorage.getItem("dm_bcseen")===b0.id)return;
+   if(!document.getElementById("bcard")){const det=document.getElementById("det");if(!det)return;det.insertAdjacentHTML("afterend",'<div class="card" data-tab="r" id="bcard"><div class="sub" style="margin:0">📣 <b>DuitMate:</b> '+b0.msg.replace(/</g,"&lt;")+'<br><button class="btn sm" data-bcok="1">OK, mengerti</button></div>')}
+   const c=document.getElementById("bcard");if(c){c.style.display="";c.querySelector("[data-bcok]").onclick=()=>{localStorage.setItem("dm_bcseen",b0.id);c.style.display="none"}}
+  }catch(e){}}
+  setInterval(()=>{try{bcastUI()}catch(e){}},6000);
+  /* 🗓️ digest mingguan Senin pagi */
+  function digestUI(){try{if(typeof S==="undefined"||!S)return;
+   if(today.getDay()!==1)return;const wk=iso(today);
+   if(localStorage.getItem("dm_digest")===wk)return;localStorage.setItem("dm_digest",wk);
+   const a=new Date(today);a.setDate(a.getDate()-7);const from=iso(a);
+   const tx=(S.tx||[]).filter(t=>t.date>from&&t.date<=iso(today));
+   const inn=tx.filter(t=>t.type==="in").reduce((s,t)=>s+t.amt,0),out=tx.filter(t=>t.type==="out").reduce((s,t)=>s+t.amt,0);
+   const cats={};tx.filter(t=>t.type==="out").forEach(t=>{cats[t.cat]=(cats[t.cat]||0)+t.amt});
+   const top=Object.keys(cats).sort((x,y)=>cats[y]-cats[x])[0];
+   toast("🗓️ Minggu lalu: masuk "+rp(inn)+", keluar "+rp(out)+" — terbesar "+(top||"-")+" ("+(top?rp(cats[top]):"")+")");
+  }catch(e){}}
+  setInterval(()=>{try{digestUI()}catch(e){}},8000);
   async function sbMaybeRestore(){try{const u=await sbUser();if(!u)return;const r=await sb.from("duitmate_backup").select("updated_at").eq("user_id",u.id).maybeSingle();if(!r.data)return;const cu=new Date(r.data.updated_at).getTime(),lc=S.lastCloud?new Date(S.lastCloud).getTime():0;if(cu>lc+60000)ask("☁️ Data cloud lebih baru","Ketik YA untuk pulihkan data dari cloud (perubahan terakhir "+new Date(cu).toLocaleString("id-ID")+")","",y=>{if(String(y).trim().toUpperCase()==="YA")sbPull();else toast("Dipulihkan nanti lewat Alat → Cloud sync")},{msg:"Perangkat ini terakhir sinkron "+(S.lastCloud?new Date(S.lastCloud).toLocaleString("id-ID"):"belum pernah")+". Data lokal tidak disentuh kalau tidak menjawab YA."})}catch(e){}}
  /* 💎 DuitMate Pro: cek lisensi di tabel pro_users (email harus sama dengan akun cloud) */
  async function proCheck(){try{const u=await sbUser();if(!u){try{document.body.classList.remove("dm-pro");localStorage.setItem("dm_pro","0")}catch(e){}return false}
