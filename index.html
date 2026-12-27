@@ -1694,6 +1694,14 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
     w.document.close()};
   }catch(e){}}
   setInterval(()=>{try{invUI()}catch(e){}},8000);
+  /* pindahkan tombol header ke menu samping (≡) biar header minimalis */
+  (function(){let done=false;const mv=()=>{const sb=document.getElementById("sb");if(!sb||done)return;const sp=sb.querySelector(".sb-sp");if(!sp)return;done=true;
+   const cb=document.getElementById("chbtn");if(cb)cb.style.display="none";
+   [["mateBtn","Mate 3D"],["theme","Ganti tema"],["priv","Mode privasi"],["simp","Mode sederhana"],["reset","Reset data"]].forEach(it=>{const src=document.getElementById(it[0]);if(!src)return;
+    const b=document.createElement("button");b.className="sb-item";b.title=it[1];b.innerHTML=src.innerHTML+'<span class="sb-lb">'+it[1]+'</span>';
+    b.onclick=()=>{try{src.click()}catch(e){}};sp.parentNode.insertBefore(b,sp);src.style.display="none"})};
+   const t=setInterval(()=>{try{mv()}catch(e){}},1500);setTimeout(()=>clearInterval(t),30000);
+  })();
   async function sbMaybeRestore(){try{const u=await sbUser();if(!u)return;const r=await sb.from("duitmate_backup").select("updated_at").eq("user_id",u.id).maybeSingle();if(!r.data)return;const cu=new Date(r.data.updated_at).getTime(),lc=S.lastCloud?new Date(S.lastCloud).getTime():0;if(cu>lc+60000)ask("☁️ Data cloud lebih baru","Ketik YA untuk pulihkan data dari cloud (perubahan terakhir "+new Date(cu).toLocaleString("id-ID")+")","",y=>{if(String(y).trim().toUpperCase()==="YA")sbPull();else toast("Dipulihkan nanti lewat Alat → Cloud sync")},{msg:"Perangkat ini terakhir sinkron "+(S.lastCloud?new Date(S.lastCloud).toLocaleString("id-ID"):"belum pernah")+". Data lokal tidak disentuh kalau tidak menjawab YA."})}catch(e){}}
  /* 💎 DuitMate Pro: cek lisensi di tabel pro_users (email harus sama dengan akun cloud) */
  async function proCheck(){try{const u=await sbUser();if(!u){try{document.body.classList.remove("dm-pro");localStorage.setItem("dm_pro","0")}catch(e){}return false}
