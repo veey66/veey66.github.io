@@ -298,6 +298,25 @@ html.lgoff .tb-lens.lg-refract{-webkit-backdrop-filter:saturate(1.7) brightness(
 
 /* fitur khusus pemilik disembunyikan dari pengunjung */
 html:not(.dm-owner) [data-x="aiset"],html:not(.dm-owner) [data-x="ocr"],html:not(.dm-owner) [data-x="gds"],html:not(.dm-owner) [data-x="gdr"],html:not(.dm-owner) #chmod{display:none!important}
+
+/* == design polish layer: professional neutral system (Linear-inspired) == */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+:root{--acc:#5e6ad2;--accink:#fff;--bg:#f7f8f8;--card:#ffffff;--line:rgba(9,9,11,.09);--mut:#71777f;--dark:#17181a;--radius:8px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1011;--card:#17181a;--line:rgba(255,255,255,.08);--mut:#8a8f98;--dark:#1d1e21}}
+:root[data-theme="dark"]{--bg:#0f1011;--card:#17181a;--line:rgba(255,255,255,.08);--mut:#8a8f98}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13.5px;letter-spacing:-.011em}
+h1,h2,h3{font-weight:600;letter-spacing:-.02em}
+h2{font-size:13px;color:var(--ink)}
+.card{border-radius:var(--radius);border-color:var(--line);box-shadow:0 1px 2px rgba(9,9,11,.04);padding:14px 16px}
+.btn{border-radius:6px;font-weight:500;font-size:12.5px;padding:6px 12px;border-color:var(--line);transition:background .12s,opacity .12s}
+.btn:hover{background:rgba(9,9,11,.04)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:500}
+.btn.pri:hover{background:#6e79dd}
+.btn.sm{padding:4px 9px;font-size:11.5px}
+.sub{line-height:1.55}
+input,select,textarea{border-radius:6px}
+dialog{border-radius:12px}
+/* toasts & badges more sober */
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- pengunjung: statistik tanpa cookie via Cloudflare Web Analytics -->
@@ -339,7 +358,7 @@ html:not(.dm-owner) [data-x="aiset"],html:not(.dm-owner) [data-x="ocr"],html:not
   <div class="card"><h2>Pemasukan vs pengeluaran</h2><div class="sub">6 bulan terakhir · hijau masuk, merah keluar</div><div class="bars" id="mbars"></div></div>
   <div class="card"><h2>👛 Dompet</h2><div id="wal"></div></div>
   <div class="card"><h2>🤝 Hutang dan piutang</h2><div id="debt"></div><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn" data-x="dnew-owe">+ Hutang saya</button><button class="btn" data-x="dnew-lent">+ Piutang</button></div></div>
-  <div class="card"><h2>📊 Vs bulan lalu</h2><div id="cmp"></div></div>
+  <div class="card"><h2> Vs bulan lalu</h2><div id="cmp"></div></div>
   <div class="card"><h2>🗓 Laporan mingguan</h2><div id="wk"></div></div>
   <div class="card"><h2>🏷 Label</h2><div id="tags"></div></div>
   <div class="card"><h2>🗓 Kalender panas</h2><div class="sub">Makin merah makin boros</div><div id="heat" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px"></div></div>
@@ -351,8 +370,8 @@ html:not(.dm-owner) [data-x="aiset"],html:not(.dm-owner) [data-x="ocr"],html:not
   <div class="card"><h2>Kata DuitMate</h2><div class="sub">Analisis pola pengeluaran bulan ini</div><div class="ai" id="ai"></div><button class="btn pri" id="reai" style="width:100%">Analisa dari AI</button></div>
   <div class="card"><h2>Bagikan Kesehatan Finansial</h2><div style="display:flex;gap:12px;align-items:center"><div class="score" id="score"></div><div><b id="grade"></b><div class="sub" id="gradeTxt"></div></div></div><button class="btn pri" id="share" style="width:100%;margin-top:10px">Cek Skor Finansial Dulu</button><div class="sub" id="shareMsg" style="margin-top:6px"></div></div>
   <div class="card"><h2>Sisa budget per kategori</h2><div id="budcats"></div></div>
-  <div class="card"><h2>🎯 Target tabungan</h2><div id="goal"></div></div>
-  <div class="card"><h2>🔔 Tagihan bulanan</h2><div id="bill"></div><button class="btn" data-x="bnew" style="margin-top:6px">+ Tagihan</button> <button class="btn" data-x="plnew" style="margin-top:6px">💳 + PayLater/Cicilan</button><div class="sub" id="plsum" style="margin-top:6px"></div></div>
+  <div class="card"><h2> Target tabungan</h2><div id="goal"></div></div>
+  <div class="card"><h2> Tagihan bulanan</h2><div id="bill"></div><button class="btn" data-x="bnew" style="margin-top:6px">+ Tagihan</button> <button class="btn" data-x="plnew" style="margin-top:6px">💳 + PayLater/Cicilan</button><div class="sub" id="plsum" style="margin-top:6px"></div></div>
   <div class="card"><h2>🔁 Transaksi berulang</h2><div id="reclist"></div><button class="btn" data-x="rnew" style="margin-top:6px">+ Berulang</button><div class="sub" style="margin-top:6px">Dicatat otomatis tiap bulan pada tanggalnya.</div></div>
   <div class="card"><h2>⚙️ Alat dan pengaturan</h2><input id="setq" placeholder="Cari alat…" style="width:100%;margin:2px 0 8px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg)"><div class="sg"><div class="lbl" style="margin:8px 0 4px">💾 Data</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-x="imp">📥 Impor CSV</button><button class="btn" data-x="dl">⬇ Unduh CSV</button><button class="btn" data-x="bk">💾 Backup</button><button class="btn" data-x="rs">♻️ Restore</button><button class="btn" data-x="rep">🖨 Laporan</button><button class="btn" data-x="shot">🖼 Gambar ringkasan</button><button class="btn" data-x="demo">🧪 Data contoh</button></div></div><div class="sg"><div class="lbl" style="margin:8px 0 4px">🧰 Alat</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-x="split">🍽 Patungan</button><button class="btn" data-x="splitr">✂️ Pecah struk</button><button class="btn" data-x="sms">📋 Tempel notifikasi</button><button class="btn" data-x="ratio">⚖️ Rasio gaji</button><button class="btn" data-x="ru">🪙 Round-up</button><button class="btn" data-x="sug">✨ Saran budget</button></div></div><div class="sg"><div class="lbl" style="margin:8px 0 4px">⚙️ Pengaturan</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-x="pd">📅 Periode gajian</button><button class="btn" data-x="rule">📏 Aturan kategori</button><button class="btn" data-x="cat">+ Kategori</button><button class="btn" data-x="cur">💱 Mata uang</button><button class="btn" data-x="lang">🌐 ID/EN</button><button class="btn" data-x="theme">🎨 Tema</button><button class="btn" data-x="prof">👥 Profil</button><button class="btn" data-x="pin">🔒 PIN</button></div></div></div>
   <div class="card"><h2>📺 Langganan</h2><div id="subs"></div><button class="btn" data-x="snew" style="margin-top:6px">+ Langganan</button></div>
@@ -372,7 +391,7 @@ html:not(.dm-owner) [data-x="aiset"],html:not(.dm-owner) [data-x="ocr"],html:not
 </div>
 </div>
 
-<nav id="tabbar"><button data-t="r">🏠<span>Ringkasan</span></button><button data-t="t">🧾<span>Transaksi</span></button><button data-t="g">🎯<span>Target</span></button><button data-t="a">📊<span>Analisis</span></button><button data-t="k">🛠<span>Alat</span></button></nav><button class="btn pri" id="fab" title="Catat transaksi">+</button><div id="toast"></div><div id="rep" data-lenis-prevent><div class="rbox"><div id="repc"></div><div class="rbtn" style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" data-x="print">🖨 Cetak / PDF</button><button class="btn" data-x="repx">Tutup</button></div></div></div><div id="lock"><div class="card"><h2>🔒 DuitMate terkunci</h2><input id="lpin" type="password" inputmode="numeric" placeholder="PIN"><button class="btn pri" id="lgo">Buka</button><div class="sub" id="lmsg"></div></div></div>
+<nav id="tabbar"><button data-t="r">🏠<span>Ringkasan</span></button><button data-t="t">🧾<span>Transaksi</span></button><button data-t="g"><span>Target</span></button><button data-t="a"><span>Analisis</span></button><button data-t="k">🛠<span>Alat</span></button></nav><button class="btn pri" id="fab" title="Catat transaksi">+</button><div id="toast"></div><div id="rep" data-lenis-prevent><div class="rbox"><div id="repc"></div><div class="rbtn" style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" data-x="print">🖨 Cetak / PDF</button><button class="btn" data-x="repx">Tutup</button></div></div></div><div id="lock"><div class="card"><h2>🔒 DuitMate terkunci</h2><input id="lpin" type="password" inputmode="numeric" placeholder="PIN"><button class="btn pri" id="lgo">Buka</button><div class="sub" id="lmsg"></div></div></div>
 <dialog id="pd" data-lenis-prevent><form method="dialog" id="pf"><h2 id="pt"></h2><div class="sub" id="pm"></div><label id="pl"><span id="ps"></span><input id="pi"></label><label id="pl2"><span id="ps2"></span><input id="pi2"></label><label id="pl3"><span id="ps3"></span><input id="pi3"></label><img id="pim" alt="Struk" style="max-width:100%;border-radius:10px;margin-top:8px;display:none"><textarea id="pa" readonly rows="7" style="width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:11px"></textarea><div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end"><button type="button" class="btn" id="pc">Tutup</button><button type="button" class="btn pri" id="pk">OK</button></div></form></dialog>
 <dialog id="dlg" data-lenis-prevent><form method="dialog" id="frm">
  <h2 id="dt">Tambah transaksi</h2>
@@ -529,7 +548,7 @@ ask=function(t,l,d,cb,o={}){pcb=cb;$("pt").textContent=t;$("pi3").type=o.t3||"te
  $("pm").textContent=o.msg||"";$("pm").style.display=o.msg?"":"none";if($("pd").open)$("pd").close();$("pd").showModal();if(o.text&&!o.edit)ta.select()};
 const _r=render;
 render=function(){fix();_r();extra()};
-const EN={"Tau duit lo lari ke mana":"Know where your money goes","Total pengeluaran":"Total spending","Pemasukan":"Income","Sisa duit":"Money left","Rata-rata per hari":"Daily average","🐷 Kantong sisih":"🐷 Savings pocket","Trend pengeluaran":"Spending trend","7 hari terakhir":"Last 7 days","Per kategori":"By category","Kata DuitMate":"DuitMate says","Analisa dari AI":"Analyze","Bagikan Kesehatan Finansial":"Financial health","Cek Skor Finansial Dulu":"Share my score","Sisa budget per kategori":"Budget left per category","🎯 Target tabungan":"🎯 Savings goal","Riwayat transaksi":"Transactions","Semua":"All","Keluar":"Out","Masuk":"In","Tanggal":"Date","Catatan":"Note","Kategori":"Category","Jumlah":"Amount","Catat":"Add","Batal":"Cancel","Simpan":"Save","Tutup":"Close","Tambah transaksi":"Add transaction","+ Transaksi":"+ Transaction","Pemasukan vs pengeluaran":"Income vs spending","👛 Dompet":"👛 Wallets","🤝 Hutang dan piutang":"🤝 Debts","🔔 Tagihan bulanan":"🔔 Monthly bills","⚙️ Alat dan pengaturan":"⚙️ Tools and settings","+ Tagihan":"+ Bill","🍽 Patungan":"🍽 Split bill","+ Kategori":"+ Category","💱 Mata uang":"💱 Currency","Belum ada transaksi":"No transactions yet","tercatat bulan ini":"recorded this month"};
+const EN={"Tau duit lo lari ke mana":"Know where your money goes","Total pengeluaran":"Total spending","Pemasukan":"Income","Sisa duit":"Money left","Rata-rata per hari":"Daily average","🐷 Kantong sisih":"🐷 Savings pocket","Trend pengeluaran":"Spending trend","7 hari terakhir":"Last 7 days","Per kategori":"By category","Kata DuitMate":"DuitMate says","Analisa dari AI":"Analyze","Bagikan Kesehatan Finansial":"Financial health","Cek Skor Finansial Dulu":"Share my score","Sisa budget per kategori":"Budget left per category"," Target tabungan":" Savings goal","Riwayat transaksi":"Transactions","Semua":"All","Keluar":"Out","Masuk":"In","Tanggal":"Date","Catatan":"Note","Kategori":"Category","Jumlah":"Amount","Catat":"Add","Batal":"Cancel","Simpan":"Save","Tutup":"Close","Tambah transaksi":"Add transaction","+ Transaksi":"+ Transaction","Pemasukan vs pengeluaran":"Income vs spending","👛 Dompet":"👛 Wallets","🤝 Hutang dan piutang":"🤝 Debts"," Tagihan bulanan":" Monthly bills","⚙️ Alat dan pengaturan":"⚙️ Tools and settings","+ Tagihan":"+ Bill","🍽 Patungan":"🍽 Split bill","+ Kategori":"+ Category","💱 Mata uang":"💱 Currency","Belum ada transaksi":"No transactions yet","tercatat bulan ini":"recorded this month"};
 function tr(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentNode.classList&&n.parentNode.classList.contains("wd"))continue;if(n._o===undefined)n._o=n.nodeValue;const k=n._o.trim();n.nodeValue=S.lang==="en"&&EN[k]?n._o.replace(k,EN[k]):n._o}}
 function extra(){
  const pm=iso(today).slice(0,7),out=month().filter(t=>t.type==="out"),by={};out.forEach(t=>by[t.cat]=(by[t.cat]||0)+t.amt);
@@ -543,7 +562,7 @@ function extra(){
  $("debt").innerHTML=S.debts.length?S.debts.map(d=>`<div class="row" style="margin-bottom:6px;${d.paid?"opacity:.5;text-decoration:line-through":""}"><span>${d.dir==="owe"?"🔻 Hutang ke":"🔺 Piutang dari"} <b>${esc(d.who)}</b>${d.due?" · "+d.due.slice(8)+"/"+d.due.slice(5,7):""}</span><span>${rp(d.amt)} <button class="x" data-x="dpay" data-i="${d.id}">${d.paid?"↩":"✓"}</button><button class="x" data-x="ddel" data-i="${d.id}">🗑</button></span></div>`).join(""):'<div class="empty">Belum ada catatan</div>';
  const dd=b=>b.day-today.getDate();
  $("bill").innerHTML=S.bills.length?S.bills.slice().sort((a,b)=>(a.paid===pm)-(b.paid===pm)||dd(a)-dd(b)).map(b=>{const p=b.paid===pm,d=dd(b);return `<div class="row" style="margin-bottom:6px;${p?"opacity:.5":""}"><span><b>${esc(b.name)}</b>${b.left?` · sisa ${b.left}x`:""} · tgl ${b.day} · ${p?"✓ lunas":d>0?"H-"+d:d===0?"hari ini":"lewat "+(-d)+" hari"}</span><span>${rp(b.amt)} ${p?"":`<button class="x" data-x="bpay" data-i="${b.id}">Bayar</button>`}<button class="x" data-x="bdel" data-i="${b.id}">🗑</button></span></div>`}).join(""):'<div class="empty">Belum ada tagihan</div>';
- if(!window._bt){window._bt=1;const n=S.bills.filter(b=>b.paid!==pm&&dd(b)<=3).length;if(n)toast("🔔 "+n+" tagihan jatuh tempo dalam 3 hari")}
+ if(!window._bt){window._bt=1;const n=S.bills.filter(b=>b.paid!==pm&&dd(b)<=3).length;if(n)toast(" "+n+" tagihan jatuh tempo dalam 3 hari")}
  tr()}
 document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x)return;const a=x.dataset.x,i=x.dataset.i,pm=iso(today).slice(0,7);
  if(a==="wnew")ask("Dompet baru","Nama dompet","",v=>{v=v.trim();if(v&&!S.wallets.includes(v)){S.wallets.push(v);save();render()}});
@@ -853,7 +872,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
  const outs=()=>S.tx.filter(t=>t.type==="out"),sumBy=a=>a.reduce((m,t)=>(m[t.cat]=(m[t.cat]||0)+t.amt,m),{}),tot=o=>Object.values(o).reduce((a,b)=>a+b,0);
  /* tombol + kartu */
  const alat=[...document.querySelectorAll(".sg")].find(g=>/Alat/.test(g.textContent)).querySelector("div:last-child");
- alat.insertAdjacentHTML("beforeend",'<button class="btn" data-x="gsim">🎯 Simulasi tujuan</button><button class="btn" data-x="b50">🧮 Budget 50/30/20</button><button class="btn" data-x="bzero">🧮 Budget zero-based</button><button class="btn" data-x="roll">↪ Rollover budget</button><button class="btn" data-x="spn">🍽 Patungan + riwayat</button><button class="btn" data-x="wrap">🎁 Rekap tahunan</button>');
+ alat.insertAdjacentHTML("beforeend",'<button class="btn" data-x="gsim"> Simulasi tujuan</button><button class="btn" data-x="b50">🧮 Budget 50/30/20</button><button class="btn" data-x="bzero">🧮 Budget zero-based</button><button class="btn" data-x="roll">↪ Rollover budget</button><button class="btn" data-x="spn">🍽 Patungan + riwayat</button><button class="btn" data-x="wrap">🎁 Rekap tahunan</button>');
  $("bill").closest(".card").insertAdjacentHTML("afterend",'<div class="card"><h2>🔍 Insight</h2><div id="ins"></div></div><div class="card"><h2>📅 Kalender cashflow</h2><div id="cf"></div></div><div class="card"><h2>🍽 Patungan: belum bayar</h2><div id="spc"></div></div>');
  /* parser notifikasi */
  document.addEventListener("click",e=>{if(!e.target.closest('[data-x="sms"]'))return;e.stopImmediatePropagation();
@@ -889,7 +908,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
    if(gap<=0)L.push("✅ Sudah cukup. Tinggal disiplin menyisihkan di awal bulan.");
    else if(!dt)L.push("Kurang "+rp(gap)+"/bulan. Belum ada data pengeluaran untuk disarankan pemangkasan.");
    else{const pc=Math.min(100,gap/dt*100);L.push("Kurang "+rp(gap)+"/bulan. Kurangi sekitar "+Math.round(pc)+"% dari:");ds.forEach(k=>L.push("• "+k+": hemat ±"+rp(by[k]/3*pc/100)+"/bulan"));if(pc>=60)L.push("\nTerasa berat. Pertimbangkan tenor lebih panjang.")}
-   showRes("🎯 "+(n||"Tujuan"),L.join("\n"))},{l2:"Target dana (mis. 25jt)",l3:"Dalam berapa bulan"});
+   showRes(" "+(n||"Tujuan"),L.join("\n"))},{l2:"Target dana (mis. 25jt)",l3:"Dalam berapa bulan"});
   else if(a==="spn")ask("Patungan baru","Acara (mis. Makan bareng)","",(n,t,p)=>{const T=parseAmt(t),N=p.split(",").map(s=>s.trim()).filter(Boolean);if(!(T>0&&N.length))return toast("Isi total dan nama teman");
    const each=Math.round(T/(N.length+1));S.sp=S.sp||[];S.sp.push({id:rid(),n:n||"Patungan",each,ppl:N.map(z=>({n:z,ok:0}))});const c=guess(n||"");S.tx.push({id:rid(),type:"out",amt:each,cat:c==="Gaji"?"Lainnya":c,note:((n||"Patungan")+" (bagianku)").slice(0,30),date:iso(today),w:S.wallets[0]});save();render();toast("Bagianmu "+rp(each)+", "+N.length+" teman belum bayar")},{l2:"Total tagihan (kamu yang bayar)",l3:"Nama teman, pisah koma"});
   else if(a==="spok"){const s=(S.sp||[]).find(z=>z.id===i);if(s){s.ppl[+x.dataset.j].ok=1;if(s.ppl.every(z=>z.ok))S.sp=S.sp.filter(z=>z!==s);save();render();toast("✓ Lunas dicatat")}}
@@ -1154,7 +1173,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
 
  /* === Chat pribadi DuitMate: layar penuh, riwayat lokal, aksi dengan konfirmasi === */
  const CHK="dm_chat_v1",CHSC="dm_chat_scope",
-  CHQ=[["📊 Analisis bulan ini","Analisis pengeluaran bulan ini dan kasih 3 saran konkret."],["Kenapa boros?","Kenapa bulan ini terasa boros? Kategori mana yang paling bocor?"],["Sisa budget?","Berapa sisa budget bulan ini, dan apakah aman sampai akhir bulan?"],["Tagihan terdekat","Tagihan apa yang jatuh tempo paling dekat dan berapa totalnya?"],["Tips hemat","Kasih tips hemat yang cocok dengan pola pengeluaranku."]];
+  CHQ=[[" Analisis bulan ini","Analisis pengeluaran bulan ini dan kasih 3 saran konkret."],["Kenapa boros?","Kenapa bulan ini terasa boros? Kategori mana yang paling bocor?"],["Sisa budget?","Berapa sisa budget bulan ini, dan apakah aman sampai akhir bulan?"],["Tagihan terdekat","Tagihan apa yang jatuh tempo paling dekat dan berapa totalnya?"],["Tips hemat","Kasih tips hemat yang cocok dengan pola pengeluaranku."]];
  let chat=[],chEl=null,chBusy=false,chClr=0,chAbort=null,chRec=null;
  try{chat=(JSON.parse(localStorage.getItem(CHK)||"[]")||[]).filter(m=>m&&(m.r==="u"||m.r==="a")&&typeof m.t==="string")}catch(e){chat=[]}
  const chSave=()=>{try{localStorage.setItem(CHK,JSON.stringify(chat.slice(-60)))}catch(e){}};
@@ -1261,7 +1280,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
  function insUpd(){const el=document.getElementById("insb");if(!el||!S)return;const L=[],sp=spikes(),p=proj();
   if(S.budget>0&&today.getDate()>=3)L.push((p.selisihDenganBudget>=0?"📈 Proyeksi akhir bulan "+rp(p.perkiraanTotalAkhirBulan)+", masih di bawah budget "+rp(S.budget)+".":"⚠️ Proyeksi akhir bulan "+rp(p.perkiraanTotalAkhirBulan)+", lewat dari budget "+rp(S.budget)+" sekitar "+rp(-p.selisihDenganBudget)+"."));
   sp.list.forEach(x=>L.push("🔺 "+x.k+": "+rp(x.cur)+" bulan ini, sekitar "+x.pct+"% di atas pola biasanya."));
-  dueBills(3).forEach(x=>L.push("🔔 "+x.b.name+" "+rp(x.b.amt)+": "+dueTxt(x.d)+"."));
+  dueBills(3).forEach(x=>L.push(" "+x.b.name+" "+rp(x.b.amt)+": "+dueTxt(x.d)+"."));
   if(sp.hist&&!sp.list.length)L.push("✅ Tidak ada lonjakan kategori dibanding bulan-bulan sebelumnya.");
   if(!sp.hist)L.push("Butuh data minimal 2 bulan sebelumnya untuk mendeteksi lonjakan kategori.");
   el.innerHTML=L.map(x=>'<div style="margin-bottom:6px">'+esc(x)+'</div>').join("")}
@@ -1285,7 +1304,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
  const NK="dm_notif",NL="dm_nlast";
  const nOn=()=>{try{return localStorage.getItem(NK)==="1"&&"Notification" in window&&Notification.permission==="granted"}catch(e){return false}};
  let ICON="";
- async function nShow(title,body,tag){try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg&&reg.showNotification){await reg.showNotification(title,{body,tag,icon:ICON});return}new Notification(title,{body,tag,icon:ICON});return}catch(e){}try{toast("🔔 "+title+": "+body)}catch(e){}}
+ async function nShow(title,body,tag){try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg&&reg.showNotification){await reg.showNotification(title,{body,tag,icon:ICON});return}new Notification(title,{body,tag,icon:ICON});return}catch(e){}try{toast(" "+title+": "+body)}catch(e){}}
  function nCheck(){if(!S||!nOn())return;let last={};try{last=JSON.parse(localStorage.getItem(NL)||"{}")}catch(e){}const dk=iso(today);let ch=0;
   dueBills(2).forEach(x=>{if(last[x.b.id]===dk)return;last[x.b.id]=dk;ch=1;nShow("Tagihan "+x.b.name,dueTxt(x.d).replace(/^./,c=>c.toUpperCase())+" · "+rp(x.b.amt),"bill-"+x.b.id)});
   /* pengingat batas harian: notifikasi sekali sehari kalau pengeluaran hari ini melebihi batas aman */
@@ -1339,7 +1358,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
    brie+="</div>";document.getElementById("briecard").innerHTML=brie;
    let health=100;if(B>0){const ratio=o/B;health=Math.max(0,Math.round(100-Math.max(0,ratio-0.75)*300));if(lim>0&&to>lim)health=Math.max(0,health-15)}
    const face=health>=80?"😺":health>=50?"😾":health>=25?"😿":"💀",mood=health>=80?"Sehat dan semangat! Lanjut hemat. 🌱":health>=50?"Mulai ngambek — budget hampir mentok. 😾":health>=25?"Lapar! Pengeluaran lewat rencana. 😿":"Kritis! Selamatkan budget sebelum Tambi sakit total. 💀",bar=health>=60?"var(--acc,#6d5ce8)":health>=30?"var(--warn,#f0a636)":"var(--red,#e5484d)";
-   document.getElementById("petcard").innerHTML='<h2>🐾 Tambi — pet hematmu</h2><div style="display:flex;align-items:center;gap:12px"><div style="font-size:44px;line-height:1">'+face+'</div><div style="flex:1"><div class="row" style="margin:0"><span>Kesehatan</span><b>'+health+'%</b></div><div style="height:8px;border-radius:99px;background:var(--line,#eee);overflow:hidden;margin:6px 0"><div style="height:100%;width:'+health+'%;background:'+bar+';transition:width .4s"></div></div><div class="sub">'+mood+'</div></div></div>';
+   document.getElementById("petcard").innerHTML='<h2>Tambi</h2><div style="display:flex;align-items:center;gap:12px"><div style="font-size:44px;line-height:1">'+face+'</div><div style="flex:1"><div class="row" style="margin:0"><span>Kesehatan</span><b>'+health+'%</b></div><div style="height:8px;border-radius:99px;background:var(--line,#eee);overflow:hidden;margin:6px 0"><div style="height:100%;width:'+health+'%;background:'+bar+';transition:width .4s"></div></div><div class="sub">'+mood+'</div></div></div>';
   }catch(e){}}
   try{briefUI()}catch(e){} setInterval(()=>{try{briefUI()}catch(e){}},2500);
   /* 📥 auto-import: ambil transaksi dari email yang sudah diparsing agent ke pending_tx */
@@ -1350,7 +1369,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
     try{items.forEach(it=>{const p=it.payload||{};(S.tx=S.tx||[]).unshift({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random())),type:"out",amt:Number(p.amt)||0,cat:p.cat||"Lain-lain",note:((p.note||"transaksi")+(p.source?" (via "+p.source+")":"")),date:p.date||iso(today),w:(S.wallets&&S.wallets[0])||""})});save();render();toast("📥 "+items.length+" transaksi diimpor dari email")}catch(e){}
     try{await sb.from("pending_tx").update({imported:true}).in("id",items.map(i=>i.id))}catch(e){}})}catch(e){}}
   setTimeout(()=>{try{pendCheck()}catch(e){}},8000); setInterval(()=>{try{pendCheck()}catch(e){}},300000);
-  /* 📊 kekayaan bersih: aset emas/crypto/lain + grafik net-worth */
+  /*  kekayaan bersih: aset emas/crypto/lain + grafik net-worth */
   function nwUI(){try{if(typeof S==="undefined"||!S)return;
    if(!document.getElementById("nwcard")){const an=document.querySelector('.card[data-tab="a"]');(an||document.body).insertAdjacentHTML(an?"beforebegin":"afterbegin",'<div class="card" data-tab="a" id="nwcard"></div>')}
    const A=S.assets||(S.assets=[]);const gp=S.goldPrice||1400000;
@@ -1361,7 +1380,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
    let rows=A.map((a,i)=>"<div class='row'><span>"+(a.type==="crypto"?"🪙 "+(a.coin||"crypto"):(a.type==="emas"?"🥇 emas":"📦 "+(a.note||"aset")))+"</span><b>"+rp(val(a))+' <button class="x" data-nwdel="'+i+'" style="background:none;border:none;color:var(--red,#e5484d)">✕</button></b></div>').join("");
    if(!A.length)rows="<div class='sub'>Belum ada aset. Tambahkan emas, crypto, atau aset lain di bawah.</div>";
    const h=S.nwhist;let svg="";if(h.length>1){const vs=h.map(x=>x.v),mx=Math.max(...vs),mn=Math.min(...vs),rng=(mx-mn)||1,W=280,H=60;const pts=vs.map((v,i)=>(i/(vs.length-1)*W).toFixed(1)+","+(H-(v-mn)/rng*H).toFixed(1)).join(" ");svg="<svg viewBox='0 0 "+W+" "+H+"' style='width:100%;height:60px;margin-top:8px'><polyline fill='none' stroke='var(--acc,#6d5ce8)' stroke-width='2' points='"+pts+"'/></svg>"}
-   document.getElementById("nwcard").innerHTML="<h2>📊 Kekayaan bersih</h2><div class='row' style='font-size:20px'><span>Total aset</span><b>"+rp(tot)+"</b></div>"+svg+rows+
+   document.getElementById("nwcard").innerHTML="<h2> Kekayaan bersih</h2><div class='row' style='font-size:20px'><span>Total aset</span><b>"+rp(tot)+"</b></div>"+svg+rows+
    "<div style='margin-top:10px;display:flex;gap:6px;flex-wrap:wrap'><select id='nwtp' style='padding:6px;border-radius:8px'><option value='emas'>🥇 Emas</option><option value='crypto'>🪙 Crypto</option><option value='lain'>📦 Lain</option></select><input id='nwq' type='number' placeholder='Qty' style='width:70px;padding:6px;border-radius:8px'><input id='nwp' type='number' placeholder='Harga satuan' style='width:110px;padding:6px;border-radius:8px'><input id='nwn' placeholder='Nama (opsional)' style='width:110px;padding:6px;border-radius:8px'><button class='btn pri' data-nwadd>+ Tambah</button></div><div class='sub' style='margin-top:6px'>Harga crypto otomatis (CoinGecko). Harga emas: <b>"+rp(gp)+"/gram</b> — ubah di bawah.<div style='margin-top:4px;display:flex;gap:6px'><input id='nwg' type='number' placeholder='Harga emas/gram' style='width:130px;padding:6px;border-radius:8px'><button class='btn' data-nwgold>Set</button></div></div>";
    const c=document.getElementById("nwcard");c.querySelectorAll("[data-nwdel]").forEach(b=>b.onclick=()=>{A.splice(+b.getAttribute("data-nwdel"),1);save();render()});
    const add=c.querySelector("[data-nwadd]");if(add)add.onclick=()=>{const tp=c.querySelector("#nwtp").value,q=+c.querySelector("#nwq").value||0,p=+c.querySelector("#nwp").value||0,n=c.querySelector("#nwn").value.trim();if(!q)return toast("Isi qty dulu");A.push({type:tp,qty:q,buy:p,cur:p,coin:tp==="crypto"?(n||"bitcoin").toLowerCase():"",note:n});save();render()};
@@ -1401,11 +1420,11 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
    if(!S.refcode){S.refcode=em.split("@")[0].slice(0,6).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();save()}
    let n=0;try{const r=await sb.from("dm_referrals").select("invited_email").eq("owner_email",em);n=(r.data||[]).length}catch(e){}
    const bonus=n*3;
-   c.innerHTML='<h2>🎁 Ajak teman, gratis Pro</h2><div class="sub" style="margin-bottom:6px">Tiap teman gabung pakai kodemu = <b>+3 hari Pro gratis</b> (numpuk, tergantung berapa yang diajak). Sekarang: <b>'+n+' teman</b> = <b>+'+bonus+' hari</b>.</div><div class="row" style="font-size:18px"><span>Kode referral</span><b>'+S.refcode+'</b></div><button class="btn pri" data-ref="share">Salin pesan ajakan</button> <button class="btn" data-ref="use">Masukin kode teman</button> <button class="btn" data-ref="wa">📲 Share ke WhatsApp</button>';
-   c.querySelector('[data-ref="wa"]').onclick=()=>{const wa="Aku pake DuitMate buat catat duit 📊 Gratis & gampang: https://veey66.github.io — login Cloud Sync, terus masukin kode referral "+S.refcode+" di tab Alat biar kita sama-sama dapat bonus Pro! 💜";window.open("https://wa.me/?text="+encodeURIComponent(wa),"_blank")};
-   c.querySelector('[data-ref="share"]').onclick=()=>{const txt="Aku pake DuitMate buat catat duit 📊 Coba gratis: https://veey66.github.io — login Cloud Sync pakai emailmu, terus di tab Alat masukin kode referral "+S.refcode+" biar kita sama-sama dapat bonus Pro!";
+   c.innerHTML='<h2>Ajak teman, gratis Pro</h2><div class="sub" style="margin-bottom:6px">Tiap teman gabung pakai kodemu = <b>+3 hari Pro gratis</b> (numpuk, tergantung berapa yang diajak). Sekarang: <b>'+n+' teman</b> = <b>+'+bonus+' hari</b>.</div><div class="row" style="font-size:18px"><span>Kode referral</span><b>'+S.refcode+'</b></div><button class="btn pri" data-ref="share">Salin pesan ajakan</button> <button class="btn" data-ref="use">Masukin kode teman</button> <button class="btn" data-ref="wa">Share ke WhatsApp</button>';
+   c.querySelector('[data-ref="wa"]').onclick=()=>{const wa="Aku pake DuitMate buat catat duit  Gratis & gampang: https://veey66.github.io — login Cloud Sync, terus masukin kode referral "+S.refcode+" di tab Alat biar kita sama-sama dapat bonus Pro! 💜";window.open("https://wa.me/?text="+encodeURIComponent(wa),"_blank")};
+   c.querySelector('[data-ref="share"]').onclick=()=>{const txt="Aku pake DuitMate buat catat duit  Coba gratis: https://veey66.github.io — login Cloud Sync pakai emailmu, terus di tab Alat masukin kode referral "+S.refcode+" biar kita sama-sama dapat bonus Pro!";
     if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast("Pesan ajakan disalin! Tempel di WA 👋")).catch(()=>toast(txt));else toast(txt)};
-   c.querySelector('[data-ref="use"]').onclick=()=>ask("🎁 Masuk kode referral","Kode teman","",async cd=>{cd=(cd||"").trim().toUpperCase();if(!cd)return;const r=await sb.from("dm_referrals").select("owner_email").eq("code",cd).maybeSingle();if(!r.error&&r.data){try{await sb.from("dm_referrals").insert({code:cd,owner_email:r.data.owner_email,invited_email:em})}catch(e){}render();toast("Kode diterima — temanmu dapat +3 hari Pro! 🎉")}else toast("Kode tidak ditemukan")});
+   c.querySelector('[data-ref="use"]').onclick=()=>ask("Masuk kode referral","Kode teman","",async cd=>{cd=(cd||"").trim().toUpperCase();if(!cd)return;const r=await sb.from("dm_referrals").select("owner_email").eq("code",cd).maybeSingle();if(!r.error&&r.data){try{await sb.from("dm_referrals").insert({code:cd,owner_email:r.data.owner_email,invited_email:em})}catch(e){}render();toast("Kode diterima — temanmu dapat +3 hari Pro! 🎉")}else toast("Kode tidak ditemukan")});
   }catch(e){}}
   setInterval(()=>{try{refUI()}catch(e){}},4000);
   /* 🤝 hutang-piutang personal */
@@ -1420,7 +1439,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
    c.querySelector('[data-db="in"]').onclick=()=>mk("in");c.querySelector('[data-db="out"]').onclick=()=>mk("out");
   }catch(e){}}
   setInterval(()=>{try{debtUI()}catch(e){}},3000);
-  /* 🔔 pengingat tagihan H-3 dan H-1 */
+  /*  pengingat tagihan H-3 dan H-1 */
   function billWarn(){try{if(typeof S==="undefined"||!S||typeof Notification==="undefined"||Notification.permission!=="granted")return;const dk=iso(today),ym=dk.slice(0,7);
    (S.bills||[]).forEach(b=>{if(b.paid===ym)return;const d=b.day-today.getDate();
     if(d===1||d===3){const k="dm_bhw"+d+"-"+dk+"-"+(b.id||b.name);if(localStorage.getItem(k))return;localStorage.setItem(k,"1");
@@ -1455,7 +1474,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
     const cats=Object.entries(byC).sort((a,b)=>b[1]-a[1]).map(([k,v])=>"<tr><td>"+esc(k)+"</td><td style='text-align:right'>"+rp(v)+"</td><td style='text-align:right'>"+(out?Math.round(v/out*100):0)+"%</td></tr>").join("");
     const rows=o.sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(t=>"<tr><td>"+(t.date||"")+"</td><td>"+esc(t.cat||"")+"</td><td>"+esc(t.note||"")+"</td><td style='text-align:right;color:"+(t.type==="in"?"#0a7d33":"#c0392b")+"'>"+(t.type==="in"?"+":"-")+rp(t.amt)+"</td></tr>").join("");
     const w=window.open("","_blank");if(!w)return toast("Popup diblokir — izinkan popup dulu");
-    w.document.write('<html><head><title>Laporan DuitMate '+ym+"</title><style>body{font-family:system-ui,sans-serif;margin:32px;color:#222}h1{margin:0 0 2px}h2{margin:20px 0 6px;font-size:15px;border-bottom:2px solid #6d5ce8;padding-bottom:3px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;border-bottom:1px solid #eee;text-align:left}th{background:#f4f2ff}.sum{display:flex;gap:16px;margin:12px 0}.sum div{flex:1;background:#f4f2ff;border-radius:10px;padding:10px 14px}.big{font-size:19px;font-weight:700}@media print{.nop{display:none}}button{padding:8px 16px;border-radius:8px;border:none;background:#6d5ce8;color:#fff;font-size:14px}</style></head><body><h1>📊 Laporan Keuangan "+ym+'</h1><div style="color:#777">DuitMate — dibuat '+new Date().toLocaleDateString("id-ID")+'</div><div class="sum"><div>Pemasukan<br><span class="big" style="color:#0a7d33">'+rp(inn)+'</span></div><div>Pengeluaran<br><span class="big" style="color:#c0392b">'+rp(out)+'</span></div><div>Selisih<br><span class="big">'+rp(inn-out)+"</span></div></div><h2>Pengeluaran per kategori</h2><table><tr><th>Kategori</th><th>Total</th><th>Porsi</th></tr>"+cats+'</table><h2>Semua transaksi ('+o.length+')</h2><table><tr><th>Tanggal</th><th>Kategori</th><th>Catatan</th><th>Jumlah</th></tr>'+rows+'</table><div class="nop" style="margin-top:18px"><button onclick="print()">🖨️ Simpan sebagai PDF / Print</button></div><script>setTimeout(()=>print(),400)<\/script></body></html>');w.document.close()};
+    w.document.write('<html><head><title>Laporan DuitMate '+ym+"</title><style>body{font-family:system-ui,sans-serif;margin:32px;color:#222}h1{margin:0 0 2px}h2{margin:20px 0 6px;font-size:15px;border-bottom:2px solid #6d5ce8;padding-bottom:3px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;border-bottom:1px solid #eee;text-align:left}th{background:#f4f2ff}.sum{display:flex;gap:16px;margin:12px 0}.sum div{flex:1;background:#f4f2ff;border-radius:10px;padding:10px 14px}.big{font-size:19px;font-weight:700}@media print{.nop{display:none}}button{padding:8px 16px;border-radius:8px;border:none;background:#6d5ce8;color:#fff;font-size:14px}</style></head><body><h1> Laporan Keuangan "+ym+'</h1><div style="color:#777">DuitMate — dibuat '+new Date().toLocaleDateString("id-ID")+'</div><div class="sum"><div>Pemasukan<br><span class="big" style="color:#0a7d33">'+rp(inn)+'</span></div><div>Pengeluaran<br><span class="big" style="color:#c0392b">'+rp(out)+'</span></div><div>Selisih<br><span class="big">'+rp(inn-out)+"</span></div></div><h2>Pengeluaran per kategori</h2><table><tr><th>Kategori</th><th>Total</th><th>Porsi</th></tr>"+cats+'</table><h2>Semua transaksi ('+o.length+')</h2><table><tr><th>Tanggal</th><th>Kategori</th><th>Catatan</th><th>Jumlah</th></tr>'+rows+'</table><div class="nop" style="margin-top:18px"><button onclick="print()">🖨️ Simpan sebagai PDF / Print</button></div><script>setTimeout(()=>print(),400)<\/script></body></html>');w.document.close()};
   }catch(e){}}
   setInterval(()=>{try{rptUI()}catch(e){}},3500);
   /* 📸 foto nota: lampirkan struk ke transaksi + galeri */
@@ -1470,16 +1489,16 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
     g.querySelectorAll("[data-picid]").forEach(img=>img.onclick=()=>{const t=pics.find(x=>x.id===img.getAttribute("data-picid"));if(t&&t.pic)window.open(t.pic,"_blank")})}
   }catch(e){}}
   setInterval(()=>{try{picUI()}catch(e){}},3500);
-  /* 🎯 countdown target di Ringkasan */
+  /*  countdown target di Ringkasan */
   function goalBanner(){try{if(typeof S==="undefined"||!S)return;const g=(S.goals||[])[0];
    if(!document.getElementById("goalc")){const an=document.getElementById("briecard")||document.getElementById("det");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="r" id="goalc"></div>')}
    const c=document.getElementById("goalc");if(!g){c.style.display="none";return}c.style.display="";
    const dk=iso(today),due=(S.goaldue||{})[g.id]||"",pct=Math.min(100,Math.round((g.saved||0)/g.target*100)),rem=Math.max(0,g.target-(g.saved||0));
-   let extra="";if(due){const dl=Math.round((new Date(due)-today)/864e5);const pd=dl>0?Math.ceil(rem/dl):0;extra=dl>0?"🎯 Butuh <b>"+rp(pd)+"/hari</b> — <b>"+dl+" hari</b> lagi sampai "+due:"⏰ Tanggal target sudah lewat — geser jadwalnya?";
+   let extra="";if(due){const dl=Math.round((new Date(due)-today)/864e5);const pd=dl>0?Math.ceil(rem/dl):0;extra=dl>0?" Butuh <b>"+rp(pd)+"/hari</b> — <b>"+dl+" hari</b> lagi sampai "+due:"⏰ Tanggal target sudah lewat — geser jadwalnya?";
     extra+="<br><button class='btn' data-gd='edit' style='margin-top:6px'>Ubah tenggat</button>"}
-   else extra="<button class='btn pri' data-gd='set' style='margin-top:6px'>🎯 Set tenggat → countdown harian</button>";
-   c.innerHTML="<h2>🎯 "+esc(g.name||"Target")+"</h2><div class='row'><span>"+rp(g.saved||0)+" / "+rp(g.target)+"</span><b>"+pct+"%</b></div><div style='height:8px;border-radius:99px;background:var(--line,#eee);overflow:hidden;margin:6px 0'><div style='height:100%;width:"+pct+"%;background:var(--acc,#6d5ce8)'></div></div><div class='sub'>"+extra+"</div>";
-   const setDue=()=>ask("🎯 Tenggat "+(g.name||"target"),"Tanggal (YYYY-MM-DD)","",(d)=>{d=(d||"").trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return toast("Format: 2027-01-31");S.goaldue=S.goaldue||{};S.goaldue[g.id]=d;save();render();toast("Tenggat diset — countdown aktif 🎯")});
+   else extra="<button class='btn pri' data-gd='set' style='margin-top:6px'> Set tenggat → countdown harian</button>";
+   c.innerHTML="<h2> "+esc(g.name||"Target")+"</h2><div class='row'><span>"+rp(g.saved||0)+" / "+rp(g.target)+"</span><b>"+pct+"%</b></div><div style='height:8px;border-radius:99px;background:var(--line,#eee);overflow:hidden;margin:6px 0'><div style='height:100%;width:"+pct+"%;background:var(--acc,#6d5ce8)'></div></div><div class='sub'>"+extra+"</div>";
+   const setDue=()=>ask(" Tenggat "+(g.name||"target"),"Tanggal (YYYY-MM-DD)","",(d)=>{d=(d||"").trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return toast("Format: 2027-01-31");S.goaldue=S.goaldue||{};S.goaldue[g.id]=d;save();render();toast("Tenggat diset — countdown aktif ")});
    const b=c.querySelector("[data-gd='set']")||c.querySelector("[data-gd='edit']");if(b)b.onclick=setDue;
   }catch(e){}}
   setInterval(()=>{try{goalBanner()}catch(e){}},3000);
@@ -1500,7 +1519,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
   setInterval(()=>{try{qrisUI()}catch(e){}},3500);
   /* 📈 dashboard pemilik: statistik via RPC get_owner_stats (cuma bisa dipanggil owner) */
   async function ostatsUI(){try{if(typeof S==="undefined"||!S)return;
-   if(!document.getElementById("ostcard")){const an=document.querySelector('[data-x="ocr"]');const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="ostcard"><h2>📈 Dashboard pemilik</h2><div class="sub" style="margin-bottom:8px">Statistik bisnis DuitMate: user cloud, Pro aktif, referral, patungan.</div><button class="btn pri" data-ost="go">📈 Lihat statistik</button></div>')}
+   if(!document.getElementById("ostcard")){const an=document.querySelector('[data-x="ocr"]');const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="ostcard"><h2>Dashboard pemilik</h2><div class="sub" style="margin-bottom:8px">Statistik bisnis DuitMate: user cloud, Pro aktif, referral, patungan.</div><button class="btn pri" data-ost="go">📈 Lihat statistik</button></div>')}
    const c=document.getElementById("ostcard");c.querySelector('[data-ost="go"]').onclick=async()=>{toast("Mengambil data...");
     const r=await sb.rpc("get_owner_stats");if(r.error)return toast("Login Cloud Sync dulu pakai akun pemilik (onlyova@gmail.com) supaya statistik bisa dibuka");const d=r.data||{};
     const prolist=(d.prolist||[]).map(p=>"• "+p.email+" — s/d "+new Date(p.expires).toLocaleDateString("id-ID")).join("\n");
@@ -1530,7 +1549,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
   }catch(e){}}
   setInterval(()=>{try{hintUI()}catch(e){}},4000);
   function fbUI(){try{if(typeof S==="undefined"||!S)return;
-   if(!document.getElementById("fbcard")){const an=document.querySelector('[data-x="ocr"]');const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="fbcard"><h2>💬 Masukan & lapor bug</h2><div class="sub" style="margin-bottom:8px">Ada fitur aneh, bug, atau ide? Kirim langsung ke pemilik DuitMate dari sini.</div><button class="btn" data-fb="go">✍️ Kirim masukan</button> <a class="btn" href="/changelog.html" target="_blank">📝 Apa yang baru</a></div>')}
+   if(!document.getElementById("fbcard")){const an=document.querySelector('[data-x="ocr"]');const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="fbcard"><h2>Masukan & lapor bug</h2><div class="sub" style="margin-bottom:8px">Ada fitur aneh, bug, atau ide? Kirim langsung ke pemilik DuitMate dari sini.</div><button class="btn" data-fb="go">Kirim masukan</button> <a class="btn" href="/changelog.html" target="_blank">Apa yang baru</a></div>')}
    const c=document.getElementById("fbcard");c.querySelector('[data-fb="go"]').onclick=async()=>{const u=await sbUser();if(!u)return toast("Login Cloud Sync dulu supaya masukanmu bisa dibalas");
     ask("💬 Masukan untuk DuitMate","Tulis di sini (maks 300 huruf)","",async m=>{m=(m||"").trim().slice(0,300);if(!m)return;
      const r=await sb.from("dm_feedback").insert({email:(u.email||"").toLowerCase(),msg:m});toast(r.error?"Gagal kirim: "+r.error.message:"Terkirim! Makasih 🙏")})};
@@ -1541,13 +1560,13 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
   function instUI(){try{if(typeof S==="undefined"||!S||!dmBip)return;
    if(!localStorage.getItem("dm_firstday")){localStorage.setItem("dm_firstday",iso(today));return}
    const days=Math.round((today-new Date(localStorage.getItem("dm_firstday")))/864e5);if(days<3||document.getElementById("instcard"))return;
-   const an=document.getElementById("det");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="r" id="instcard"><h2>📲 Install ke HP</h2><div class="sub" style="margin-bottom:8px">Udah '+days+' hari setia pakai DuitMate 😄 Pasang ke layar utama biar buka 1 tap + notifikasi jalan.</div><button class="btn pri" data-inst="go">📲 Install sekarang</button></div>');
+   const an=document.getElementById("det");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="r" id="instcard"><h2>Install ke HP</h2><div class="sub" style="margin-bottom:8px">Udah '+days+' hari setia pakai DuitMate 😄 Pasang ke layar utama biar buka 1 tap + notifikasi jalan.</div><button class="btn pri" data-inst="go">Install sekarang</button></div>');
    document.querySelector('[data-inst="go"]').onclick=async()=>{if(!dmBip)return;dmBip.prompt();try{await dmBip.userChoice}catch(e){}dmBip=null;const c=document.getElementById("instcard");if(c)c.remove()};
   }catch(e){}}
   setInterval(()=>{try{instUI()}catch(e){}},5000);
   /* 💡 deteksi langganan: pola pengeluaran bulanan berulang → jadikan tagihan */
   function subsUI(){try{if(typeof S==="undefined"||!S)return;
-   if(!document.getElementById("subcard")){const an=document.getElementById("fbcard");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="subcard"><h2>💡 Deteksi langganan</h2><div class="sub" style="margin-bottom:8px">Pola pengeluaran bulanan yang berulang (Netflix, WiFi, dll) bisa jadi tagihan otomatis.</div><div id="sublist" class="sub"></div></div>')}
+   if(!document.getElementById("subcard")){const an=document.getElementById("fbcard");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="subcard"><h2>Deteksi langganan</h2><div class="sub" style="margin-bottom:8px">Pola pengeluaran bulanan yang berulang (Netflix, WiFi, dll) bisa jadi tagihan otomatis.</div><div id="sublist" class="sub"></div></div>')}
    const L=document.getElementById("sublist");if(!L)return;
    const by={};(S.tx||[]).forEach(t=>{if(t.type!=="out")return;const k=(t.note||t.cat||"").toLowerCase().trim().slice(0,24);if(k.length<3)return;(by[k]=by[k]||[]).push(t)});
    const sug=Object.keys(by).filter(k=>{const ts=by[k],ms=[...new Set(ts.map(t=>t.date.slice(0,7)))];if(ms.length<2)return false;
@@ -1591,7 +1610,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
   setInterval(()=>{try{digestUI()}catch(e){}},8000);
   /* 🧾 scan struk fisik pakai OCR + AI (tesseract.js + aiCall) */
   function ocrAIUI(){try{if(typeof S==="undefined"||!S)return;
-   if(!document.getElementById("ocracard")){const an=document.getElementById("subcard");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="ocracard"><h2>🧾 Scan struk (AI)</h2><div class="sub" style="margin-bottom:8px">Jepret struk fisik → AI baca merchant, total, dan tanggal → tinggal konfirmasi. Butuh AI diaktifkan di Pengaturan AI.</div><input type="file" id="ocrfile" accept="image/*" capture="environment" style="display:none"><button class="btn pri" data-ocra="go">📷 Pilih foto struk</button></div>')}
+   if(!document.getElementById("ocracard")){const an=document.getElementById("subcard");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="ocracard"><h2>Scan struk (AI)</h2><div class="sub" style="margin-bottom:8px">Jepret struk fisik → AI baca merchant, total, dan tanggal → tinggal konfirmasi. Butuh AI diaktifkan di Pengaturan AI.</div><input type="file" id="ocrfile" accept="image/*" capture="environment" style="display:none"><button class="btn pri" data-ocra="go">Pilih foto struk</button></div>')}
    const c=document.getElementById("ocracard");if(!c||c.dataset.w)return;c.querySelector('[data-ocra="go"]').onclick=()=>c.querySelector("#ocrfile").click();
    c.querySelector("#ocrfile").onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;
     try{toast("Membaca struk... 📖");c.dataset.w="1";
@@ -1610,7 +1629,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
   setInterval(()=>{try{ocrAIUI()}catch(e){}},6000);
   /* 🏆 referral leaderboard */
   function lbUI(){try{if(typeof S==="undefined"||!S)return;
-   if(!document.getElementById("lbcard")){const an=document.getElementById("refcard");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="lbcard"><h2>🏆 Leaderboard referral</h2><div class="sub" style="margin-bottom:8px">Siapa paling rajin ngajak teman? Top recruiter dapat hadiah Pro 🎁</div><div id="lblist" class="sub">Memuat...</div></div>')}
+   if(!document.getElementById("lbcard")){const an=document.getElementById("refcard");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="lbcard"><h2>Leaderboard referral</h2><div class="sub" style="margin-bottom:8px">Siapa paling rajin ngajak teman? Top recruiter dapat hadiah Pro 🎁</div><div id="lblist" class="sub">Memuat...</div></div>')}
    const L=document.getElementById("lblist");if(!L)return;
    sb.rpc("get_ref_leaderboard").then(r=>{if(r.error){L.textContent="Login Cloud Sync buat lihat leaderboard.";return}
     const rows=r.data||[];if(!rows.length){L.textContent="Belum ada yang ngajak teman. Jadi yang pertama! 🚀";return}
@@ -1642,7 +1661,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
   setInterval(()=>{try{tipUI()}catch(e){}},5000);
   /* 💬 forum komunitas mini */
   function forumUI(){try{if(typeof S==="undefined"||!S)return;
-   if(!document.getElementById("forumcard")){const an=document.getElementById("fbcard");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="forumcard"><h2>💬 Komunitas</h2><div class="sub" style="margin-bottom:8px">Tanya jawab & berbagi tips bareng pengguna DuitMate lain. Moderasi oleh pemilik.</div><div id="forumlist" class="sub">Memuat...</div><div style="margin-top:8px"><button class="btn sm" data-thnew="1">✍️ Buat topik baru</button> <a class="btn sm" href="/academy.html" target="_blank">🎓 Academy</a></div></div>')}
+   if(!document.getElementById("forumcard")){const an=document.getElementById("fbcard");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="forumcard"><h2>Komunitas</h2><div class="sub" style="margin-bottom:8px">Tanya jawab & berbagi tips bareng pengguna DuitMate lain. Moderasi oleh pemilik.</div><div id="forumlist" class="sub">Memuat...</div><div style="margin-top:8px"><button class="btn sm" data-thnew="1">Buat topik baru</button> <a class="btn sm" href="/academy.html" target="_blank">Academy</a></div></div>')}
    const L=document.getElementById("forumlist");if(!L)return;
    const mask=e=>e.length>3?e.slice(0,3)+"***"+e.slice(e.indexOf("@")):e;
    sb.from("dm_threads").select("id,email,title,created_at").order("created_at",{ascending:false}).limit(5).then(async r=>{
@@ -1665,7 +1684,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
   async function invUI(){try{if(typeof S==="undefined"||!S)return;
    const pro=await proCheck(),own=pro&&document.body.classList.contains("dm-pro");
    if(!own)return;
-   if(!document.getElementById("invc")){const an=document.getElementById("lbcard")||document.getElementById("forumcard");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="invc"><h2>🧾 Invoice Pro</h2><div class="sub" style="margin-bottom:8px">Kwitansi resmi langganan DuitMate Pro — buka lalu print/save PDF buat keperluan pembukuan.</div><button class="btn" data-inv="go">📄 Buat invoice</button></div>')}
+   if(!document.getElementById("invc")){const an=document.getElementById("lbcard")||document.getElementById("forumcard");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="invc"><h2>Invoice Pro</h2><div class="sub" style="margin-bottom:8px">Kwitansi resmi langganan DuitMate Pro — buka lalu print/save PDF buat keperluan pembukuan.</div><button class="btn" data-inv="go">Buat invoice</button></div>')}
    const c=document.getElementById("invc");if(!c||c.dataset.w)return;c.querySelector('[data-inv="go"]').onclick=async()=>{const u=await sbUser();if(!u)return toast("Login Cloud Sync dulu");
     const em=(u.email||"").toLowerCase(),r=await sb.from("pro_users").select("expires_at").eq("email",em).maybeSingle();
     const exp=r&&r.data&&r.data.expires_at?new Date(r.data.expires_at):null;if(!exp)return toast("Lisensi tidak ditemukan — hubungi pemilik");
@@ -1687,7 +1706,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
  try{sbUser().then(u=>{if(u)proCheck()})}catch(e){}
  /* kartu dan tombol */
  $("det").closest(".card").insertAdjacentHTML("beforebegin",'<div class="card" data-tab="r" id="insc"><h2>Insight otomatis</h2><div id="insb"></div></div>');
- [...document.querySelectorAll(".sg")].find(x=>/Alat/.test(x.querySelector(".lbl").textContent)).querySelector("div:last-child").insertAdjacentHTML("beforeend",'<button class="btn" data-x="wksum">📅 Ringkasan mingguan</button><button class="btn" data-x="notif">🔔 Pengingat tagihan & batas harian</button><button class="btn" data-x="cloud">☁️ Cloud sync</button><button class="btn" data-x="pro">💎 DuitMate Pro</button><button class="btn" data-x="pwa">📲 Pasang aplikasi</button>');
+ [...document.querySelectorAll(".sg")].find(x=>/Alat/.test(x.querySelector(".lbl").textContent)).querySelector("div:last-child").insertAdjacentHTML("beforeend",'<button class="btn" data-x="wksum">📅 Ringkasan mingguan</button><button class="btn" data-x="notif">Pengingat tagihan & batas harian</button><button class="btn" data-x="cloud">☁️ Cloud sync</button><button class="btn" data-x="pro">💎 DuitMate Pro</button><button class="btn" data-x="pwa">📲 Pasang aplikasi</button>');
  document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x)return;const a=x.dataset.x;
   if(a==="wksum")wkShow(false);
   else if(a==="notif"){if(!("Notification" in window))return toast("Browser ini belum mendukung notifikasi");
@@ -2617,7 +2636,7 @@ window.mateAgent={open,say,setMood,ask};
    const diff=w.prev?Math.round((w.total-w.prev)/w.prev*100):null;
    ws.innerHTML='<h2>🗓 7 hari terakhir</h2><div class="big">'+R(w.total)+'</div><div class="sub">'+w.n+' transaksi keluar'+(diff===null?'':' · '+(diff>0?'naik ':'turun ')+Math.abs(diff)+'% dari 7 hari sebelumnya')+'</div>'+
     (w.top?'<div class="row" style="margin-top:8px"><span>Paling boros: '+w.top[0]+'</span><span>'+R(w.top[1])+'</span></div>':'')+
-    (ch?'<div class="sub cdl">🎯 '+(ch.spent<=ch.target?'Aman':'Lewat')+': '+ch.cat+' '+R(ch.spent)+' dari batas '+R(ch.target)+'</div>':'');
+    (ch?'<div class="sub cdl"> '+(ch.spent<=ch.target?'Aman':'Lewat')+': '+ch.cat+' '+R(ch.spent)+' dari batas '+R(ch.target)+'</div>':'');
   }
  }
  const _render=render;
@@ -6536,7 +6555,7 @@ const tick=()=>{const[x,y]=scr(P),off=x<30||x>innerWidth-30||y<190||y>innerHeigh
  setInterval(()=>{try{jualInit();obrolInit();wargaInit();misi()}catch(e){console.error("misi",e.message)}},1000);function misi(){const M=G.mh&&G.mh.d===G.d?G.mh:(G.mh={d:G.d,sv:G.sv||0,sav:G.sav||0,s:G.s,buy:0,done:0});if(G.s>M.s)M.buy=1;M.s=G.s;const T=[["Layani 10 pembeli",(G.sv||0)-M.sv,10],["Belanja stok 1 kali",M.buy,1],["Tabung Rp20rb",(G.sav||0)-M.sav,2e4]];if(!M.done&&T.every(t=>t[1]>=t[2])){M.done=1;G.m+=3e4;keep()}const box=document.getElementById("wc"),nav=document.getElementById("wcNav");if(!box||!nav)return;nav.querySelectorAll("[title=Toko]").forEach(b=>b.classList.toggle("lock",G.d<5));nav.querySelectorAll("[title=Hotel]").forEach(b=>b.classList.toggle("lock",G.d<8));let p=document.getElementById("wcMi");if(!p){p=document.createElement("div");p.id="wcMi";p.hidden=true;box.append(p);const o=document.createElement("button");o.id="wcMiB";o.dataset.wm="x";o.textContent="Misi";o.onclick=()=>{p.hidden=!p.hidden;misi()};nav.append(o);p.onclick=e=>{const x=e.target.dataset.kw;if(x!==undefined){goal={x:+x,z:3};p.hidden=true}}}if(p.hidden)return;const h="<b>Misi hari "+G.d+"</b>"+T.map(t=>"<div>"+(t[1]>=t[2]?"✅ ":"⬜ ")+t[0]+(t[2]===10?" ("+Math.max(0,Math.min(10,t[1]))+"/10)":"")+"</div>").join("")+"<div>"+(M.done?"Hadiah Rp30rb sudah masuk":"Hadiah: Rp30rb")+"</div><b>Efek DuitMate</b><div>"+(window.dmB==="boros"?"Boros: warung terdampak. Kurangi pengeluaran nyata.":window.dmB==="hemat"?"Hemat: warung dapat dorongan.":"Belum ada efek. Catat transaksi di DuitMate.")+(window.dmC?"<br>Bonus: "+window.dmC.n:"")+"</div><b>Pindah kawasan</b><div>"+[["Kampung",2],["Pasar",32],["Kota",52]].map(a=>"<button data-kw="+a[1]+">"+a[0]+"</button>").join(" ")+"</div>";if(p.innerHTML!==h)p.innerHTML=h}
 function target(){let e=$("wcT");if(!e){e=document.createElement("div");e.id="wcT";e.style.cssText="position:absolute;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom,0px));background:#fff6df;color:#4a2c17;border:2px solid #b8743c;border-radius:12px;padding:5px 12px;font:600 12px system-ui;width:max-content;max-width:90vw;text-align:center;pointer-events:none;z-index:2";box.append(e)}
  const[n,c]=G.l<2?["Warung Lv2",G.l*15e4]:G.staff<1?["rekrut pegawai",1e5]:G.l<3?["Warung Lv3",G.l*15e4]:!G.mt?["motor antar",4e5]:!G.br?["buka cabang",5e5]:["Warung Lv"+(G.l+1),G.l*15e4],p=Math.max(0,Math.min(100,G.m/c*100))|0;
- e.textContent="🎯 "+(p<100?"Kumpulkan "+rp(c)+" untuk "+n+" ("+p+"%)":"Uang cukup! Saatnya "+n);e.style.background="linear-gradient(90deg,#ffd98a "+p+"%,#fff6df 0)"}
+ e.textContent=" "+(p<100?"Kumpulkan "+rp(c)+" untuk "+n+" ("+p+"%)":"Uang cukup! Saatnya "+n);e.style.background="linear-gradient(90deg,#ffd98a "+p+"%,#fff6df 0)"}
 function rev(quick){const st=quick?5:(Math.random()<.7?4:3);G.rev=(G.rev||[]).concat(st).slice(-20)}
 function revUI(){const r=G.rev||[];if(!r.length)return row("⭐ Ulasan pelanggan","Belum ada ulasan.");const av=r.reduce((a,b)=>a+b,0)/r.length;return row("⭐ Ulasan pelanggan "+av.toFixed(1)+"/5 ("+r.length+")",r.slice(-5).map(x=>"★".repeat(x)).join(" "))}
 function lmTick(){if(G.lm&&G.lm.d==G.d&&!G.lm.ok){G.lm.n++;if(G.lm.n>=G.lm.need){G.lm.ok=1;G.m+=60000;G.bon=(G.bon||0)+60000;beep(1320);say("🧺 Misi laundry selesai! +Rp60rb (modal Rp30rb kembali + bonus Rp30rb)")}}}
@@ -6569,7 +6588,7 @@ function guest(){const y=TY[(r=>r<.4?0:r<.55?1:r<.7?2:r<.85?3:4)(Math.random())]
  const b=document.createElement("button");b.className="wcb";b.textContent=e+y.n;b.hidden=true;box.append(b);
  const u={max:y.t,dish:e,g,b,x:[0,1.3,2.6,3.8,5,6.2].find(x=>!cus.some(c=>c.x===x)),t:y.t,out:0};cus.push(u);
  b.onclick=()=>{if(u.out)return;if(!G.s){b.textContent="❌ stok";return}const h=G.p[u.dish];if(Math.random()<(h-18000-y.k)/12000){u.out=1;b.hidden=true;say("Pembeli: Wah, kemahalan!");return}
-  const pd=Math.round((h+G.own.length*1000+(G.bm>0?1000:0))*y.m);G.s--;const tip_=!auto&&u.t/u.max>.6?2000:0;if(tip_){G.m+=tip_;G.inc+=tip_;say("⚡ Cepat! Tip +Rp2rb")}if(G.bm>0)G.bm--;beep(988);{const rc=b.getBoundingClientRect(),cx_=rc.left+rc.width/2;coin(cx_,rc.top);if(Math.random()<.35)qr(cx_,rc.top)}G.m+=pd;G.inc+=pd;G.sv++;if(++G.q.got==G.q.need)say("🎯 Misi Pak Darmo selesai! Temui Pak Darmo untuk klaim hadiah");rev(u.t/u.max>.6);lmTick();if(y.n=="❤️"&&++G.loy%10==0){G.m+=10000;G.bon=(G.bon||0)+10000;say("❤️ Pelanggan setia kasih bonus Rp10rb")}
+  const pd=Math.round((h+G.own.length*1000+(G.bm>0?1000:0))*y.m);G.s--;const tip_=!auto&&u.t/u.max>.6?2000:0;if(tip_){G.m+=tip_;G.inc+=tip_;say("⚡ Cepat! Tip +Rp2rb")}if(G.bm>0)G.bm--;beep(988);{const rc=b.getBoundingClientRect(),cx_=rc.left+rc.width/2;coin(cx_,rc.top);if(Math.random()<.35)qr(cx_,rc.top)}G.m+=pd;G.inc+=pd;G.sv++;if(++G.q.got==G.q.need)say(" Misi Pak Darmo selesai! Temui Pak Darmo untuk klaim hadiah");rev(u.t/u.max>.6);lmTick();if(y.n=="❤️"&&++G.loy%10==0){G.m+=10000;G.bon=(G.bon||0)+10000;say("❤️ Pelanggan setia kasih bonus Rp10rb")}
   u.out=1;const w=auto&&crew.length?crew[work&1&&crew.length>1?1:0]:null;if(w)w.tx=u.x;else{cook=.6;goal=null;P.position.set(u.x,0,-2.4);P.rotation.y=0}b.hidden=true;keep();hud()}}
 let mas=null;
 function mascot(){mas=new THREE.Group();const c=Y(.42,.42,.12,0xffc933,0,0,0,mas);c.rotation.x=Math.PI/2;[-.14,.14].forEach(x=>O(.05,0x111111,x,.06,.08,mas));B(.2,.03,.02,0x111111,0,-.12,.08,mas);mas.position.set(-1.4,1.1,-2.2);mas.rotation.y=.6;S.add(mas)}
@@ -6946,9 +6965,9 @@ function atUpdate(d){AT=AT.filter(a=>{const dir=a.e?1:-1,nx=a.g.position.x+dir*a
 function weekSpend(w){try{const S0=JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))),a=w*6048e5,b=a+6048e5;if(!S0||!Array.isArray(S0.tx))return null;let sum=0,n=0;S0.tx.forEach(x=>{const ts=new Date(x.date+"T12:00:00").getTime();if(ts>=a&&ts<b){n++;if(x.type=="out")sum+=x.amt}});return n?sum:null}catch(e){return null}}
 function guessUI(){const wk=Math.floor(Date.now()/6048e5),g=G.gs=G.gs||{};let t="";panel.hidden=false;
  if(g.v&&g.wk==wk-1&&!g.done){const act=weekSpend(wk-1);if(act==null)t="Belum ada catatan pengeluaran minggu lalu untuk dibandingkan.";else{const e=Math.abs(g.v-act)/Math.max(1,act),r=e<=.1?15e4:e<=.25?75e3:2e4;G.m+=r;g.done=1;keep();hud();beep(1320);t="Tebakan minggu lalu "+rp(g.v)+", kenyataan "+rp(act)+" (meleset "+Math.round(e*100)+"%). "+(e<=.25?"Insting keuanganmu tajam! ":g.v<act?"Kamu terlalu optimis, pengeluaranmu lebih besar dari perkiraan. ":"Kamu terlalu berhati-hati, ternyata lebih hemat dari dugaan. ")+"Hadiah "+rp(r)+"."}}
- if(g.wk==wk&&g.v){panel.innerHTML="<b>🎯 Tebak pengeluaran</b><p>"+(t?t+"<br>":"")+"Tebakanmu minggu ini: "+rp(g.v)+". Hasilnya dibuka minggu depan.</p><div><button data-n=\"x\">Tutup</button></div>";return}
- panel.innerHTML="<b>🎯 Tebak pengeluaran minggu ini</b><p>"+(t?t+"<br>":"")+"Berapa total pengeluaranmu minggu ini? Tebak dulu sebelum melihat catatanmu, lalu cek hasilnya minggu depan.</p><input id=\"gsq\" inputmode=\"numeric\" placeholder=\"Total pengeluaran (Rp)\" style=\"width:100%;padding:8px;border:2px solid #b8743c;border-radius:8px\"><div><button data-n=\"g:set\">Kunci tebakan</button></div><div><button data-n=\"x\">Tutup</button></div>"}
-function guessAct(n){const v=parseInt(((document.getElementById("gsq")||{}).value||"").replace(/\D/g,""));if(!v)return;G.gs={wk:Math.floor(Date.now()/6048e5),v,done:0};keep();beep(660);panel.innerHTML="<b>🎯 Tebakan terkunci</b><p>"+rp(v)+" untuk minggu ini. Datang lagi minggu depan untuk melihat hasilnya.</p><div><button data-n=\"x\">Oke</button></div>"}
+ if(g.wk==wk&&g.v){panel.innerHTML="<b> Tebak pengeluaran</b><p>"+(t?t+"<br>":"")+"Tebakanmu minggu ini: "+rp(g.v)+". Hasilnya dibuka minggu depan.</p><div><button data-n=\"x\">Tutup</button></div>";return}
+ panel.innerHTML="<b> Tebak pengeluaran minggu ini</b><p>"+(t?t+"<br>":"")+"Berapa total pengeluaranmu minggu ini? Tebak dulu sebelum melihat catatanmu, lalu cek hasilnya minggu depan.</p><input id=\"gsq\" inputmode=\"numeric\" placeholder=\"Total pengeluaran (Rp)\" style=\"width:100%;padding:8px;border:2px solid #b8743c;border-radius:8px\"><div><button data-n=\"g:set\">Kunci tebakan</button></div><div><button data-n=\"x\">Tutup</button></div>"}
+function guessAct(n){const v=parseInt(((document.getElementById("gsq")||{}).value||"").replace(/\D/g,""));if(!v)return;G.gs={wk:Math.floor(Date.now()/6048e5),v,done:0};keep();beep(660);panel.innerHTML="<b> Tebakan terkunci</b><p>"+rp(v)+" untuk minggu ini. Datang lagi minggu depan untuk melihat hasilnya.</p><div><button data-n=\"x\">Oke</button></div>"}
 function chk(){AC.forEach(([n,f],i)=>{if(!G.ach[i]&&f()){G.ach[i]=1;G.m+=20000;G.bon=(G.bon||0)+20000;beep(1320);say("🏆 "+n+"! +Rp20rb")}})}
 function gold(){Y(.25,.15,.5,0xffd24a,6.2,.5,-1.2);O(.3,0xffd24a,6.2,1.05,-1.2)}
 function newDay(){const w=G.staff*3e4,ib=Math.round(G.loan*.05),is=Math.round(G.sav*.01),bs=Math.floor(Math.max(0,G.s-20)*.2),r=Math.random();
@@ -6958,14 +6977,14 @@ function newDay(){const w=G.staff*3e4,ib=Math.round(G.loan*.05),is=Math.round(G.
  let ac=0;{const D=window.dmA;if(D){["kos","kop","wt","rk"].forEach(k=>{if(!lv(2)&&(k=="wt"||k=="rk"))return;const c=1e4+(D.hr&&D.hr[k]?15e3:0)+Math.round(D[k].m*.005);ac+=c;D[k].m=Math.max(0,D[k].m-c);if(D.hr&&D.hr[k]&&D[k].m<15e3)D.hr[k]=0});window.dmSave&&dmSave()}}
  let mi=0;if(G.mt){const[n,e]=jual(Math.min(G.s,6),1.1);mi=e-10000;G.s-=n;G.m=Math.max(0,G.m+mi);G.inc+=mi}
  let bi=0;if(G.br){const[n,e]=jual(Math.min(G.s,8),.8);bi=e-15000;G.s-=n;G.m=Math.max(0,G.m+bi);G.inc+=bi}
- const lb=G.inc+(G.bon||0)-G.exp-wpd-ib+is;G.lb=lb;const mq=G.q||{got:0,need:0},ml=G.lm&&G.lm.d==G.d?G.lm:null,misi="<br>🎯 Misi Pak Darmo "+Math.min(mq.got,mq.need)+"/"+mq.need+(mq.got>=mq.need?" ✅ siap diklaim":"")+(ml?"<br>🧺 Misi laundry "+ml.n+"/"+ml.need+(ml.ok?" ✅ selesai":" ❌ tidak selesai, modal Rp30rb hangus"):"");
- G.rep="<b>📊 Laporan hari "+G.d+"</b><br>Pendapatan toko "+rp(G.inc-mi-bi)+" · bonus & hadiah "+rp(G.bon||0)+"<br>Belanja stok & lain-lain "+rp(G.exp)+"<br>Gaji "+rp(wpd)+(wpd<w?" (kas kurang, dari "+rp(w)+")":"")+"<br>Bunga pinjaman "+rp(ib)+" · bunga tabungan "+rp(is)+"<br>Biaya gedung arcade (perawatan, gaji, pajak) "+rp(ac)+"<br>Stok basi "+bs+" porsi"+(G.br?"<br>Cabang "+rp(bi)+" (sudah dikurangi gaji manajer Rp15rb)":"")+(G.mt?"<br>Motor antar "+rp(mi)+" (sudah dikurangi bensin Rp10rb)":"")+misi+"<br><b>Laba bersih "+rp(lb)+"</b><br><small>Belum termasuk nilai stok basi dan biaya arcade (dibayar dari dompet arcade)</small>";
+ const lb=G.inc+(G.bon||0)-G.exp-wpd-ib+is;G.lb=lb;const mq=G.q||{got:0,need:0},ml=G.lm&&G.lm.d==G.d?G.lm:null,misi="<br> Misi Pak Darmo "+Math.min(mq.got,mq.need)+"/"+mq.need+(mq.got>=mq.need?" ✅ siap diklaim":"")+(ml?"<br>🧺 Misi laundry "+ml.n+"/"+ml.need+(ml.ok?" ✅ selesai":" ❌ tidak selesai, modal Rp30rb hangus"):"");
+ G.rep="<b> Laporan hari "+G.d+"</b><br>Pendapatan toko "+rp(G.inc-mi-bi)+" · bonus & hadiah "+rp(G.bon||0)+"<br>Belanja stok & lain-lain "+rp(G.exp)+"<br>Gaji "+rp(wpd)+(wpd<w?" (kas kurang, dari "+rp(w)+")":"")+"<br>Bunga pinjaman "+rp(ib)+" · bunga tabungan "+rp(is)+"<br>Biaya gedung arcade (perawatan, gaji, pajak) "+rp(ac)+"<br>Stok basi "+bs+" porsi"+(G.br?"<br>Cabang "+rp(bi)+" (sudah dikurangi gaji manajer Rp15rb)":"")+(G.mt?"<br>Motor antar "+rp(mi)+" (sudah dikurangi bensin Rp10rb)":"")+misi+"<br><b>Laba bersih "+rp(lb)+"</b><br><small>Belum termasuk nilai stok basi dan biaya arcade (dibayar dari dompet arcade)</small>";
  hist();G.inc=G.exp=0;G.bon=0;G.d++;kompDay();if(G.promo>0)G.promo--;kirimTiba();vehDay();layananDay();window.dmPx=Math.round((.8+Math.random()*.6)*100)/100;
  window.dmB=realMood();if(window.dmB=="boros")window.dmPx=Math.round(window.dmPx*125)/100;if(window.dmB=="hemat")window.dmPx=Math.round(window.dmPx*85)/100;
  G.iv.emas*=1+(Math.random()-.45)*.06;G.iv.rd*=1+(Math.random()-.4)*.03;G.iv.dep*=1.008;G.iv.htl=(G.iv.htl||0)*(1+(Math.random()-.42)*.05+(window.dmE=="libur"?.03:0));
  window.dmR=Math.random()<.3?1:0;{const er=Math.random();window.dmE=er<.1?"pasar":er<.18?"padam":er<.28?"libur":null}
  if(window.dmE=="padam"){if(G.ins)G.ins=0;else{const D=window.dmA;if(D)["kos","kop","wt","rk"].forEach(k=>D[k].m=Math.max(0,D[k].m-2e4))}}G.sp=Math.round(5e4*(.9+Math.random()*.3)/1e3)*1e3;
- say(window.dmE?"🎪 "+{pasar:"Pasar malam! Pendapatan +40%",padam:"Kompleks mati lampu"+(G.ins?"":", tiap usaha rugi Rp20rb"),libur:"Hari libur, kendaraan ramai!"}[window.dmE]:G.ev?EV[G.ev][0]+" "+EV[G.ev][1]:"📊 Laporan harian siap di Kelola › Laporan");keep();hud()}
+ say(window.dmE?"🎪 "+{pasar:"Pasar malam! Pendapatan +40%",padam:"Kompleks mati lampu"+(G.ins?"":", tiap usaha rugi Rp20rb"),libur:"Hari libur, kendaraan ramai!"}[window.dmE]:G.ev?EV[G.ev][0]+" "+EV[G.ev][1]:" Laporan harian siap di Kelola › Laporan");keep();hud()}
 const KJ=[["Kulkas warung rusak",2e5,10],["Atap dapur bocor",12e4,6],["Kompor gas harus diganti",15e4,8]];
 function kejadian(){const[n,c,x]=KJ[G.kej];panel.hidden=false;panel.innerHTML="<b>⚠️ "+n+"</b><p>Biayanya "+rp(c)+". Bayar pakai apa?</p>"+[["s","Dana darurat ("+rp(G.sav)+")"],["m","Uang warung"],["p","Pinjam, bunga 5% per hari"],["t","Tunda, "+x+" porsi stok rusak"]].map(([k,l])=>`<div><button data-n="e:${k}">${l}</button></div>`).join("")}
 function putus(a){if(G.kej==null){panel.hidden=true;return}const[n,c,x]=KJ[G.kej];let t;
@@ -7172,11 +7191,11 @@ function draw(){let h=["Menu","Pegawai","Toko","Bank","Laporan","Misi","DuitMate
  if(tab==2&&lv(2))h+=row("🛵 Kurir: 20 porsi bahan","Hemat (tiba besok, +Rp5rb) "+btn("kh","Kirim")+" · Express (+Rp20rb) "+btn("ke","Kirim"));if(tab==2&&lv(2))h+=row("🏪 Cabang di rumah kanan (laba harian, jual hingga 8 porsi)",G.br?"✅ Dimiliki":btn("br","Rp500rb"));
  if(tab==2&&lv(2))h+=row("🛵 Motor antar pesanan (laba harian)",G.mt?"✅ Dimiliki":btn("mt","Rp400rb"));
  if(tab==2)h+=duniaUI();if(tab==3)h+=row("🏦 Pinjaman "+rp(G.loan)+" (bunga 5%/hari)",btn("loan","Pinjam 200rb")+" "+btn("repay","Bayar 200rb"))+row("🐷 Tabungan "+rp(G.sav)+" (bunga 1%/hari, dana darurat)",btn("dep","Nabung 50rb")+" "+btn("wd","Tarik 50rb"));
- if(tab==3&&!lv(3))h+='<div>🔒 Investasi terbuka di Warung Lv3.</div>';if(tab==3&&lv(3))h+=[["e","🥇 Emas","emas","naik-turun besar"],["r","📊 Reksadana","rd","sedang"],["d","🏦 Deposito","dep","stabil +0,8%/hari"]].map(([c,n,k,d])=>row(n+" "+rp(G.iv[k])+" ("+d+")",btn("iv"+c,"Beli 100rb")+" "+btn("sv"+c,"Jual"))).join("");
+ if(tab==3&&!lv(3))h+='<div>🔒 Investasi terbuka di Warung Lv3.</div>';if(tab==3&&lv(3))h+=[["e","🥇 Emas","emas","naik-turun besar"],["r"," Reksadana","rd","sedang"],["d","🏦 Deposito","dep","stabil +0,8%/hari"]].map(([c,n,k,d])=>row(n+" "+rp(G.iv[k])+" ("+d+")",btn("iv"+c,"Beli 100rb")+" "+btn("sv"+c,"Jual"))).join("");
  if(tab==3)h+=row("🛡️ Asuransi (kebal 1x listrik mati)"+(G.ins?" ✅ aktif":""),btn("ins","Beli Rp100rb"));
  if(tab==4)h+=revUI()+blk(G.rep||"Laporan pertama muncul setelah hari berganti.")+blk(tip())+blk(histHtml())+blk(kompHtml())+blk(progHtml());
  if(tab==5)h+=activityUI()+laundryUI()+row("Misi Pak Darmo: "+G.q.got+"/"+G.q.need+" pembeli",G.q.got>=G.q.need?"✅ Siap diklaim di Pak Darmo":"Hadiah "+rp(G.q.rw))+row("Menu 🍲 buka di Lv2, 🍱 di Lv3","")+AC.map(([n],i)=>row(n,G.ach[i]?"✅":"🔒")).join("");
- if(tab==6)h+=blk("Hemat di catatan keuangan asli, dapat bonus di warung: streak 7/30/100 hari (Rp100rb/300rb/1jt), tantangan mingguan aman (Rp50rb), target tabungan tercapai (Rp200rb + piala emas). Harian: catat 3 transaksi (Rp50rb), dan pengeluaran hari ini di bawah target harian setelah jam 18.00 (Rp50rb).")+row("",btn("claim","🎁 Klaim bonus"));if(tab==6)h+=blk(netw())+blk("💾 Progres semua game ikut dalam Backup dan Restore DuitMate (menu Alat dan pengaturan, termasuk yang terenkripsi dan cloud).")+row("",btn("card","🖼️ Kartu pamer")+btn("gs","🎯 Tebak pengeluaran")+btn("rst","♻️ Reset arcade"));
+ if(tab==6)h+=blk("Hemat di catatan keuangan asli, dapat bonus di warung: streak 7/30/100 hari (Rp100rb/300rb/1jt), tantangan mingguan aman (Rp50rb), target tabungan tercapai (Rp200rb + piala emas). Harian: catat 3 transaksi (Rp50rb), dan pengeluaran hari ini di bawah target harian setelah jam 18.00 (Rp50rb).")+row("",btn("claim","🎁 Klaim bonus"));if(tab==6)h+=blk(netw())+blk("💾 Progres semua game ikut dalam Backup dan Restore DuitMate (menu Alat dan pengaturan, termasuk yang terenkripsi dan cloud).")+row("",btn("card","🖼️ Kartu pamer")+btn("gs"," Tebak pengeluaran")+btn("rst","♻️ Reset arcade"));
  if(tab==6)h+=row("Mulai Warung Cuan dari nol",btn("rw","Reset"));
  panel.innerHTML=h}
 panel.onclick=e=>{const d=e.target.dataset,k=d.k;if(d.n)return talk(d.n);if(!d.t&&!d.c&&!k)return;if(d.c){panel.hidden=true;return}if(d.t)tab=+d.t;
@@ -7584,7 +7603,7 @@ rowf("🧑‍🍳 Karyawan: "+X.emp+" · gaji "+rp(X.gaji)+"/hari",[["Sewa Rp100
 rowf("🧾 Pajak 2% omzet · listrik/air Rp12rb+ · sewa tempat otomatis tiap hari"),
 rowf("🏦 Pinjaman bank: "+rp(X.loan)+" (bunga 1%/hari)",[["Pinjam 1jt",()=>{X.loan+=1e6;G.m+=1e6;return"Pinjam Rp1jt"}],["Bayar 500rb",()=>{const c=Math.min(5e5,X.loan);if(!c||!sp_(c))return"";X.loan-=c;return"Dicicil"}]]),
 rowf("🚗 Cicilan kendaraan: "+X.kr+" hari × Rp30rb"),
-rowf("📊 Investasi: "+rp(X.inv)+" (naik-turun harian)",[["Tambah 500rb",()=>{if(!sp_(5e5))return"";X.inv+=5e5;return"Investasi masuk"}],["Cairkan",()=>{G.m+=X.inv;X.inv=0;return"Dicairkan"}]]),
+rowf(" Investasi: "+rp(X.inv)+" (naik-turun harian)",[["Tambah 500rb",()=>{if(!sp_(5e5))return"";X.inv+=5e5;return"Investasi masuk"}],["Cairkan",()=>{G.m+=X.inv;X.inv=0;return"Dicairkan"}]]),
 rowf("🏧 Tabungan berjangka (7 hari, +8%): "+X.dep.length+" aktif",[["Setor 300rb",()=>{if(!sp_(3e5))return"";X.dep.push({n:3e5,d:X.day+7});return"Deposito dibuat"}]])],
 3:()=>[rowf("👪 Keluarga: "+(X.mar?"menikah":"lajang")+" · anak "+X.kids+" · keharmonisan "+X.fam+"%"),
 rowf("💍 Menikah (Rp500rb)",[[X.mar?"✔ Menikah":"Menikah",()=>{if(X.mar)return"";if(!sp_(5e5))return"";X.mar=1;X.fam=80;X.xp+=30;return"💒 Selamat menikah!"}]]),
@@ -7625,7 +7644,7 @@ function view(msg){
  if(!G.hj||G.hj.w!==week)G.hj={w:week,s:0,done:0};
  G.days=[...new Set((G.days||[]).concat((d.tx||[]).map(t=>t.date).filter(x=>x&&x<=iso())))];
  const n=G.days.length,open=R.filter(r=>n>=r[0]),next=R.find(r=>n<r[0]),b=G.bk&&G.bk.d===iso()?G.bk:{in:0,out:0};
- let h=line("<b>🎯 Fitur warung</b>"+btn("x","✕"))+(msg?line("<b>"+msg+"</b>"):"");
+ let h=line("<b> Fitur warung</b>"+btn("x","✕"))+(msg?line("<b>"+msg+"</b>"):"");
  h+=line("🎉 Katering hajatan: "+G.hj.s+"/40 stok · bayaran Rp250rb"+(G.hj.done?" · selesai ✅":btn("kirim","Setor 10 stok")));
  h+=line("📖 Resep ("+n+" hari mencatat): "+(open.map(r=>r[1]).join(", ")||"belum ada")+(next?" · "+next[1]+" di hari ke-"+next[0]:""));
  if(open.length)h+=line(G.rs===iso()?"Resep sudah dijual hari ini ✅":btn("resep","Jual menu resep"));
@@ -7642,7 +7661,7 @@ panel.addEventListener("click",e=>{const el=e.target.closest("[data-fx]");if(!el
  if(k==="siap"){if(G.m<25000)m="Uang kurang.";else{G.m-=25000;G.sav+=25000;m="Disisihkan."}}
  if(k==="bos"&&G.boss!==iso().slice(0,7)){const a=Math.min(G.sav,150000),c=150000-a,ok=G.m>=c;G.sav-=a;G.m=Math.max(0,G.m-c);G.boss=iso().slice(0,7);if(ok)G.m+=100000;m=ok?"Tanggal tua terlewati! +Rp100rb":"Dana kurang, warung kewalahan. Siapkan bulan depan."}
  view(m)},true);
-const b=document.createElement("button");b.textContent="🎯 Fitur";b.id="wcFx";b.onclick=()=>view();
+const b=document.createElement("button");b.textContent=" Fitur";b.id="wcFx";b.onclick=()=>view();
 document.querySelector("#wc .wc-bot").prepend(b);
 })();
 /* === Ngobrol dengan penjual (AI) === */
