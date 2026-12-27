@@ -7943,6 +7943,12 @@ const spread=()=>{const placed=[];[...document.querySelectorAll("#wc button.wcb"
 #wc #wj[hidden]{display:none}
 #wc #wj{position:absolute;z-index:7;left:10px;right:10px;bottom:100px;max-width:320px;margin:auto;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#fbf3e1;color:#2b2118;border:2px solid #2b2118;border-radius:8px;pointer-events:auto;font:12px system-ui,sans-serif}
 #wc #wj small{grid-column:1/-1}
+
+/* == polish layer overrides (highest specificity) == */
+html:root{--acc:#5e6ad2;--accink:#fff}
+html:root[data-theme="dark"],html:root:not([data-theme="light"]){--acc:#7170ff}
+@media(prefers-color-scheme:dark){html:root:not([data-theme="light"]){--acc:#7170ff}}
+.btn.pri{background:var(--acc);border-color:var(--acc)}
 </style>
 </body>
 </html>
