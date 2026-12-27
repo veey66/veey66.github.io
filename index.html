@@ -1591,6 +1591,13 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
       const r=await sb.from("dm_broadcast").insert({msg:m});toast(r.error?"Gagal: "+r.error.message:"Terkirim ke semua user 📣")})}}
    const r=await sb.from("dm_broadcast").select("id,msg,created_at").order("created_at",{ascending:false}).limit(1);
    if(r.error||!r.data||!r.data.length)return;const b0=r.data[0];
+   /* push notification sekali per broadcast baru */
+   try{if("Notification" in window){
+    if(localStorage.getItem("dm_bcnotif")!=="1"&&Notification.permission==="default"){Notification.requestPermission().then(p=>{if(p==="granted")localStorage.setItem("dm_bcnotif","1")})}
+    if(Notification.permission==="granted"&&localStorage.getItem("dm_bcnotif")!=="1")localStorage.setItem("dm_bcnotif","1");
+    if(Notification.permission==="granted"&&localStorage.getItem("dm_bcseen")!==b0.id&&localStorage.getItem("dm_bcpushed")!==b0.id){
+     localStorage.setItem("dm_bcpushed",b0.id);
+     new Notification("📣 DuitMate",{body:b0.msg.slice(0,180),tag:"dm-bc-"+b0.id})}}}catch(e){}
    if(localStorage.getItem("dm_bcseen")===b0.id)return;
    if(!document.getElementById("bcard")){const det=document.getElementById("det");if(!det)return;det.insertAdjacentHTML("afterend",'<div class="card" data-tab="r" id="bcard"><div class="sub" style="margin:0">📣 <b>DuitMate:</b> '+b0.msg.replace(/</g,"&lt;")+'<br><button class="btn sm" data-bcok="1">OK, mengerti</button></div>')}
    const c=document.getElementById("bcard");if(c){c.style.display="";c.querySelector("[data-bcok]").onclick=()=>{localStorage.setItem("dm_bcseen",b0.id);c.style.display="none"}}
