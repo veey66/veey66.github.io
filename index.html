@@ -1696,8 +1696,8 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
   setInterval(()=>{try{invUI()}catch(e){}},8000);
   /* pindahkan tombol header ke menu samping (≡) biar header minimalis */
   (function(){let done=false;const mv=()=>{const sb=document.getElementById("sb");if(!sb||done)return;const sp=sb.querySelector(".sb-sp");if(!sp)return;done=true;
-   const cb=document.getElementById("chbtn");if(cb)cb.style.display="none";
-   [["mateBtn","Mate 3D"],["theme","Ganti tema"],["priv","Mode privasi"],["simp","Mode sederhana"],["reset","Reset data"]].forEach(it=>{const src=document.getElementById(it[0]);if(!src)return;
+   ["chbtn","theme","priv"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none"});
+   [["mateBtn","Mate 3D"],["simp","Mode sederhana"],["reset","Reset data"]].forEach(it=>{const src=document.getElementById(it[0]);if(!src)return;
     const b=document.createElement("button");b.className="sb-item";b.title=it[1];b.innerHTML=src.innerHTML+'<span class="sb-lb">'+it[1]+'</span>';
     b.onclick=()=>{try{src.click()}catch(e){}};sp.parentNode.insertBefore(b,sp);src.style.display="none"})};
    const t=setInterval(()=>{try{mv()}catch(e){}},1500);setTimeout(()=>clearInterval(t),30000);
