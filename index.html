@@ -7945,6 +7945,7 @@ const spread=()=>{const placed=[];[...document.querySelectorAll("#wc button.wcb"
 #wc #wj small{grid-column:1/-1}
 
 /* == polish layer overrides (highest specificity) == */
+html .hero{display:flex;flex-direction:column;justify-content:flex-end;border-color:var(--line)}
 html:root{--acc:#5e6ad2;--accink:#fff}
 html:root[data-theme="dark"],html:root:not([data-theme="light"]){--acc:#7170ff}
 @media(prefers-color-scheme:dark){html:root:not([data-theme="light"]){--acc:#7170ff}}
