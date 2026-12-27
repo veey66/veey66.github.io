@@ -1498,10 +1498,10 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
   }catch(e){}}
   setInterval(()=>{try{qrisUI()}catch(e){}},3500);
   /* 📈 dashboard pemilik: statistik via RPC get_owner_stats (cuma bisa dipanggil owner) */
-  async function ostatsUI(){try{if(typeof S==="undefined"||!S)return;const _ou=await sbUser();if(!_ou||( (_ou.email||"").toLowerCase()!=="onlyova@gmail.com" ))return;
+  async function ostatsUI(){try{if(typeof S==="undefined"||!S)return;
    if(!document.getElementById("ostcard")){const an=document.querySelector('[data-x="ocr"]');const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="ostcard"><h2>📈 Dashboard pemilik</h2><div class="sub" style="margin-bottom:8px">Statistik bisnis DuitMate: user cloud, Pro aktif, referral, patungan.</div><button class="btn pri" data-ost="go">📈 Lihat statistik</button></div>')}
    const c=document.getElementById("ostcard");c.querySelector('[data-ost="go"]').onclick=async()=>{toast("Mengambil data...");
-    const r=await sb.rpc("get_owner_stats");if(r.error)return toast("Gagal: "+r.error.message);const d=r.data||{};
+    const r=await sb.rpc("get_owner_stats");if(r.error)return toast("Login Cloud Sync dulu pakai akun pemilik (onlyova@gmail.com) supaya statistik bisa dibuka");const d=r.data||{};
     const prolist=(d.prolist||[]).map(p=>"• "+p.email+" — s/d "+new Date(p.expires).toLocaleDateString("id-ID")).join("\n");
     ask("📈 Statistik DuitMate","User cloud: "+(d.users||0)+" (aktif 30 hari: "+(d.active30||0)+")\nPro aktif: "+(d.pro||0)+" = potensi Rp"+((d.pro||0)*10000).toLocaleString("id-ID")+"/bln\nReferral: "+(d.referrals||0)+"\nGrup patungan: "+(d.groups||0)+" ("+(d.gtx||0)+" biaya bersama)\nAntrean import belum diproses: "+(d.pend||0)+"\n\nDaftar Pro aktif:\n"+prolist,"",()=>{})};
   }catch(e){}}
