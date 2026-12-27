@@ -1302,7 +1302,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
  try{if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});if(window.caches)caches.keys().then(ks=>ks.filter(k=>/^duitmate-/.test(k)).forEach(k=>caches.delete(k))).catch(()=>{})}catch(e){}
  /* manifest dan ikon dibuat langsung saat halaman dibuka, jadi tidak perlu file terpisah */
  try{const mk=n=>{const c=document.createElement("canvas");c.width=c.height=n;const x=c.getContext("2d");x.fillStyle="#6d5ce8";x.fillRect(0,0,n,n);x.fillStyle="#fff";x.font="bold "+Math.round(n*.56)+"px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("D",n/2,n/2+n*.03);return c.toDataURL("image/png")};
-  ICON=mk(192);const i512=mk(512),base=location.href.split("#")[0],man={name:"DuitMate",short_name:"DuitMate",description:"Catat dan pahami keuanganmu, lengkap dengan chat AI pribadi.",start_url:base,scope:base.replace(/[^\/]*$/,""),display:"standalone",orientation:"portrait",background_color:"#0d100a",theme_color:"#6d5ce8",lang:"id",icons:[{src:ICON,sizes:"192x192",type:"image/png",purpose:"any maskable"},{src:i512,sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
+  ICON=mk(192);const i512=mk(512),base=location.href.split("#")[0],man={name:"DuitMate",short_name:"DuitMate",description:"Catat dan pahami keuanganmu, lengkap dengan chat AI pribadi.",shortcuts:[{name:"📝 Catat transaksi",short_name:"Catat",url:base+"#add"},{name:"💰 Lihat saldo",short_name:"Saldo",url:base+"#r"},{name:"💎 Pro",short_name:"Pro",url:base+"#pro"}],start_url:base,scope:base.replace(/[^\/]*$/,""),display:"standalone",orientation:"portrait",background_color:"#0d100a",theme_color:"#6d5ce8",lang:"id",icons:[{src:ICON,sizes:"192x192",type:"image/png",purpose:"any maskable"},{src:i512,sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
   const lm=document.createElement("link");lm.rel="manifest";lm.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:"application/manifest+json"}));document.head.appendChild(lm);
   const la=document.createElement("link");la.rel="apple-touch-icon";la.href=ICON;document.head.appendChild(la)}catch(e){}
  /* ☁️ cloud sync via Supabase: satu baris backup JSONB per akun, RLS membatasi ke pemiliknya */
@@ -1628,6 +1628,38 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
    c.querySelector("[data-nudskip]").onclick=()=>{localStorage.setItem("dm_nudge",ym2);c.remove()};
   }catch(e){}}
   setInterval(()=>{try{nudUI()}catch(e){}},9000);
+  /* 🔁 backup otomatis: push senyap tiap app dibuka & tiap 30 menit kalau sudah login */
+  (function(){const auto=async()=>{try{if(!(await sbUser()))return;await sbPush()}catch(e){}};
+   setTimeout(auto,6000);setInterval(auto,1800000)})();
+  /* 📚 tip keuangan harian */
+  const DMTIPS=["Bawa bekal 2× seminggu = hemat ±Rp150rb/bulan 💰","Rules 50/30/20: 50% kebutuhan, 30% keinginan, 20% tabungan.","Catat SEBELUM bayar, bukan sesudah — niat jadi jelas.","Tagihan/langganan yang jarang dipakai? Cancel satu hari ini.","Simpan dulu, sisakan belanja — bukan sebaliknya 🏦","Jajan online pas lapar = resep boncos. Belanja kenyang.","Review langganan tiap bulan: Netflix vs tabunganmu, mana yang lebih sering kamu buka?","Sisihkan Rp10rb/hari = Rp3,6jt setahun. Mulai dari kecil.","Hutang konsumtif bunga 20%+? Bayar duluan sebelum investasi.","Bandingkan harga per satuan (per 100g/ml), bukan harga kemasan."];
+  function tipUI(){try{if(typeof S==="undefined"||!S)return;
+   if(!document.getElementById("tipcard")){const an=document.getElementById("hintcard")||document.getElementById("briecard");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="r" id="tipcard"></div>')}
+   const c=document.getElementById("tipcard"),day=Math.floor(new Date(iso(today)).getTime()/864e5),tip=DMTIPS[day%DMTIPS.length];
+   if(c.dataset.t!==tip){c.dataset.t=tip;c.innerHTML="<div class='sub' style='margin:0'>📚 <b>Tip hari ini:</b> "+tip+"</div>"}
+  }catch(e){}}
+  setInterval(()=>{try{tipUI()}catch(e){}},5000);
+  /* 💬 forum komunitas mini */
+  function forumUI(){try{if(typeof S==="undefined"||!S)return;
+   if(!document.getElementById("forumcard")){const an=document.getElementById("fbcard");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="forumcard"><h2>💬 Komunitas</h2><div class="sub" style="margin-bottom:8px">Tanya jawab & berbagi tips bareng pengguna DuitMate lain. Moderasi oleh pemilik.</div><div id="forumlist" class="sub">Memuat...</div><div style="margin-top:8px"><button class="btn sm" data-thnew="1">✍️ Buat topik baru</button> <a class="btn sm" href="/academy.html" target="_blank">🎓 Academy</a></div></div>')}
+   const L=document.getElementById("forumlist");if(!L)return;
+   const mask=e=>e.length>3?e.slice(0,3)+"***"+e.slice(e.indexOf("@")):e;
+   sb.from("dm_threads").select("id,email,title,created_at").order("created_at",{ascending:false}).limit(5).then(async r=>{
+    if(r.error){L.textContent="Login Cloud Sync buat lihat komunitas.";return}
+    if(!r.data.length){L.textContent="Belum ada topik. Jadi pembuka jalan! 🚀";return}
+    L.innerHTML="";r.data.forEach(t=>{const d=document.createElement("div");d.style.margin="6px 0";d.innerHTML="🗨️ <b>"+t.title.replace(/</g,"&lt;")+"</b> <span style='opacity:.6'>— "+mask(t.email)+"</span>";const b=document.createElement("button");b.className="btn sm";b.textContent="Baca / balas";
+     b.onclick=async()=>{const p=await sb.from("dm_posts").select("email,body,created_at").eq("thread_id",t.id).order("created_at",{ascending:true}).limit(30);
+      let txt="";(p.data||[]).forEach(x=>txt+="• "+mask(x.email)+": "+x.body+"\n");
+      ask("🗨️ "+t.title,(txt||"(belum ada balasan)")+"\nKetik balasanmu (atau kosongkan buat keluar)","",async m=>{m=(m||"").trim().slice(0,300);if(!m)return;const u=await sbUser();if(!u)return toast("Login dulu");
+       const ins=await sb.from("dm_posts").insert({thread_id:t.id,email:(u.email||"").toLowerCase(),body:m});toast(ins.error?"Gagal: "+ins.error.message:"Balasan terkirim ✅")})};
+     d.appendChild(b);L.appendChild(d)})});
+   const nb=document.querySelector("[data-thnew]");if(nb)nb.onclick=async()=>{const u=await sbUser();if(!u)return toast("Login Cloud Sync dulu");
+    ask("✍️ Topik baru","Judul topik:","",ti=>{ti=(ti||"").trim().slice(0,80);if(!ti)return;
+     ask("Isi topik","Tulis isi/topik awal:","",bo=>{bo=(bo||"").trim().slice(0,500);if(!bo)return;
+      (async()=>{const ins=await sb.from("dm_threads").insert({email:(u.email||"").toLowerCase(),title:ti});if(ins.error)return toast("Gagal: "+ins.error.message);
+       const tid=ins.data&&ins.data[0]&&ins.data[0].id;const p=await sb.from("dm_posts").insert({thread_id:tid,email:(u.email||"").toLowerCase(),body:bo});toast(p.error?"Gagal: "+p.error.message:"Topik dibuat 🎉")})()})})};
+  }catch(e){}}
+  setInterval(()=>{try{forumUI()}catch(e){}},10000);
   async function sbMaybeRestore(){try{const u=await sbUser();if(!u)return;const r=await sb.from("duitmate_backup").select("updated_at").eq("user_id",u.id).maybeSingle();if(!r.data)return;const cu=new Date(r.data.updated_at).getTime(),lc=S.lastCloud?new Date(S.lastCloud).getTime():0;if(cu>lc+60000)ask("☁️ Data cloud lebih baru","Ketik YA untuk pulihkan data dari cloud (perubahan terakhir "+new Date(cu).toLocaleString("id-ID")+")","",y=>{if(String(y).trim().toUpperCase()==="YA")sbPull();else toast("Dipulihkan nanti lewat Alat → Cloud sync")},{msg:"Perangkat ini terakhir sinkron "+(S.lastCloud?new Date(S.lastCloud).toLocaleString("id-ID"):"belum pernah")+". Data lokal tidak disentuh kalau tidak menjawab YA."})}catch(e){}}
  /* 💎 DuitMate Pro: cek lisensi di tabel pro_users (email harus sama dengan akun cloud) */
  async function proCheck(){try{const u=await sbUser();if(!u){try{document.body.classList.remove("dm-pro");localStorage.setItem("dm_pro","0")}catch(e){}return false}
