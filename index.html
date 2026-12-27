@@ -1497,6 +1497,17 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
     im.onerror=()=>toast("File bukan gambar");im.src=URL.createObjectURL(fl)};
   }catch(e){}}
   setInterval(()=>{try{qrisUI()}catch(e){}},3500);
+  /* 🌙 mode fokus belanja: nahan sebelum catat pengeluaran */
+  function focUI(){try{if(typeof S==="undefined"||!S)return;
+   if(!document.getElementById("foccard")){const an=document.querySelector('[data-x="ocr"]');const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="foccard"></div>')}
+   const c=document.getElementById("foccard");
+   c.innerHTML='<h2>🌙 Mode fokus belanja</h2><div class="sub" style="margin-bottom:8px">Pas dinyalain, setiap mau catat pengeluaran Mate nahan dulu: ingetin sisa budget, kamu harus konfirmasi "LANJUT". Ngebantu pas godaan checkout 👀</div><button class="btn '+(S.focus?"":"pri")+'" data-foc="tg">'+(S.focus?"🌙 Matikan mode fokus":"🌙 Nyalakan mode fokus")+"</button>";
+   c.querySelector('[data-foc="tg"]').onclick=()=>{S.focus=S.focus?0:1;save();render();toast(S.focus?"Mode fokus AKTIF — semangat nahan 👊":"Mode fokus dimatikan")};
+  }catch(e){}}
+  setInterval(()=>{try{focUI()}catch(e){}},3500);
+  document.addEventListener("click",e=>{try{const b=e.target.closest('[data-sb="add"]');if(!b)return;if(!S||!S.focus||S._fok)return;e.stopPropagation();e.preventDefault();
+   const dk=iso(today),ym=dk.slice(0,7),o=(S.tx||[]).filter(t=>t.type==="out"&&t.date&&t.date.slice(0,7)===ym).reduce((s,t)=>s+t.amt,0),B=S.budget||0,dim=new Date(today.getFullYear(),today.getMonth()+1,0).getDate(),left=dim-today.getDate()+1;
+   ask("🌙 Mode fokus belanja","Sisa budget "+(B?rp(Math.max(0,B-o))+" untuk "+left+" hari.":"belum diatur.")+"\nTetap mau catat pengeluaran? Ketik LANJUT.","",y=>{if(String(y).trim().toUpperCase()==="LANJUT"){S._fok=1;b.click();setTimeout(()=>{S._fok=0},150)}})}catch(e){}},true);
   /* tawarkan pulihkan otomatis kalau data cloud lebih baru dari perangkat ini */
   async function sbMaybeRestore(){try{const u=await sbUser();if(!u)return;const r=await sb.from("duitmate_backup").select("updated_at").eq("user_id",u.id).maybeSingle();if(!r.data)return;const cu=new Date(r.data.updated_at).getTime(),lc=S.lastCloud?new Date(S.lastCloud).getTime():0;if(cu>lc+60000)ask("☁️ Data cloud lebih baru","Ketik YA untuk pulihkan data dari cloud (perubahan terakhir "+new Date(cu).toLocaleString("id-ID")+")","",y=>{if(String(y).trim().toUpperCase()==="YA")sbPull();else toast("Dipulihkan nanti lewat Alat → Cloud sync")},{msg:"Perangkat ini terakhir sinkron "+(S.lastCloud?new Date(S.lastCloud).toLocaleString("id-ID"):"belum pernah")+". Data lokal tidak disentuh kalau tidak menjawab YA."})}catch(e){}}
  /* 💎 DuitMate Pro: cek lisensi di tabel pro_users (email harus sama dengan akun cloud) */
