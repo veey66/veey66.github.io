@@ -391,7 +391,7 @@ dialog{border-radius:12px}
 </div>
 </div>
 
-<nav id="tabbar"><button data-t="r">🏠<span>Ringkasan</span></button><button data-t="t">🧾<span>Transaksi</span></button><button data-t="g"><span>Target</span></button><button data-t="a"><span>Analisis</span></button><button data-t="k">🛠<span>Alat</span></button></nav><button class="btn pri" id="fab" title="Catat transaksi">+</button><div id="toast"></div><div id="rep" data-lenis-prevent><div class="rbox"><div id="repc"></div><div class="rbtn" style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" data-x="print">🖨 Cetak / PDF</button><button class="btn" data-x="repx">Tutup</button></div></div></div><div id="lock"><div class="card"><h2>🔒 DuitMate terkunci</h2><input id="lpin" type="password" inputmode="numeric" placeholder="PIN"><button class="btn pri" id="lgo">Buka</button><div class="sub" id="lmsg"></div></div></div>
+<nav id="tabbar"><button data-t="r">🏠<span>Ringkasan</span></button><button data-t="t">🧾<span>Transaksi</span></button><button data-t="g"><span>Target</span></button><button data-t="a"><span>Analisis</span></button><button data-t="k">🛠<span>Alat</span></button><button data-t="o" id="tabown" style="display:none"><span>Pemilik</span></button></nav><button class="btn pri" id="fab" title="Catat transaksi">+</button><div id="toast"></div><div id="rep" data-lenis-prevent><div class="rbox"><div id="repc"></div><div class="rbtn" style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" data-x="print">🖨 Cetak / PDF</button><button class="btn" data-x="repx">Tutup</button></div></div></div><div id="lock"><div class="card"><h2>🔒 DuitMate terkunci</h2><input id="lpin" type="password" inputmode="numeric" placeholder="PIN"><button class="btn pri" id="lgo">Buka</button><div class="sub" id="lmsg"></div></div></div>
 <dialog id="pd" data-lenis-prevent><form method="dialog" id="pf"><h2 id="pt"></h2><div class="sub" id="pm"></div><label id="pl"><span id="ps"></span><input id="pi"></label><label id="pl2"><span id="ps2"></span><input id="pi2"></label><label id="pl3"><span id="ps3"></span><input id="pi3"></label><img id="pim" alt="Struk" style="max-width:100%;border-radius:10px;margin-top:8px;display:none"><textarea id="pa" readonly rows="7" style="width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:11px"></textarea><div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end"><button type="button" class="btn" id="pc">Tutup</button><button type="button" class="btn pri" id="pk">OK</button></div></form></dialog>
 <dialog id="dlg" data-lenis-prevent><form method="dialog" id="frm">
  <h2 id="dt">Tambah transaksi</h2>
@@ -1519,7 +1519,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
   setInterval(()=>{try{qrisUI()}catch(e){}},3500);
   /* 📈 dashboard pemilik: statistik via RPC get_owner_stats (cuma bisa dipanggil owner) */
   async function ostatsUI(){try{if(typeof S==="undefined"||!S)return;
-   if(!document.getElementById("ostcard")){const an=document.querySelector('[data-x="ocr"]');const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="ostcard"><h2>Dashboard pemilik</h2><div class="sub" style="margin-bottom:8px">Statistik bisnis DuitMate: user cloud, Pro aktif, referral, patungan.</div><button class="btn pri" data-ost="go">📈 Lihat statistik</button></div>')}
+   if(!document.getElementById("ostcard")){const an=document.querySelector('[data-x="ocr"]');const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="o" id="ostcard"><h2>Dashboard pemilik</h2><div class="sub" style="margin-bottom:8px">Statistik bisnis DuitMate: user cloud, Pro aktif, referral, patungan.</div><button class="btn pri" data-ost="go">📈 Lihat statistik</button></div>')}
    const c=document.getElementById("ostcard");c.querySelector('[data-ost="go"]').onclick=async()=>{toast("Mengambil data...");
     const r=await sb.rpc("get_owner_stats");if(r.error)return toast("Login Cloud Sync dulu pakai akun pemilik (onlyova@gmail.com) supaya statistik bisa dibuka");const d=r.data||{};
     const prolist=(d.prolist||[]).map(p=>"• "+p.email+" — s/d "+new Date(p.expires).toLocaleDateString("id-ID")).join("\n");
@@ -1711,7 +1711,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
   })();
   /* 💳 DuitPay: order pending + aktivasi (RPC owner-only) */
   async function duitpayUI(){try{if(typeof S==="undefined"||!S)return;
-   if(!document.getElementById("dpcard")){const an=document.getElementById("ostcard");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="dpcard"><h2>💳 DuitPay — order Pro</h2><div class="sub" style="margin-bottom:8px">Checkout otomatis di <a href="/pay.html" target="_blank" style="color:var(--acc)">pay.html</a>. Jumlah transfer unik per order; aktifkan di sini setelah QRIS masuk.</div><div id="dplist" class="sub">Memuat…</div></div>')}
+   if(!document.getElementById("dpcard")){const an=document.getElementById("ostcard");if(!an)return;an.insertAdjacentHTML("afterend",'<div class="card" data-tab="o" id="dpcard"><h2>💳 DuitPay — order Pro</h2><div class="sub" style="margin-bottom:8px">Checkout otomatis di <a href="/pay.html" target="_blank" style="color:var(--acc)">pay.html</a>. Jumlah transfer unik per order; aktifkan di sini setelah QRIS masuk.</div><div id="dplist" class="sub">Memuat…</div></div>')}
    const L=document.getElementById("dplist");if(!L)return;
    const r=await sb.from("dm_orders").select("code,email,amount,status,created_at").order("created_at",{ascending:false}).limit(10);
    if(r.error){L.textContent="Login Cloud Sync (pemilik) untuk melihat order.";return}
@@ -1731,6 +1731,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
   let tr=0;try{const tt=await sb.from("dm_trials").select("ends_at").eq("email",em).maybeSingle();if(tt.data&&new Date(tt.data.ends_at)>new Date())tr=1}catch(e){}
   const ok=(r.data&&new Date(r.data.expires_at)>new Date())||bonus>0||tr;
   try{document.body.classList.toggle("dm-pro",!!ok);localStorage.setItem("dm_pro",ok?"1":"0");if(ok)document.cookie="dmp=1;max-age=86400;path=/"}catch(e){}
+  try{const own=em==="onlyova@gmail.com";const tw=document.getElementById("tabown"),nb=document.querySelector('[data-nav="o"]');if(tw)tw.style.display=own?"":"none";if(nb)nb.style.display=own?"":"none"}catch(e){}
   if(ok)toast("💎 DuitMate Pro aktif sampai "+new Date(new Date(r.data?r.data.expires_at:Date.now()).getTime()+bonus*86400000).toLocaleDateString("id-ID")+(bonus?" (termasuk +"+bonus+" hari referral)":""));
   return !!ok}catch(e){return false}}
  try{sbUser().then(u=>{if(u)proCheck()})}catch(e){}
@@ -1814,9 +1815,9 @@ showLoad(1200);
  if(!document.getElementById("tabbar")||typeof setTab!=="function")return;
  const root=document.documentElement,mob=matchMedia("(max-width:760px)"),$$=id=>document.getElementById(id);
  const ico=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
- const P={r:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',t:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',g:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',a:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',k:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+ const P={r:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',t:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',g:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',a:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',k:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',o:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
   chat:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/>',theme:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/>',priv:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',col:'<path d="M14 6l-6 6 6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',menu:'<path d="M4 7h16M4 12h16M4 17h10"/>'};
- const NAV=[["r","Ringkasan"],["t","Transaksi"],["g","Target"],["a","Analisis"],["k","Alat"]];
+ const NAV=[["r","Ringkasan"],["t","Transaksi"],["g","Target"],["a","Analisis"],["k","Alat"],["o","Pemilik"]];
  const sb=document.createElement("aside");sb.id="sb";sb.setAttribute("aria-label","Navigasi utama");
  sb.innerHTML='<div class="sb-in"><div class="sb-top"><div class="logo">D</div><b class="sb-name">DuitMate'+(document.body.classList.contains("dm-pro")?' 💎':'')+'</b></div>'
   +'<nav class="sb-nav" id="sbnav"><i class="sb-pill" id="sbpill"></i>'+NAV.map(n=>'<button data-nav="'+n[0]+'" title="'+n[1]+'" aria-label="'+n[1]+'">'+ico(P[n[0]])+'<span class="sb-lb">'+n[1]+'</span></button>').join("")+'</nav>'
