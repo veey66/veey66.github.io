@@ -648,7 +648,7 @@ function simUp(){const k=$("simC").value||OUTC[0],p=+$("simP").value,ms=[0,1,2].
  const base=n?tot/n:0,sv=base*p/100,g=S.goals[0];let gt="";if(sv>0&&g){const rem=Math.max(0,g.target-g.saved);if(rem>0){const a=g.monthly>0?Math.ceil(rem/g.monthly):null,b=Math.ceil(rem/(g.monthly+sv));gt=`<br>Untuk target <b>${esc(g.name)}</b>: ${a?"dari "+a+" bulan jadi "+b+" bulan":"tercapai dalam ±"+b+" bulan jika semua hematan disetor"}.`}}
  $("simO").innerHTML=`Pengeluaran ${k} rata-rata ${rp(base)}/bulan. Dikurangi <b>${p}%</b> → hemat <b>${rp(sv)}/bulan</b> atau <b>${rp(sv*12)}/tahun</b>.${gt}`}
 $("simP").oninput=simUp;$("simC").onchange=simUp;
-const AC={hijau:"#7ed321",biru:"#4aa3ff",ungu:"#a78bfa",oranye:"#ff9f43",pink:"#ff6fa5"};
+const AC={hijau:"#5e6ad2",biru:"#4aa3ff",ungu:"#7170ff",oranye:"#e5484d",pink:"#ff6fa5"};
 let seen=null,seenS=null;
 function extra3(){
  document.documentElement.style.setProperty("--acc",AC[S.acc]||AC.hijau);document.body.style.fontSize={kecil:"13px",besar:"16px"}[S.fs]||"";
