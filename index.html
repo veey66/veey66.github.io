@@ -1419,6 +1419,12 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
    c.querySelector('[data-db="in"]').onclick=()=>mk("in");c.querySelector('[data-db="out"]').onclick=()=>mk("out");
   }catch(e){}}
   setInterval(()=>{try{debtUI()}catch(e){}},3000);
+  /* 🔔 pengingat tagihan H-3 dan H-1 */
+  function billWarn(){try{if(typeof S==="undefined"||!S||typeof Notification==="undefined"||Notification.permission!=="granted")return;const dk=iso(today),ym=dk.slice(0,7);
+   (S.bills||[]).forEach(b=>{if(b.paid===ym)return;const d=b.day-today.getDate();
+    if(d===1||d===3){const k="dm_bhw"+d+"-"+dk+"-"+(b.id||b.name);if(localStorage.getItem(k))return;localStorage.setItem(k,"1");
+     new Notification("DuitMate",(d===1?"⏰ BESOK":"📌 3 hari lagi")+" tagihan "+(b.name||"tagihan")+" "+rp(b.amt||0))}})}catch(e){}}
+  setInterval(()=>{try{billWarn()}catch(e){}},60000); setTimeout(()=>{try{billWarn()}catch(e){}},15000);
   /* tawarkan pulihkan otomatis kalau data cloud lebih baru dari perangkat ini */
   async function sbMaybeRestore(){try{const u=await sbUser();if(!u)return;const r=await sb.from("duitmate_backup").select("updated_at").eq("user_id",u.id).maybeSingle();if(!r.data)return;const cu=new Date(r.data.updated_at).getTime(),lc=S.lastCloud?new Date(S.lastCloud).getTime():0;if(cu>lc+60000)ask("☁️ Data cloud lebih baru","Ketik YA untuk pulihkan data dari cloud (perubahan terakhir "+new Date(cu).toLocaleString("id-ID")+")","",y=>{if(String(y).trim().toUpperCase()==="YA")sbPull();else toast("Dipulihkan nanti lewat Alat → Cloud sync")},{msg:"Perangkat ini terakhir sinkron "+(S.lastCloud?new Date(S.lastCloud).toLocaleString("id-ID"):"belum pernah")+". Data lokal tidak disentuh kalau tidak menjawab YA."})}catch(e){}}
  /* 💎 DuitMate Pro: cek lisensi di tabel pro_users (email harus sama dengan akun cloud) */
