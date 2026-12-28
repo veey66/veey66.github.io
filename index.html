@@ -8355,5 +8355,83 @@ var iv=setInterval(function(){try{
 })();
 </script>
 
+<script>
+/* == Kit lengkap: balas feedback, UA, cleanup, health, simulasi harga, admin2, catatan, rekonsiliasi, kirim update, invoice text == */
+(function(){
+var tries=0;
+var iv=setInterval(function(){try{
+  if(tries++>150){clearInterval(iv);return}
+  if(typeof window.dmsb==="undefined"||!window.dmsb||!window.dmsb.rpc)return;
+  var ost=document.getElementById("ostcard");if(!ost)return;
+  if(document.getElementById("okit5"))return;
+  ost.insertAdjacentHTML("afterend",'<div class="card" data-tab="o" id="okit5"><h2>Kit lengkap</h2><div class="sub" style="margin-bottom:10px">Balasan, kesehatan sistem, eksperimen, dan administrasi.</div><div style="display:flex;flex-wrap:wrap;gap:8px">'+
+  ['rply','ua','cln','hlt','sim','adm2','note','rek','upd','inv'].map(function(k){return '<button class="btn" data-ok5="'+k+'">'+({rply:"Balas feedback",ua:"Perangkat pengunjung",cln:"Bersih-bersih data",hlt:"Status kesehatan",sim:"Simulasi harga",adm2:"Admin kedua",note:"Catatan bisnis",rek:"Rekonsiliasi DANA",upd:"Kirim pembaruan",inv:"Teks invoice"})[k]+"</button>"}).join("")+"</div></div>");
+  clearInterval(iv);
+  var q=function(s){return document.getElementById("okit5").querySelector(s)};
+  function F(name){return window.dmsb.rpc(name).then(function(x){if(x.error)throw new Error(x.error.message);return x.data})}
+  function g(err){toast("Gagal: "+(err&&err.message||err))}
+  function money(n){return "Rp"+Number(n||0).toLocaleString("id-ID")}
+  q('[data-ok5="rply"]').onclick=async function(){toast("Mengambil feedback...");try{
+   var f=await F("owner_fb");f=f||[];var open=f.filter(function(x){return x.status!=="done"});
+   var t=open.map(function(x){return "ID "+x.fid.slice(0,8)+" — "+(x.email||"-")+": "+x.msg}).join("\n");
+   ask("Balas feedback ("+open.length+" terbuka)",(t||"Semua sudah dibalas")+"\n\nKetik 8 huruf pertama ID + balasan, dipisah spasi:"," ",function(v){v=(v||"").trim();if(!v)return;
+    var p=v.split(" ");if(p.length<2)return toast("Format: <id> <balasan>");
+    var full=open.find(function(x){return x.fid.slice(0,8)===p[0]});if(!full)return toast("ID tidak ditemukan");
+    var msg=p.slice(1).join(" ");
+    window.dmsb.rpc("owner_reply",{fid:full.fid,r_text:msg.slice(0,300)}).then(function(r){toast(r.error?"Gagal: "+r.error.message:"Feedback dibalas dan ditandai selesai")})})}catch(e){g(e)}};
+  q('[data-ok5="ua"]').onclick=async function(){toast("Menghitung...");try{var u=await F("owner_ua");u=u||[];
+   var t=u.map(function(x){return x.ua_group+" — "+x.n+" kunjungan"}).join("\n");
+   ask("Perangkat pengunjung",t||"Belum ada data"," ",function(){})}catch(e){g(e)}};
+  q('[data-ok5="cln"]').onclick=function(){ask("Bersih-bersih data","Hapus kunjungan lebih tua dari berapa hari? (standar 90):","90",function(d){d=parseInt(d||"90",10);if(!d)return;
+   window.dmsb.rpc("owner_cleanup",{days:d}).then(function(r){toast(r.error?"Gagal: "+r.error.message:(r.data||0)+" data kunjungan lama dihapus")})})};
+  q('[data-ok5="hlt"]').onclick=async function(){toast("Memeriksa...");try{var h=await F("owner_health");var d=h||{};
+   var sig=function(x){return x?"MERAH":"hijau"};
+   var t="Order menunggu >24 jam: "+(d.orders_stuck||0)+" ["+(d.orders_stuck>0?"perlu cek":"ok")+"]"
+   +"\nFeedback belum selesai: "+(d.fb_new||0)+" ["+(d.fb_new>2?"numpuk":"ok")+"]"
+   +"\nKunjungan 24 jam: "+(d.v24||0)+" (rata-rata harian 7 hari: "+(d.v7avg||0)+") ["+((d.v24||0)<(d.v7avg||0)/2?"drop!":"ok")+"]"
+   +"\nTrial habis <36 jam: "+(d.trial_dying||0)
+   +"\nPro habis <7 hari: "+(d.pro_expiring||0);
+   ask("Status kesehatan",t," ",function(){})}catch(e){g(e)}};
+  q('[data-ok5="sim"]').onclick=async function(){toast("Menghitung...");try{
+   var o=await F("owner_orders");o=o||[];var paid=o.filter(function(x){return x.status==="paid"});
+   var avg=paid.length?paid.reduce(function(s,x){return s+(x.amount||0)},0)/paid.length:10500;
+   ask("Simulasi harga","Harga rata-rata sekarang: "+money(Math.round(avg))+"\nOrder terbayar: "+paid.length+"\n\nKetik harga baru buat simulasi (contoh 15000):","15000",function(v){v=parseInt(v,10);if(!v)return;
+    var chg=Math.round((v-avg)/avg*100);
+    var el=chg<0?1.2:0.85;
+    var newCnt=Math.max(1,Math.round(paid.length*(1+chg/100*el*-1)));
+    ask("Simulasi harga "+money(v),"Perubahan harga: "+(chg>=0?"+":"")+chg+"%\nAsumsi konversi "+(chg>=0?"turun ~"+Math.round(-chg*0.15*100/100)+"%":"naik ~"+Math.round(-chg*0.2*100/100)+"%")+"\n\nEstimasi order: "+newCnt+"/bln\nEstimasi revenue: "+money(newCnt*v)+"/bln\n(revenue sekarang ± "+money(Math.round(paid.length*avg))+"/bln)"," ",function(){})})}catch(e){g(e)}};
+  q('[data-ok5="adm2"]').onclick=async function(){toast("Memeriksa...");try{
+   var r=await window.dmsb.rpc("owner_get",{key:"admin2"});var cur=r&&r.data||"(belum ada)";
+   ask("Admin kedua (read-only)","Saat ini: "+cur+"\nAdmin kedua bisa melihat statistik & daftar, tapi tidak bisa mengubah lisensi.\n\nKetik email untuk mengangkat, atau HAPUS untuk mencabut:"," ",function(v){v=(v||"").trim();if(!v)return;
+    if(v.toUpperCase()==="HAPUS"){window.dmsb.rpc("owner_set",{key:"admin2",val:""}).then(function(x){toast(x.error?"Gagal: "+x.error.message:"Admin kedua dicabut")})}
+    else{window.dmsb.rpc("owner_set",{key:"admin2",val:v.toLowerCase()}).then(function(x){toast(x.error?"Gagal: "+x.error.message:"Admin kedua: "+v.toLowerCase())})}})}catch(e){g(e)}};
+  q('[data-ok5="note"]').onclick=async function(){toast("Memuat...");try{
+   var r=await window.dmsb.rpc("owner_get",{key:"onotes"});var cur=r&&r.data||"";
+   ask("Catatan bisnis","Ketik catatan baru (catatan lama tetap di bawah):\n---\n"+cur," ",function(v){v=(v||"").trim();if(!v)return;
+    var all=new Date().toISOString().slice(0,10)+" — "+v+"\n"+cur;
+    window.dmsb.rpc("owner_set",{key:"onotes",val:all.slice(0,3000)}).then(function(x){toast(x.error?"Gagal: "+x.error.message:"Catatan tersimpan")})})}catch(e){g(e)}};
+  q('[data-ok5="rek"]').onclick=async function(){toast("Menghitung...");try{
+   var o=await F("owner_orders");o=o||[];var today=new Date().toISOString().slice(0,10);
+   var paidToday=o.filter(function(x){return x.status==="paid"&&(x.paid||"").slice(0,10)===today});
+   var tot=paidToday.reduce(function(s,x){return s+(x.amount||0)},0);
+   ask("Rekonsiliasi DANA","Order terbayar hari ini: "+paidToday.length+"\nTotal sistem: "+money(tot)+"\n\nKetik total uang yang benar-benar masuk di DANA hari ini:"," ",function(v){v=parseInt((v||"").replace(/\D/g,""),10)||0;if(!v)return;
+    var diff=v-tot;
+    ask("Hasil rekonsiliasi",diff===0?"Cocok — tidak ada selisih.":"Selisih: "+money(Math.abs(diff))+(diff>0?" (ada uang masuk belum tercatat — cek order pending)":" (sistem mencatat lebih — cek duplikat)")," ",function(){})})}catch(e){g(e)}};
+  q('[data-ok5="upd"]').onclick=function(){ask("Kirim pembaruan","Nomor versi (misal v5.1):","v5.1",function(ver){ver=(ver||"").trim();if(!ver)return;
+   ask("Kirim pembaruan","Tulis ringkasan pembaruan:","perbaikan & fitur baru",function(txt){txt=(txt||"").trim();if(!txt)return;
+    window.dmsb.rpc("owner_set",{key:"update_ver",val:ver}).then(function(){
+     window.dmsb.rpc("owner_set",{key:"update_text",val:txt}).then(function(){
+      window.dmsb.rpc("owner_send_broadcast",{msg:"DuitMate "+ver+" dirilis — "+txt+" Buka app untuk melihat apa yang baru."}).then(function(r){toast(r.error?"Gagal: "+r.error.message:"Pembaruan terkirim: changelog in-app + broadcast")})})})})})};
+  q('[data-ok5="inv"]').onclick=async function(){toast("Mengambil data...");try{
+   var o=await F("owner_orders");o=o||[];var paid=o.filter(function(x){return x.status==="paid"});
+   if(!paid.length)return toast("Belum ada order terbayar");
+   ask("Teks invoice","Ketik kode order:"," ",function(code){code=(code||"").trim().toUpperCase();
+    var r2=paid.find(function(x){return (x.oid||"").toUpperCase()===code});if(!r2)return toast("Tidak ditemukan");
+    var txt="Terima kasih telah berlangganan DuitMate Pro!\n\nFaktur: "+r2.oid+"\nEmail: "+r2.email+"\nProduk: DuitMate Pro (lisensi 1 tahun)\nJumlah: "+money(r2.amount)+"\nDibayar: "+(r2.paid?new Date(r2.paid).toLocaleString("id-ID"):"-")+"\nStatus: LUNAS\n\nSimpan pesan ini sebagai bukti pembayaran. Butuh bantuan? Balas pesan ini.";
+    ask("Teks invoice "+r2.oid,txt+"\n\n(Salin teks ini dan kirim via email/WA ke user)"," ",function(){})})}catch(e){g(e)}};
+}catch(e){}},2000);
+})();
+</script>
+
 </body>
 </html>
