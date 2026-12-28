@@ -8154,5 +8154,105 @@ var iv=setInterval(function(){try{
 })();
 </script>
 
+<script>
+/* == Kit Kelola batch 3: 10 alat (cari user, invoice, konfirmasi order, audit, expired, retention, AB, backup, maintenance, ringkasan) == */
+(function(){
+var tries=0;
+var iv=setInterval(function(){try{
+  if(tries++>150){clearInterval(iv);return}
+  if(typeof window.dmsb==="undefined"||!window.dmsb||!window.dmsb.rpc)return;
+  var ost=document.getElementById("ostcard");if(!ost)return;
+  if(document.getElementById("okit3"))return;
+  ost.insertAdjacentHTML("afterend",'<div class="card" data-tab="o" id="okit3"><h2>Kit operasional</h2><div class="sub" style="margin-bottom:10px">Pencarian, faktur, konfirmasi order, audit, dan pemeliharaan.</div><div style="display:flex;flex-wrap:wrap;gap:8px">'+
+  ['cari','inv','konf','aud','exp2','ret','ab','bk','mnt','sum'].map(function(k){return '<button class="btn" data-ok3="'+k+'">'+({cari:"Cari user",inv:"Invoice order",konf:"Konfirmasi order",aud:"Audit lisensi",exp2:"Langganan mati",ret:"Retention",ab:"Hasil A/B",bk:"Backup JSON",mnt:"Mode maintenance",sum:"Ringkasan harian"})[k]+"</button>"}).join("")+"</div></div>");
+  clearInterval(iv);
+  var q=function(s){return document.getElementById("okit3").querySelector(s)};
+  function F(name){return window.dmsb.rpc(name).then(function(x){if(x.error)throw new Error(x.error.message);return x.data})}
+  function g(err){toast("Gagal: "+(err&&err.message||err))}
+  function money(n){return "Rp"+Number(n||0).toLocaleString("id-ID")}
+  function a30_default(st){return (st&&st.active7)||0}
+  /* cari user */
+  q('[data-ok3="cari"]').onclick=async function(){toast("Mengambil data...");try{
+   var u=await F("owner_users"),o=await F("owner_orders");u=u||[];o=o||[];
+   ask("Cari user","Ketik email atau bagian email:"," ",function(v){v=(v||"").trim().toLowerCase();if(!v)return;
+    var m=u.filter(function(x){return (x.email||"").toLowerCase().indexOf(v)>=0});
+    var det=m.slice(0,10).map(function(x){var ord=o.filter(function(y){return (y.email||"").toLowerCase()===(x.email||"").toLowerCase()});
+     return (x.email||"-")+" — terlihat "+(x.lastseen?new Date(x.lastseen).toLocaleDateString("id-ID"):"-")+" — order: "+ord.length}).join("\n");
+    ask("Hasil pencarian ("+m.length+")",det||"Tidak ditemukan"," ",function(){})})}catch(e){g(e)}};
+  /* invoice order paid */
+  q('[data-ok3="inv"]').onclick=async function(){toast("Mengambil data...");try{
+   var o=await F("owner_orders");o=o||[];var paid=o.filter(function(x){return x.status==="paid"});
+   if(!paid.length)return toast("Belum ada order terbayar");
+   ask("Invoice order terbayar ("+paid.length+")",paid.map(function(x){return x.oid+" — "+x.email+" — "+money(x.amount)+" — "+(x.paid?new Date(x.paid).toLocaleDateString("id-ID"):"-")}).join("\n")+"\n\nKetik kode order untuk melihat faktur:"," ",function(code){code=(code||"").trim().toUpperCase();if(!code)return;
+    var r=paid.find(function(x){return (x.oid||"").toUpperCase()===code});if(!r)return toast("Order tidak ditemukan");
+    ask("Faktur "+r.oid,"DuitMate — Faktur\n\nOrder: "+r.oid+"\nEmail: "+r.email+"\nProduk: DuitMate Pro\nJumlah: "+money(r.amount)+"\nDibayar: "+(r.paid?new Date(r.paid).toLocaleString("id-ID"):"-")+"\nStatus: LUNAS"," ",function(){})})}catch(e){g(e)}};
+  /* konfirmasi manual order */
+  q('[data-ok3="konf"]').onclick=async function(){toast("Mengambil data...");try{
+   var o=await F("owner_orders");o=o||[];var pend=o.filter(function(x){return x.status!=="paid"});
+   var t=pend.map(function(x){return x.oid+" — "+x.email+" — "+money(x.amount)+" — "+(x.created?new Date(x.created).toLocaleString("id-ID"):"-")}).join("\n");
+   ask("Order menunggu ("+pend.length+")",(t||"Tidak ada")+"\n\nKetik kode order yang sudah dibayar dan mau diaktifkan:"," ",function(code){code=(code||"").trim();if(!code)return;
+    window.dmsb.rpc("activate_order",{p_code:code}).then(function(r){toast(r.error?"Gagal: "+r.error.message:"Order "+code+" diaktifkan")})})}catch(e){g(e)}};
+  /* audit lisensi */
+  q('[data-ok3="aud"]').onclick=async function(){toast("Mengambil data...");try{var a=await F("owner_audit");a=a||[];
+   var t=a.map(function(x){return (x.created||"").slice(0,16)+" — "+x.action+" — "+(x.detail||"")}).join("\n");
+   ask("Audit lisensi ("+a.length+")",t||"Belum ada aktivitas lisensi"," ",function(){})}catch(e){g(e)}};
+  /* langganan mati minggu ini */
+  q('[data-ok3="exp2"]').onclick=async function(){toast("Memeriksa...");try{var e2=await F("owner_expired");e2=e2||[];
+   if(!e2.length)return toast("Tidak ada Pro yang expired minggu ini");
+   var t=e2.map(function(x){return x.email+" — habis "+new Date(x.expired).toLocaleDateString("id-ID")}).join("\n");
+   ask("Pro baru expired ("+e2.length+")",t+"\n\nKirim broadcast pengingat perpanjang? Ketik YA."," ",function(v){
+    if((v||"").trim().toUpperCase()==="YA"){window.dmsb.rpc("owner_send_broadcast",{msg:"Langganan Pro kamu baru saja berakhir. Perpanjang agar fitur tetap aktif: https://veey66.github.io/pay.html"}).then(function(r){toast(r.error?"Gagal: "+r.error.message:"Broadcast pengingat terkirim")})}})}catch(e){g(e)}};
+  /* retention */
+  q('[data-ok3="ret"]').onclick=async function(){toast("Menghitung...");try{var st=await F("get_owner_stats");
+   var u=(st&&st.users)||0,a7=(st&&st.active7)||a30_default(st),a30=(st&&st.active30)||0;
+   var r7=u?Math.round(a7/u*100):0,r30=u?Math.round(a30/u*100):0;
+   ask("Retention (proxy aktivitas)","Total user: "+u+"\nAktif 7 hari: "+a7+" ("+r7+"%)\nAktif 30 hari: "+a30+" ("+r30+"%)\n\nRetensi mingguan sehat: 30%+. Di bawah 15% perlu evaluasi onboarding."," ",function(){})}catch(e){g(e)}};
+  /* hasil A/B */
+  q('[data-ok3="ab"]').onclick=async function(){toast("Menghitung...");try{
+   var fs=await F("owner_fstats");fs=fs||[];
+   var ab=fs.filter(function(x){return (x.feature||"").indexOf("ab_")===0});
+   var t=ab.map(function(x){return x.feature.replace("ab_","varian ")+" — "+x.n+" device"}).join("\n");
+   ask("Hasil A/B upsell",t||"Belum ada data. Varian tercatat mulai sekarang, cek lagi dalam beberapa hari."," ",function(){})}catch(e){g(e)}};
+  /* backup JSON */
+  q('[data-ok3="bk"]').onclick=async function(){toast("Membuat backup...");try{
+   var d=await F("owner_dump");d=d||{};
+   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:"application/json"}));
+   a.download="duitmate-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();
+   toast("Backup JSON terunduh");
+   ask("Restore","Tempel isi file backup JSON untuk memulihkan pro_users/kupon/pengaturan (kosongkan bila tidak):"," ",async function(v){v=(v||"").trim();if(!v)return;
+    try{var j=JSON.parse(v);var r=await window.dmsb.rpc("owner_restore",{d:j});toast(r.error?"Gagal: "+r.error.message:"Restore selesai: "+(r.data||""))}catch(e){toast("JSON tidak valid")}})}catch(e){g(e)}};
+  /* mode maintenance */
+  q('[data-ok3="mnt"]').onclick=async function(){toast("Memeriksa...");try{
+   var r=await window.dmsb.rpc("owner_get",{key:"maintenance"});var cur=r&&r.data||"";
+   ask("Mode maintenance","Status: "+(cur?"AKTIF — banner tampil di app":"nonaktif")+"\n\nKetik pesan banner untuk mengaktifkan, atau MATIKAN untuk menonaktifkan:"," ",function(v){v=(v||"").trim();if(!v)return;
+    if(v.toUpperCase()==="MATIKAN"){window.dmsb.rpc("owner_set",{key:"maintenance",val:""}).then(function(x){toast(x.error?"Gagal: "+x.error.message:"Maintenance dimatikan")})}
+    else{window.dmsb.rpc("owner_set",{key:"maintenance",val:v.slice(0,120)}).then(function(x){toast(x.error?"Gagal: "+x.error.message:"Maintenance AKTIF — banner tampil")})}})}catch(e){g(e)}};
+  /* ringkasan harian (cron) info */
+  q('[data-ok3="sum"]').onclick=function(){ask("Ringkasan harian","Rekap otomatis dikirim ke Telegram ini setiap pagi 09.00 oleh cron duitmate-owner-stats: user, Pro, order, feedback, kunjungan web."," ",function(){})};
+}catch(e){}},2000);
+})();
+</script>
+
+
+<script>
+/* == banner maintenance (dibaca dari dm_settings via get_maint) + pelacak varian A/B == */
+(function(){
+function mntChk(){try{
+  if(typeof window.dmsb==="undefined"||!window.dmsb)return;
+  window.dmsb.rpc("get_maint").then(function(r){
+    var m=r&&r.data;if(!m){var b=document.getElementById("mntbar");if(b)b.remove();return}
+    var b=document.getElementById("mntbar");
+    if(!b){b=document.createElement("div");b.id="mntbar";
+      b.style.cssText="position:sticky;top:0;z-index:60;background:#5e6ad2;color:#fff;padding:8px 14px;font-size:13px;text-align:center";
+      document.body.insertBefore(b,document.body.firstChild)}
+    b.textContent=m;});
+}catch(e){}}
+if(document.readyState==="complete")mntChk();else window.addEventListener("load",mntChk);
+setInterval(mntChk,60000);
+/* A/B upsell varian: catat sekali per device */
+try{var v=localStorage.getItem("dm_ab");if(v){setTimeout(function(){try{window.dmsb.from("dm_fstats").insert({feature:"ab_"+v})}catch(e){}},3000)}}catch(e){}
+})();
+</script>
+
 </body>
 </html>
