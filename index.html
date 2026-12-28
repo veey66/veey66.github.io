@@ -1731,7 +1731,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
   let tr=0;try{const tt=await sb.from("dm_trials").select("ends_at").eq("email",em).maybeSingle();if(tt.data&&new Date(tt.data.ends_at)>new Date())tr=1}catch(e){}
   const ok=(r.data&&new Date(r.data.expires_at)>new Date())||bonus>0||tr;
   try{document.body.classList.toggle("dm-pro",!!ok);localStorage.setItem("dm_pro",ok?"1":"0");if(ok)document.cookie="dmp=1;max-age=86400;path=/"}catch(e){}
-  try{const own=em==="onlyova@gmail.com";const tw=document.getElementById("tabown"),nb=document.querySelector('[data-nav="o"]');if(tw)tw.style.display=own?"":"none";if(nb)nb.style.display=own?"":"none"}catch(e){}
+  try{const own=em==="onlyova@gmail.com";document.body.classList.toggle("dm-owner",own);const tw=document.getElementById("tabown");if(tw)tw.style.display=own?"":"none"}catch(e){}
   if(ok)toast("💎 DuitMate Pro aktif sampai "+new Date(new Date(r.data?r.data.expires_at:Date.now()).getTime()+bonus*86400000).toLocaleDateString("id-ID")+(bonus?" (termasuk +"+bonus+" hari referral)":""));
   return !!ok}catch(e){return false}}
  try{sbUser().then(u=>{if(u)proCheck()})}catch(e){}
