@@ -8254,5 +8254,80 @@ try{var v=localStorage.getItem("dm_ab");if(v){setTimeout(function(){try{window.d
 })();
 </script>
 
+<script>
+/* == Kit premium: real-time omzet, funnel, segmen, prediksi, eksperimen harga, cohort, reward referral, KPI mingguan == */
+(function(){
+var tries=0;
+var iv=setInterval(function(){try{
+  if(tries++>150){clearInterval(iv);return}
+  if(typeof window.dmsb==="undefined"||!window.dmsb||!window.dmsb.rpc)return;
+  var ost=document.getElementById("ostcard");if(!ost)return;
+  if(document.getElementById("orev"))return;
+  ost.insertAdjacentHTML("afterend",'<div class="card" data-tab="o" id="orev"><h2>Omzet real-time</h2><div id="orevbox" class="sub" style="margin:6px 0 0;font-size:15px">memuat...</div></div>');
+  ost.insertAdjacentHTML("afterend",'<div class="card" data-tab="o" id="okit4"><h2>Kit premium</h2><div class="sub" style="margin-bottom:10px">Analitik lanjutan dan eksperimen bisnis.</div><div style="display:flex;flex-wrap:wrap;gap:8px">'+
+  ['funnel','seg','pred','prx','coh','ref','kpi'].map(function(k){return '<button class="btn" data-ok4="'+k+'">'+({funnel:"Funnel konversi",seg:"Segmentasi user",pred:"Prediksi omzet",prx:"Eksperimen harga",coh:"Cohort analysis",ref:"Reward referral",kpi:"KPI mingguan"})[k]+"</button>"}).join("")+"</div></div>");
+  clearInterval(iv);
+  var q=function(s){return document.getElementById("okit4").querySelector(s)};
+  function F(name){return window.dmsb.rpc(name).then(function(x){if(x.error)throw new Error(x.error.message);return x.data})}
+  function g(err){toast("Gagal: "+(err&&err.message||err))}
+  function money(n){return "Rp"+Number(n||0).toLocaleString("id-ID")}
+  /* omzet real-time: refresh tiap 30 detik */
+  var revTimer=null;
+  function revUI(){window.dmsb.rpc("owner_rev_now").then(function(r){var d=r.data||{};
+    var box=document.getElementById("orevbox");if(!box)return;
+    box.innerHTML="Bulan ini <b>"+money(d.mtd)+"</b> &middot; hari ini <b>"+money(d.today)+"</b> ("+(d.orders_today||0)+" order) &middot; terbayar "+(d.paid_cnt||0)+" / menunggu "+(d.pend_cnt||0);
+  }).catch(function(){var box=document.getElementById("orevbox");if(box)box.textContent="Login Cloud Sync pakai akun pemilik untuk melihat omzet."})}
+  revUI();revTimer=setInterval(revUI,30000);
+  /* funnel */
+  q('[data-ok4="funnel"]').onclick=async function(){toast("Menghitung...");try{var f=await F("owner_funnel");
+   var v=f.visits||0,u=f.users||0,t=f.trials||0,o=f.orders||0,p=f.pro||0;
+   var pc=function(a,b){return b?Math.round(a/b*100)+"%":"-"};
+   ask("Funnel konversi","Kunjungan web: "+v+"\n  ke register: "+pc(u,v)+"\nRegister (user): "+u+"\n  ke trial: "+pc(t,u)+"\nTrial: "+t+"\n  ke Pro paid: "+pc(o,t)+"\nPro aktif: "+p+"\nOrder terbayar: "+o+"\n\nLebih dari 10% kunjungan jadi register sudah bagus. Trial 20%+ ke Pro = pricing sehat."," ",function(){})}catch(e){g(e)}};
+  /* segmentasi */
+  q('[data-ok4="seg"]').onclick=async function(){toast("Mengelompokkan...");try{
+   var u=await F("owner_users");u=u||[];
+   var now=Date.now(),pw=0,act=0,dor=0;
+   var list={pw:[],act:[],dor:[]};
+   u.forEach(function(x){var days=x.lastseen?(now-new Date(x.lastseen))/(864e5):999;
+    if(days<=3){pw++;list.pw.push(x.email||"-")}
+    else if(days<=14){act++;list.act.push(x.email||"-")}
+    else{dor++;list.dor.push(x.email||"-")}});
+   ask("Segmentasi user ("+u.length+")","Power (3 hari): "+pw+"\nAktif (14 hari): "+act+"\nDormant: "+dor+"\n\nKetik segmen untuk lihat emailnya (pw/act/dor):"," ",function(v){v=(v||"").trim().toLowerCase();
+    var m={pw:list.pw,act:list.act,dor:list.dor}[v];if(!m)return;
+    ask("Email segmen "+v,m.join("\n")+"\n\n(Salin untuk dikirim manual — broadcast global ada di menu Broadcast)"," ",function(){})})}catch(e){g(e)}};
+  /* prediksi omzet */
+  q('[data-ok4="pred"]').onclick=async function(){toast("Menghitung...");try{
+   var o=await F("owner_orders");o=o||[];var paid=o.filter(function(x){return x.status==="paid"&&x.paid_at});
+   if(paid.length<2)return toast("Data order masih sedikit untuk prediksi");
+   var bym={};paid.forEach(function(x){var k=(x.paid_at||"").slice(0,7);bym[k]=(bym[k]||0)+(x.amount||0)});
+   var ks=Object.keys(bym).sort();if(ks.length<2)return toast("Data masih di satu bulan");
+   var last3=ks.slice(-3).map(function(k){return bym[k]}),arr=last3.slice(0,-1).reduce(function(s,v){return s+v},0)/Math.max(1,last3.length-1);
+   var cur=last3[last3.length-1];
+   var next=Math.round(cur+(cur-arr));
+   ask("Prediksi omzet bulan depan",last3.map(function(v,i){return ks[ks.length-3+i]+": "+money(v)}).join("\n")+"\n\nProyeksi bulan depan: "+money(Math.max(0,next))+"\n\nMetode: rata-rata pertumbuhan 3 bulan terakhir. Perkiraan kasar, bukan garansi."," ",function(){})}catch(e){g(e)}};
+  /* eksperimen harga */
+  q('[data-ok4="prx"]').onclick=async function(){toast("Memuat...");try{
+   var pr=await window.dmsb.rpc("get_pro_price");var d=(pr&&pr.data)||{};
+   var o=await F("owner_orders");o=o||[];
+   var paid=o.filter(function(x){return x.status==="paid"});
+   var byv={};paid.forEach(function(x){var k=x.variant||"base";byv[k]=(byv[k]||0)+1});
+   ask("Eksperimen harga","Harga saat ini:\nBase: "+(d.base||"10.xxx")+"\nVarian A: "+(d.a||"belum diatur")+"\nVarian B: "+(d.b||"belum diatur")+"\n\nOrder terbayar per varian:\n"+(Object.keys(byv).map(function(k){return k+": "+byv[k]}).join("\n")||"-")+"\n\nFormat set: A,harga / B,harga (contoh: A,10350) — kosongkan bila tidak:"," ",function(v){v=(v||"").trim();if(!v)return;
+    var p=v.split(",");if(p.length<2||!"AB".includes(p[0].toUpperCase()))return toast("Format: A,angka atau B,angka");
+    var key="price_"+p[0].toLowerCase();
+    window.dmsb.rpc("owner_set",{key:key,val:p[1].trim()}).then(function(r){toast(r.error?"Gagal: "+r.error.message:"Harga varian "+p[0].toUpperCase()+" disimpan: "+p[1])})})}catch(e){g(e)}};
+  /* cohort */
+  q('[data-ok4="coh"]').onclick=async function(){toast("Menghitung...");try{var c=await F("owner_cohort");c=c||[];
+   var t=c.map(function(x){return x.cohort+" — "+x.users+" user, masih aktif: "+x.active_now}).join("\n");
+   ask("Cohort analysis",t||"Belum ada data"," ",function(){})}catch(e){g(e)}};
+  /* reward referral */
+  q('[data-ok4="ref"]').onclick=async function(){toast("Memeriksa...");try{
+   var a=await F("owner_audit");a=a||[];var rw=a.filter(function(x){return x.action==="referral_reward"});
+   ask("Reward referral otomatis","Setiap kelipatan 5 referral, perujuk otomatis dapat Pro 1 bulan.\n\nMilestone tercatat:\n"+(rw.map(function(x){return (x.created||"").slice(0,10)+" — "+x.detail}).join("\n")||"Belum ada yang mencapai 5 referral"))," ",function(){})}catch(e){g(e)}};
+  /* KPI mingguan */
+  q('[data-ok4="kpi"]').onclick=function(){ask("KPI mingguan","Laporan lengkap dikirim otomatis ke Telegram setiap Senin 08.00 oleh cron duitmate-digest-email: user, Pro, order, kunjungan, feedback."," ",function(){})};
+}catch(e){}},2000);
+})();
+</script>
+
 </body>
 </html>

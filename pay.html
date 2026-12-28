@@ -45,9 +45,15 @@ document.getElementById("go").onclick=async()=>{
  const email=(document.getElementById("email").value||"").trim().toLowerCase();
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return alert("Email valid dulu ya");
  const code="DMP-"+Math.random().toString(36).slice(2,6).toUpperCase();
+ let vPrice=null,vTag="base";
+ try{const pr=await sb.rpc("get_pro_price");const d=(pr&&pr.data)||{};
+  const v=(localStorage.getItem("dm_ab")||"A").toUpperCase();
+  const vp=d[v==="B"?"b":"a"];
+  if(vp){vPrice=parseInt(vp,10)||null;vTag=v.toLowerCase()}
+ }catch(e){}
  const unique=Math.floor(Math.random()*880)+120;
- const amount=10000+unique;
- const ins=await sb.from("dm_orders").insert({email,code,amount});
+ const amount=vPrice||10000+unique;
+ const ins=await sb.from("dm_orders").insert({email,code,amount,variant:vTag});
  if(ins.error){alert("Gagal: "+ins.error.message);return}
  order={email,code,amount};
  document.getElementById("pay").style.display="block";
