@@ -1704,8 +1704,8 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
   /* pindahkan tombol header ke menu samping (≡) biar header minimalis */
   (function(){let done=false;const mv=()=>{const sb=document.getElementById("sb");if(!sb||done)return;const sp=sb.querySelector(".sb-sp");if(!sp)return;done=true;
    ["chbtn","theme","priv"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none"});
-   [["mateBtn","Mate 3D"],["simp","Mode sederhana"],["reset","Reset data"]].forEach(it=>{const src=document.getElementById(it[0]);if(!src)return;
-    const b=document.createElement("button");b.className="sb-item";b.title=it[1];b.innerHTML=src.innerHTML+'<span class="sb-lb">'+it[1]+'</span>';
+   const SBIC={mateBtn:'<circle cx="12" cy="12" r="9"/><rect x="8" y="8" width="8" height="7" rx="2"/><path d="M10 11h.01M14 11h.01"/>',simp:'<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',reset:'<path d="M4 10a8 8 0 1 1 2.5 5.7"/><path d="M4 16v-6h6"/>'};[["mateBtn","Mate 3D"],["simp","Mode sederhana"],["reset","Reset data"]].forEach(it=>{const src=document.getElementById(it[0]);if(!src)return;
+    const b=document.createElement("button");b.className="sb-item";b.title=it[1];b.innerHTML=(SBIC[it[0]]||"")+'<span class="sb-lb">'+it[1]+'</span>';b.style.cssText="height:46px";
     b.onclick=()=>{try{src.click()}catch(e){}};sp.parentNode.insertBefore(b,sp);src.style.display="none"})};
    const t=setInterval(()=>{try{mv()}catch(e){}},1500);setTimeout(()=>clearInterval(t),30000);
   })();
@@ -7995,7 +7995,7 @@ header .btn .ic{width:17px;height:17px}
 
 /* == polish layer r2: Linear depth (typography, translucent surfaces, ghost buttons) == */
 body{font-feature-settings:"cv01","ss03";letter-spacing:-0.011em}
-[data-nav="o"]{display:none}
+[data-nav="o"]{display:none!important}body.dm-owner [data-nav="o"]{display:flex!important}
 h1,h2,h3{letter-spacing:-0.24px;font-weight:600}
 .card{border-radius:8px!important}
 html[data-lg="dark"] .card,html.dark .card{background:rgba(255,255,255,.02)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:none!important}
