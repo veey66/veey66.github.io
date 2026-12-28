@@ -1499,27 +1499,7 @@ try{
     const rows=o.sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(t=>"<tr><td>"+(t.date||"")+"</td><td>"+esc(t.cat||"")+"</td><td>"+esc(t.note||"")+"</td><td style='text-align:right;color:"+(t.type==="in"?"#0a7d33":"#c0392b")+"'>"+(t.type==="in"?"+":"-")+rp(t.amt)+"</td></tr>").join("");
     const w=window.open("","_blank");if(!w)return toast("Popup diblokir — izinkan popup dulu");
     w.document.write('<html><head><title>Laporan DuitMate '+ym+"</title><style>body{font-family:system-ui,sans-serif;margin:32px;color:#222}h1{margin:0 0 2px}h2{margin:20px 0 6px;font-size:15px;border-bottom:2px solid #6d5ce8;padding-bottom:3px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;border-bottom:1px solid #eee;text-align:left}th{background:#f4f2ff}.sum{display:flex;gap:16px;margin:12px 0}.sum div{flex:1;background:#f4f2ff;border-radius:10px;padding:10px 14px}.big{font-size:19px;font-weight:700}@media print{.nop{display:none}}button{padding:8px 16px;border-radius:8px;border:none;background:#6d5ce8;color:#fff;font-size:14px}</style></head><body><h1> Laporan Keuangan "+ym+'</h1><div style="color:#777">DuitMate — dibuat '+new Date().toLocaleDateString("id-ID")+'</div><div class="sum"><div>Pemasukan<br><span class="big" style="color:#0a7d33">'+rp(inn)+'</span></div><div>Pengeluaran<br><span class="big" style="color:#c0392b">'+rp(out)+'</span></div><div>Selisih<br><span class="big">'+rp(inn-out)+"</span></div></div><h2>Pengeluaran per kategori</h2><table><tr><th>Kategori</th><th>Total</th><th>Porsi</th></tr>"+cats+'</table><h2>Semua transaksi ('+o.length+')</h2><table><tr><th>Tanggal</th><th>Kategori</th><th>Catatan</th><th>Jumlah</th></tr>'+rows+'</table><div class="nop" style="margin-top:18px"><button onclick="print()">Simpan sebagai PDF / Print</button></div><script>setTimeout(()=>print(),400)<\/script></body></html>');
-/* Dark Luxury: slide on/off (default ON) */
-(function(){
-function apply(on){document.documentElement.classList.toggle('dlon',on);try{localStorage.setItem('dm_dlx',on?'1':'0')}catch(e){}}
-var on=true;try{on=localStorage.getItem('dm_dlx')!=='0'}catch(e){}
-apply(on);
-function mount(){
- if(document.querySelector('.dlxrow'))return;
- var cards=document.querySelectorAll('.card[data-tab="k"]');
- var target=null;
- for(var i=0;i<cards.length;i++){var h=cards[i].querySelector('h2');if(h&&/alat dan pengaturan/i.test((h.textContent||'')+' '+(cards[i].id||''))){target=cards[i];break}}
- if(!target&&cards.length)target=cards[0];
- if(!target)return false;
- target.insertAdjacentHTML('beforeend','<div class="dlxrow"><span class="lbl">✨ Dark Luxury</span><div class="dlxsw" id="dlxsw" role="switch" aria-checked="'+on+'"></div></div>');
- var sw=document.getElementById('dlxsw');
- sw.onclick=function(){on=!on;apply(on);sw.setAttribute('aria-checked',on)};
- return true;
-}
-if(!mount()){var iv=setInterval(function(){if(mount())clearInterval(iv)},500);setTimeout(function(){clearInterval(iv)},8000)}
-})();
-</script>
-</body></html>');w.document.close()};
+w.document.close()};w.document.close()};
   }catch(e){}}
   setInterval(()=>{try{rptUI()}catch(e){}},3500);
   /* 📸 foto nota: lampirkan struk ke transaksi + galeri */
@@ -8542,6 +8522,27 @@ var n=0;var iv=setInterval(function(){if(n++>120){clearInterval(iv);return}
 </script>
 
 
+<script>
+/* Dark Luxury: slide on/off (default ON) */
+(function(){
+function apply(on){document.documentElement.classList.toggle('dlon',on);try{localStorage.setItem('dm_dlx',on?'1':'0')}catch(e){}}
+var on=true;try{on=localStorage.getItem('dm_dlx')!=='0'}catch(e){}
+apply(on);
+function mount(){
+ if(document.querySelector('.dlxrow'))return;
+ var cards=document.querySelectorAll('.card[data-tab="k"]');
+ var target=null;
+ for(var i=0;i<cards.length;i++){var h=cards[i].querySelector('h2');if(h&&/alat dan pengaturan/i.test((h.textContent||'')+' '+(cards[i].id||''))){target=cards[i];break}}
+ if(!target&&cards.length)target=cards[0];
+ if(!target)return false;
+ target.insertAdjacentHTML('beforeend','<div class="dlxrow"><span class="lbl">✨ Dark Luxury</span><div class="dlxsw" id="dlxsw" role="switch" aria-checked="'+on+'"></div></div>');
+ var sw=document.getElementById('dlxsw');
+ sw.onclick=function(){on=!on;apply(on);sw.setAttribute('aria-checked',on)};
+ return true;
+}
+if(!mount()){var iv=setInterval(function(){if(mount())clearInterval(iv)},500);setTimeout(function(){clearInterval(iv)},8000)}
+})();
+</script>
 
 </body>
 </html>
