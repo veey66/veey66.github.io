@@ -8013,5 +8013,81 @@ html[data-lg="dark"] input,html.dark input,html[data-lg="dark"] textarea{backgro
 #tabbar button span{font-weight:500;letter-spacing:-.01em}
 dialog{border-radius:12px!important}
 </style>
+<script>
+/* == Kit Pemilik: 10 alat kelola (owner-only, RPC gated) == */
+(function(){
+var sbInit=setInterval(function(){try{
+  if(typeof sb==="undefined"||!sb){return}
+  clearInterval(sbInit);if(!document.getElementById("ostcard"))return;
+  if(document.getElementById("okit"))return;
+  var c=document.getElementById("ostcard");
+  c.insertAdjacentHTML("afterend",'<div class="card" data-tab="o" id="okit"><h2>🧰 Kit kelola</h2><div class="sub" style="margin-bottom:10px">10 alat pemilik: pendapatan, lisensi, user, broadcast, feedback, notifikasi, export, moderasi, harga, proyeksi.</div>'+
+  '<div style="display:flex;flex-wrap:wrap;gap:8px">'+
+  '<button class="btn" data-ok="rev">💰 Pendapatan</button>'+
+  '<button class="btn" data-ok="lic">🔑 Aktivasi lisensi</button>'+
+  '<button class="btn" data-ok="usr">👥 Daftar user</button>'+
+  '<button class="btn" data-ok="bc">📢 Broadcast</button>'+
+  '<button class="btn" data-ok="fb">💬 Feedback</button>'+
+  '<button class="btn" data-ok="ntf">🔔 Notif order: OFF</button>'+
+  '<button class="btn" data-ok="exp">⬇️ Export CSV</button>'+
+  '<button class="btn" data-ok="mod">🛡️ Moderasi</button>'+
+  '<button class="btn" data-ok="price">🏷️ Harga Pro</button>'+
+  '<button class="btn" data-ok="calc">🧮 Proyeksi</button></div></div>');
+  var q=function(s){return c.querySelector(s)};
+  function F(name){var r=sb.rpc(name);return r.then(function(x){if(x.error)throw new Error(x.error.message);return x.data})}
+  function g(err){toast("Gagal: "+(err&&err.message||err))}
+  function dl(name,rows){var csv=rows.map(function(r){return r.map(function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
+    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download=name;a.click()}
+  function money(n){return "Rp"+Number(n||0).toLocaleString("id-ID")}
+  var lastOrderKey=null,ntfOn=false,ntfTimer=null;
+  q('[data-ok="rev"]').onclick=async function(){toast("Menghitung...");try{var o=await F("owner_orders");o=o||[];
+   var paid=o.filter(function(x){return x.status==="paid"});
+   var tot=paid.reduce(function(s,x){return s+(x.amount||0)},0);
+   var bym={};paid.forEach(function(x){var k=(x.created||"").slice(0,7);bym[k]=(bym[k]||0)+(x.amount||0)});
+   var det=Object.keys(bym).sort().reverse().map(function(k){return "• "+k+": "+money(bym[k])}).join("\n");
+   ask("💰 Pendapatan Pro","Order dibayar: "+paid.length+"/"+o.length+"\nTotal: "+money(tot)+"\n\n"+(det||"belum ada order paid")," ",function(){})}catch(e){g(e)}};
+  q('[data-ok="lic"]').onclick=function(){ask("🔑 Aktivasi lisensi","Email user:","email",function(em){em=(em||"").trim().toLowerCase();if(!em)return;
+   ask("🔑 Aktivasi lisensi","Berapa bulan untuk "+em+"?","3",function(m){m=parseInt(m||"3",10);if(!m)return;
+    sb.rpc("owner_add_license",{pemail:em,months:m}).then(function(r){toast(r.error?"Gagal: "+r.error.message:"Lisensi "+em+" +"+m+" bln ✅")})})})};
+  q('[data-ok="usr"]').onclick=async function(){toast("Ambil user...");try{var u=await F("owner_users");u=u||[];
+   var t=u.map(function(x){return "• "+(x.email||"-")+" — terakhir "+(x.lastseen?new Date(x.lastseen).toLocaleDateString("id-ID"):"-")}).join("\n");
+   ask("👥 Daftar user ("+u.length+")",t||"belum ada"," ",function(){})}catch(e){g(e)}};
+  q('[data-ok="bc"]').onclick=function(){ask("📢 Broadcast","Tulis pesan untuk user:","pesan",function(m){m=(m||"").trim();if(!m)return;
+   sb.rpc("owner_send_broadcast",{msg:m}).then(async function(r){if(r.error)return g(r.error);
+    var b=await F("owner_broadcasts");b=b||[];toast("Broadcast terkirim ✅ ("+b.length+" total)");
+    ask("📢 Riwayat broadcast",b.slice(0,10).map(function(x){return "• "+(x.created||"").slice(0,10)+": "+x.msg}).join("\n")," ",function(){})})})};
+  q('[data-ok="fb"]').onclick=async function(){toast("Ambil feedback...");try{var f=await F("owner_fb");f=f||[];
+   var t=f.map(function(x){return "• ["+x.status+"] "+(x.email||"-")+": "+x.msg+" ("+(x.created||"").slice(0,10)+")"}).join("\n");
+   ask("💬 Feedback ("+f.length+")",(t||"kosong")+"\n\nTulis ID feedback yang mau ditandai selesai (kosongkan = skip):"," ",async function(id){id=(id||"").trim();if(!id)return;
+    sb.rpc("owner_fb_done",{fid:id}).then(function(r){toast(r.error?"Gagal: "+r.error.message:"Feedback ditandai selesai ✅")})})}catch(e){g(e)}};
+  q('[data-ok="ntf"]').onclick=async function(){ntfOn=!ntfOn;var b=q('[data-ok="ntf"]');
+   b.textContent="🔔 Notif order: "+(ntfOn?"ON":"OFF");b.classList.toggle("pri",ntfOn);
+   if(ntfOn){try{var o=await F("owner_orders");var p=(o||[]).filter(function(x){return x.status!=="paid"});lastOrderKey=p.length+"-"+((p[0]||{}).oid||"")}catch(e){}
+    ntfTimer=setInterval(async function(){try{var o2=await F("owner_orders");var p2=(o2||[]).filter(function(x){return x.status!=="paid"});
+     var k=p2.length+"-"+((p2[0]||{}).oid||"");if(lastOrderKey!==null&&k!==lastOrderKey){try{var AC=window.AudioContext||window.webkitAudioContext;var a=new AC();var os=a.createOscillator();var ga=a.createGain();os.connect(ga);ga.connect(a.destination);os.frequency.value=880;ga.gain.value=.15;os.start();os.stop(a.currentTime+.25)}catch(e){}
+      toast("🔔 Order baru masuk: "+((p2[0]||{}).oid||"")+" "+money((p2[0]||{}).amount))}lastOrderKey=k}catch(e){}},60000);
+    toast("Notifikasi order AKTIF (cek tiap 1 menit)")}
+   else{clearInterval(ntfTimer);toast("Notifikasi order mati")}};
+  q('[data-ok="exp"]').onclick=async function(){toast("Menyiapkan CSV...");try{
+   var u=await F("owner_users"),o=await F("owner_orders"),f=await F("owner_fb");
+   dl("duitmate-users.csv",[["email","lastseen"]].concat((u||[]).map(function(x){return[x.email,x.lastseen]})));
+   dl("duitmate-orders.csv",[["id","email","amount","status","created","paid"]].concat((o||[]).map(function(x){return[x.oid,x.email,x.amount,x.status,x.created,x.paid]})));
+   dl("duitmate-feedback.csv",[["id","email","msg","status","created"]].concat((f||[]).map(function(x){return[x.fid,x.email,x.msg,x.status,x.created]})));
+   toast("3 file CSV terunduh ✅")}catch(e){g(e)}};
+  q('[data-ok="mod"]').onclick=async function(){toast("Ambil post...");try{var t=await F("owner_threads");t=t||[];
+   var l=t.map(function(x){return "• ID "+x.pid+" — "+(x.author||"-")+": "+(x.body||"").slice(0,60)}).join("\n");
+   ask("🛡️ Moderasi ("+t.length+" post terbaru)",(l||"kosong")+"\n\nTulis ID post yang mau dihapus (kosongkan = skip):"," ",function(id){id=(id||"").trim();if(!id)return;
+    sb.rpc("owner_del_post",{pid:id}).then(function(r){toast(r.error?"Gagal: "+r.error.message:"Post dihapus ✅")})})}catch(e){g(e)}};
+  q('[data-ok="price"]').onclick=async function(){try{var r=await sb.rpc("owner_get",{key:"pro_price"});var cur=r&&r.data||"(belum diatur)";
+   ask("🏷️ Harga Pro","Harga sekarang: "+cur+"\nTulis harga baru (contoh 10000, kosongkan = skip):","",function(v){v=(v||"").trim();if(!v)return;
+    sb.rpc("owner_set",{key:"pro_price",val:v}).then(function(x){toast(x.error?"Gagal: "+x.error.message:"Harga Pro disimpan: Rp"+v)})})}catch(e){g(e)}};
+  q('[data-ok="calc"]').onclick=async function(){toast("Menghitung...");try{var r=await sb.rpc("owner_get",{key:"pro_price"});var price=parseInt((r&&r.data)||"10000",10)||10000;
+   var st=await F("get_owner_stats");var o=await F("owner_orders");
+   var pro=(st&&st.pro)||0,prolist=((st&&st.prolist)||[]).length,ordPaid=(o||[]).filter(function(x){return x.status==="paid"}).length;
+   ask("🧮 Proyeksi omzet","Pro aktif: "+pro+"\nHarga/bln: "+money(price)+"\n\nProyeksi bulanan: "+money(pro*price)+"\nProyeksi tahunan: "+money(pro*price*12)+"\nOrder paid sejauh ini: "+ordPaid+"\n\nPro aktif ×20% konversi: +"+money(Math.ceil(prolist*0.2)*price)+"/bln potensial"," ",function(){})}catch(e){g(e)}};
+}catch(e){}},2000);
+})();
+</script>
+
 </body>
 </html>
