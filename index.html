@@ -438,7 +438,9 @@ function seed(){
 }
 function load(){try{const r=localStorage.getItem(PK());if(r){S=JSON.parse(r);return}}catch(e){}
  S={tx:[],budget:3000000,cb:Object.fromEntries(OUTC.map(k=>[k,CATS[k].b]))}}
-function save(){try{localStorage.setItem(PK(),JSON.stringify(S))}catch(e){if(e&&e.name==="QuotaExceededError")toast("Penyimpanan penuh, hapus foto struk lama")}}
+function save(){try{localStorage.setItem(PK(),JSON.stringify(S));
+ if(!navigator.onLine&&S.tx&&S.tx.length){try{const q=JSON.parse(localStorage.getItem("dm_offp")||"[]");const t=S.tx[S.tx.length-1];
+  if(t&&!q.some(x=>x.date===t.date&&x.amt===t.amt&&x.note===t.note)){q.push(t);localStorage.setItem("dm_offp",JSON.stringify(q));toast("Offline — transaksi masuk antrean, sinkron otomatis pas online")}}catch(e){}}}catch(e){if(e&&e.name==="QuotaExceededError")toast("Penyimpanan penuh, hapus foto struk lama")}}
 let vm=0,editId=null;
 const pdd=()=>Math.min(28,Math.max(1,(S&&S.pd)||1));
 function perAt(k){const d=pdd(),bm=today.getMonth()-(today.getDate()<d?1:0),s=new Date(today.getFullYear(),bm+k,d),e=new Date(s.getFullYear(),s.getMonth()+1,s.getDate()-1),len=Math.round((e-s)/864e5)+1,el=k===0?Math.round((new Date(today.getFullYear(),today.getMonth(),today.getDate())-s)/864e5)+1:len;return{s,e,len,el,a:iso(s),b:iso(e)}}
@@ -1318,10 +1320,34 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
  /* pasang aplikasi (PWA) */
  let dip=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e});
  /* v4 tidak memakai service worker. Bersihkan sisa SW dan cache dari versi sebelumnya supaya tidak menahan halaman lama. */
- try{if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});if(window.caches)caches.keys().then(ks=>ks.filter(k=>/^duitmate-/.test(k)).forEach(k=>caches.delete(k))).catch(()=>{})}catch(e){}
+ try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{scope:"./"}).then(r=>{try{"periodicSync" in r&&(r.periodicSync.getTags().catch(()=>{}))}catch(e){}}).catch(()=>{});}catch(e){}
+/* PWA extras: offline antrean, share target, file handler, badge */
+try{
+ window.addEventListener("online",()=>{try{const p=JSON.parse(localStorage.getItem("dm_offp")||"[]");if(!p.length)return;
+  const S=JSON.parse(localStorage.getItem("duitmate")||"{}");S.tx=(S.tx||[]).concat(p.filter(x=>!((S.tx||[]).some(t=>t.date===x.date&&t.amt===x.amt&&t.note===x.note))));
+  localStorage.setItem("duitmate",JSON.stringify(S));localStorage.removeItem("dm_offp");location.reload()}catch(e){}});
+ window.addEventListener("offline",()=>toast&&toast("Offline — catatanmu masuk antrean, kirim otomatis pas online"));
+}catch(e){}
+try{
+ const qp=new URLSearchParams(location.search);
+ const sh=qp.get("text")||qp.get("share");
+ if(sh){setTimeout(()=>{try{const inp=document.getElementById("msg");if(inp){inp.value=sh.slice(0,120);inp.focus()}}catch(e){}},1200)}
+ if("launchQueue" in window)window.launchQueue.setConsumer(lq=>{try{
+   if(lq.files&&lq.files.length){const btn=document.querySelector('[data-x="ocr"]');if(btn)btn.click()}
+ }catch(e){}});
+}catch(e){}
+try{
+ const badge=()=>{try{
+  const S=JSON.parse(localStorage.getItem("duitmate")||"{}"),iso=new Date().toISOString().slice(0,10);
+  const due=(S.subs||[]).filter(s=>s&&s.next&&(new Date(s.next)-new Date())/864e5<=3).length;
+  if(navigator.setAppBadge)due>0?navigator.setAppBadge(due):navigator.clearAppBadge();
+ }catch(e){}};
+ document.addEventListener("visibilitychange",()=>document.visibilityState==="visible"&&badge());
+ window.addEventListener("load",()=>setTimeout(badge,3000));
+}catch(e){}
  /* manifest dan ikon dibuat langsung saat halaman dibuka, jadi tidak perlu file terpisah */
  try{const mk=n=>{const c=document.createElement("canvas");c.width=c.height=n;const x=c.getContext("2d");x.fillStyle="#6d5ce8";x.fillRect(0,0,n,n);x.fillStyle="#fff";x.font="bold "+Math.round(n*.56)+"px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("D",n/2,n/2+n*.03);return c.toDataURL("image/png")};
-  ICON=mk(192);const i512=mk(512),base=location.href.split("#")[0],man={name:"DuitMate",short_name:"DuitMate",description:"Catat dan pahami keuanganmu, lengkap dengan chat AI pribadi.",shortcuts:[{name:"📝 Catat transaksi",short_name:"Catat",url:base+"#add"},{name:"💰 Lihat saldo",short_name:"Saldo",url:base+"#r"},{name:"💎 Pro",short_name:"Pro",url:base+"#pro"}],start_url:base,scope:base.replace(/[^\/]*$/,""),display:"standalone",orientation:"portrait",background_color:"#0d100a",theme_color:"#6d5ce8",lang:"id",icons:[{src:ICON,sizes:"192x192",type:"image/png",purpose:"any maskable"},{src:i512,sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
+  ICON=mk(192);const i512=mk(512),base=location.href.split("#")[0],man={name:"DuitMate",short_name:"DuitMate",description:"Catat dan pahami keuanganmu, lengkap dengan chat AI pribadi.",shortcuts:[{name:"📝 Catat transaksi",short_name:"Catat",url:base+"#add"},{name:"💰 Lihat saldo",short_name:"Saldo",url:base+"#r"},{name:"💎 Pro",short_name:"Pro",url:base+"#pro"},{name:"Scan QRIS",short_name:"QRIS",url:base+"#scan"}],share_target:{action:base+"?share=1",method:"GET",enctype:"application/x-www-form-urlencoded",params:{title:"title",text:"text",url:"url"}},start_url:base,scope:base.replace(/[^\/]*$/,""),display:"standalone",orientation:"portrait",background_color:"#0d100a",theme_color:"#6d5ce8",lang:"id",icons:[{src:ICON,sizes:"192x192",type:"image/png",purpose:"any maskable"},{src:i512,sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
   const lm=document.createElement("link");lm.rel="manifest";lm.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:"application/manifest+json"}));document.head.appendChild(lm);
   const la=document.createElement("link");la.rel="apple-touch-icon";la.href=ICON;document.head.appendChild(la)}catch(e){}
  /* ☁️ cloud sync via Supabase: satu baris backup JSONB per akun, RLS membatasi ke pemiliknya */
