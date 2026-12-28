@@ -1156,7 +1156,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
     const n=Math.round(+d.total);
     if(!(n>0))return toast("Total di struk tidak terbaca");const dt=/^\d{4}-\d{2}-\d{2}$/.test(d.date||"")&&d.date<=iso(today)?d.date:iso(today),mc=String(d.merchant||"Struk").slice(0,30),t={id:rid(),type:"out",amt:n,cat:OUTC.includes(d.category)?d.category:guess(mc),note:mc,date:dt,w:S.wallets[0]};
     S.tx.push(t);save();render();toast("Struk tercatat: "+mc+" "+rp(n),()=>{S.tx=S.tx.filter(z=>z.id!==t.id);save();render()})}).catch(e=>toast(aiErr(e)))};im.src=u}
- (()=>{var g0=[...document.querySelectorAll(".sg")].find(x=>{try{return /Pengaturan/.test(x.querySelector(".lbl").textContent)}catch(e){return false}});var gt=g0?g0.querySelector("div:last-child"):(document.querySelector('.grid.cols')?document.querySelector('.grid.cols').querySelector('.grid'):null);if(gt)gt.insertAdjacentHTML("beforeend",'<div class=\"card\" data-tab=\"k\"><h2>Pengaturan cepat</h2><div style=\"display:flex;flex-wrap:wrap;gap:8px\"><button class="btn" data-x="aiset">Pengaturan AI</button></div></div>');})();
+ (()=>{var g0=[...document.querySelectorAll(".sg")].find(x=>{try{return /Pengaturan/.test(x.querySelector(".lbl").textContent)}catch(e){return false}});var gt=g0?g0.querySelector("div:last-child"):(document.querySelector('.grid.cols')?document.querySelector('.grid.cols').querySelector('.grid'):null);var _aiDone=function(){return !!document.querySelector("button[data-x=aiset]")};var _ai=function(){if(_aiDone())return;var g0=[...document.querySelectorAll(".sg")].find(x=>{try{return /Pengaturan/.test(x.querySelector(".lbl").textContent)}catch(e){return false}});var gt=g0?g0.querySelector("div:last-child"):(document.querySelector('.grid.cols')?document.querySelector('.grid.cols').querySelector('.grid'):null);if(gt)gt.insertAdjacentHTML("beforeend",'<button class="btn" data-x="aiset">Pengaturan AI</button>')};_ai();setInterval(function(){try{_ai()}catch(e){}},1500);})();
  document.addEventListener("click",e=>{if(!e.target.closest('[data-x="aiset"]'))return;const c=aiCfg();
   ask("Pengaturan AI","API URL",c.url,(u,m,k)=>{u=(u||"").trim();m=(m||"").trim();k=(k||"").trim();if(!/^https?:\/\//.test(u)||!m)return toast("Isi URL (http/https) dan nama model");if(/GANTI-INI/.test(u))return toast("Ganti API URL dengan alamat Worker milikmu");
    const out=k.toLowerCase()==="keluar",nk=out?"":(k||c.key);
@@ -8540,7 +8540,7 @@ function mount(){
  sw.onclick=function(){on=!on;apply(on);sw.setAttribute('aria-checked',on)};
  return true;
 }
-if(!mount()){var iv=setInterval(function(){if(mount())clearInterval(iv)},500);setTimeout(function(){clearInterval(iv)},8000)}
+setInterval(function(){try{mount()}catch(e){}},1200)
 })();
 </script>
 
