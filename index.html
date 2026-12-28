@@ -8014,11 +8014,13 @@ html[data-lg="dark"] input,html.dark input,html[data-lg="dark"] textarea{backgro
 dialog{border-radius:12px!important}
 </style>
 <script>
+<script>
 /* == Kit Pemilik: 10 alat kelola (owner-only, RPC gated) == */
 (function(){
 var sbInit=setInterval(function(){try{
   if(typeof sb==="undefined"||!sb){return}
-  clearInterval(sbInit);if(!document.getElementById("ostcard"))return;
+  if(!document.getElementById("ostcard"))return;
+  clearInterval(sbInit);
   if(document.getElementById("okit"))return;
   var c=document.getElementById("ostcard");
   c.insertAdjacentHTML("afterend",'<div class="card" data-tab="o" id="okit"><h2>🧰 Kit kelola</h2><div class="sub" style="margin-bottom:10px">10 alat pemilik: pendapatan, lisensi, user, broadcast, feedback, notifikasi, export, moderasi, harga, proyeksi.</div>'+
@@ -8088,6 +8090,7 @@ var sbInit=setInterval(function(){try{
 }catch(e){}},2000);
 })();
 </script>
+
 
 </body>
 </html>
