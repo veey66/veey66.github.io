@@ -8449,54 +8449,60 @@ var iv=setInterval(function(){try{
 
 <script>
 <script>
+<script>
 /* == Rapikan tab Alat: kelompokkan kartu per seksi == */
 (function(){
 function go(){
-  var grids=document.querySelectorAll('.grid');
-  var grid=null;
-  for(var i=0;i<grids.length;i++){if(grids[i].querySelector('.card[data-tab="k"]')){grid=grids[i];break}}
-  if(!grid)return false;
+  var cards=[].slice.call(document.querySelectorAll('.card[data-tab="k"]'));
+  if(cards.length<8)return false;
+  if(document.getElementById("khead_anchor"))return true;
   var defs=[
-    ['Data & cadangan',['rptcard','subcard','alat dan pengaturan','backup','csv']],
-    ['AI & belanja',['ocracard','qrcard','foccard','piccard','dbtcard','warung','scan','fokus']],
-    ['Laporan & wawasan',['laporan','statistik','grafik','net-worth']],
-    ['Sosial & bantuan',['forumcard','fbcard','komunitas','leaderboard','referral','ajak teman','academy','masukan','apa yang baru']]
+    ['Data & laporan',['rptcard','subcard','alat dan pengaturan']],
+    ['Belanja & scan',['ocracard','qrcard','foccard','piccard','dbtcard']],
+    ['Komunitas & dukungan',['forumcard','fbcard']]
   ];
-  var kids=[].slice.call(grid.children).filter(function(e){return e.classList.contains('card')||e.querySelector&&e.querySelector('h2')&&e.tagName==='DIV';});
-  if(kids.length<6)return false;
-  if(grid.querySelector('.khead'))return true; // sudah rapi
-  function key(e){
-    var h2=e.querySelector('h2');var t=((h2&&h2.textContent)||'').toLowerCase();
-    return (e.id+' '+t).toLowerCase();
-  }
-  function grpOf(e){
-    var k=key(e);
+  function key(e){var h=e.querySelector('h2');return ((e.id||'')+' '+((h&&h.textContent)||'')).toLowerCase();}
+  function grpOf(e){var k=key(e);
     for(var i=0;i<defs.length;i++){for(var j=0;j<defs[i][1].length;j++){if(k.indexOf(defs[i][1][j])>-1)return i;}}
-    return 4;
+    return 3;
   }
-  var groups=[[],[],[],[],[]];
-  kids.forEach(function(e){groups[grpOf(e)].push(e)});
-  // deteksi: ada kartu owner (data-tab o) ikut kena? keluarkan kalau iya
-  var frag=document.createDocumentFragment();
-  var names=['Data & cadangan','AI & belanja','Laporan & wawasan','Sosial & bantuan','Lainnya'];
-  groups.forEach(function(g,i){
-    if(!g.length)return;
-    if(i<4){
-      var h=document.createElement('div');h.className='khead';h.textContent=names[i];
-      h.style.cssText='grid-column:1/-1;font-size:11px;font-weight:510;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,#8a8f98);margin-top:6px';
-      frag.appendChild(h);
-    }
-    g.forEach(function(e){frag.appendChild(e)});
+  var groups=[[],[],[],[]];
+  cards.forEach(function(e){groups[grpOf(e)].push(e)});
+  // urutkan tiap grup sesuai urutan kata kunci di defs
+  defs.forEach(function(d,i){
+    groups[i].sort(function(a,b){
+      function rank(x){var k=key(x);for(var j=0;j<d[1].length;j++){if(k.indexOf(d[1][j])>-1)return j}return 99}
+      return rank(a)-rank(b);
+    });
   });
-  grid.appendChild(frag);
-  var st=document.createElement('style');st.textContent='.khead+.card{margin-top:0}';
+  var anchor=groups[3][0]||cards[0];
+  var mk=document.createElement('div');mk.id='khead_anchor';
+  var names=['Data & laporan','Belanja & scan','Komunitas & dukungan'];
+  // sisipkan semua di depan anchor: header+grup berurutan, lalu sisanya
+  var frag=document.createDocumentFragment();
+  for(var i=0;i<3;i++){
+    if(!groups[i].length)continue;
+    var h=document.createElement('div');h.className='khead';h.textContent=names[i];
+    h.style.cssText='grid-column:1/-1;font-size:11px;font-weight:510;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,#8a8f98);margin-top:8px';
+    frag.appendChild(h);
+    groups[i].forEach(function(e){frag.appendChild(e)});
+  }
+  groups[3].forEach(function(e){frag.appendChild(e)});
+  anchor.parentNode.insertBefore(frag,anchor);
+  if(groups[3].length&&groups[3][0].previousSibling&&!groups[3][0].previousSibling.classList.contains('khead')){
+    var h2=document.createElement('div');h2.className='khead';h2.textContent='Kalkulator keuangan';
+    h2.style.cssText='grid-column:1/-1;font-size:11px;font-weight:510;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,#8a8f98);margin-top:8px';
+    groups[3][0].parentNode.insertBefore(h2,groups[3][0]);
+  }
+  var st=document.createElement('style');st.textContent='.khead{font-family:inherit}';
   document.head.appendChild(st);
   return true;
 }
-var n=0;var iv=setInterval(function(){if(n++>12){clearInterval(iv);return}
+var n=0;var iv=setInterval(function(){if(n++>40){clearInterval(iv);return}
   try{if(go())clearInterval(iv)}catch(e){}},1500);
 })();
 </script>
+
 
 
 </body>
