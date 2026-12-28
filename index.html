@@ -8275,6 +8275,20 @@ function mntChk(){try{
 }catch(e){}}
 if(document.readyState==="complete")mntChk();else window.addEventListener("load",mntChk);
 setInterval(mntChk,60000);
+/* Apa yang baru: banner pembaruan dari server */
+try{
+ var updChk=function(){try{if(typeof window.dmsb==="undefined"||!window.dmsb)return;
+  window.dmsb.rpc("get_update").then(function(r){var d=r&&r.data||{};if(!d.text)return;
+   var seen=localStorage.getItem("dm_seen_upd");
+   if(seen!==d.ver){localStorage.setItem("dm_seen_upd",d.ver);
+    var b=document.createElement("div");b.id="updbar";
+    b.style.cssText="position:sticky;top:0;z-index:59;background:var(--acc,#5e6ad2);color:#fff;padding:8px 14px;font-size:13px;text-align:center;cursor:pointer";
+    b.textContent=d.ver+": "+d.text.slice(0,80);
+    b.onclick=function(){b.remove()};document.body.insertBefore(b,document.body.firstChild);
+    setTimeout(function(){if(b.parentNode)b.remove()},10000)}
+  })}catch(e){}};
+ window.addEventListener("load",function(){setTimeout(updChk,2000)});
+}catch(e){}
 /* A/B upsell varian: catat sekali per device */
 try{var v=localStorage.getItem("dm_ab");if(v){setTimeout(function(){try{window.dmsb.from("dm_fstats").insert({feature:"ab_"+v})}catch(e){}},3000)}}catch(e){}
 })();
