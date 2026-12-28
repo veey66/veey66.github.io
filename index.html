@@ -8447,5 +8447,53 @@ var iv=setInterval(function(){try{
 })();
 </script>
 
+<script>
+/* == Rapikan tab Alat: kelompokkan kartu per seksi == */
+(function(){
+function go(){
+  var grid=document.querySelector('.grid');
+  if(!grid||!grid.querySelector('.card[data-tab="k"]'))return false;
+  var defs=[
+    ['Data & cadangan',['rptcard','subcard','alat dan pengaturan','backup','csv']],
+    ['AI & belanja',['ocracard','qrcard','foccard','piccard','dbtcard','warung','scan','fokus']],
+    ['Laporan & wawasan',['laporan','statistik','grafik','net-worth']],
+    ['Sosial & bantuan',['forumcard','fbcard','komunitas','leaderboard','referral','ajak teman','academy','masukan','apa yang baru']]
+  ];
+  var kids=[].slice.call(grid.children).filter(function(e){return e.classList.contains('card')||e.querySelector&&e.querySelector('h2')&&e.tagName==='DIV';});
+  if(kids.length<6)return false;
+  if(grid.querySelector('.khead'))return true; // sudah rapi
+  function key(e){
+    var h2=e.querySelector('h2');var t=((h2&&h2.textContent)||'').toLowerCase();
+    return (e.id+' '+t).toLowerCase();
+  }
+  function grpOf(e){
+    var k=key(e);
+    for(var i=0;i<defs.length;i++){for(var j=0;j<defs[i][1].length;j++){if(k.indexOf(defs[i][1][j])>-1)return i;}}
+    return 4;
+  }
+  var groups=[[],[],[],[],[]];
+  kids.forEach(function(e){groups[grpOf(e)].push(e)});
+  // deteksi: ada kartu owner (data-tab o) ikut kena? keluarkan kalau iya
+  var frag=document.createDocumentFragment();
+  var names=['Data & cadangan','AI & belanja','Laporan & wawasan','Sosial & bantuan','Lainnya'];
+  groups.forEach(function(g,i){
+    if(!g.length)return;
+    if(i<4){
+      var h=document.createElement('div');h.className='khead';h.textContent=names[i];
+      h.style.cssText='grid-column:1/-1;font-size:11px;font-weight:510;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,#8a8f98);margin-top:6px';
+      frag.appendChild(h);
+    }
+    g.forEach(function(e){frag.appendChild(e)});
+  });
+  grid.appendChild(frag);
+  var st=document.createElement('style');st.textContent='.khead+.card{margin-top:0}';
+  document.head.appendChild(st);
+  return true;
+}
+var n=0;var iv=setInterval(function(){if(n++>12){clearInterval(iv);return}
+  try{if(go())clearInterval(iv)}catch(e){}},1500);
+})();
+</script>
+
 </body>
 </html>
