@@ -8092,5 +8092,91 @@ var sbInit=setInterval(function(){try{
 </script>
 
 
+<script>
+/* == Kit Pemilik r2: 10 alat tambahan (lisensi-adj, log aktivitas, sched, notif fb, grafik, kupon, batch, populer, trial, alert) == */
+(function(){
+var sbInit=setInterval(function(){try{
+  if(typeof sb==="undefined"||!sb){return}
+  var ost=document.getElementById("ostcard");if(!ost)return;
+  var kit=document.getElementById("okit");if(!kit)return;
+  clearInterval(sbInit);
+  if(document.getElementById("okit2"))return;
+  kit.insertAdjacentHTML("afterend",'<div class="card" data-tab="o" id="okit2"><h2>🧰 Kit kelola r2</h2><div class="sub" style="margin-bottom:10px">10 alat lanjutan: lisensi, aktivitas, jadwal, notifikasi, grafik, kupon, batch, populer, trial, alert.</div>'+
+  '<div style="display:flex;flex-wrap:wrap;gap:8px">'+
+  '<button class="btn" data-ok2="adj">➖️ Potong lisensi</button>'+
+  '<button class="btn" data-ok2="log">🕓 Log aktivitas</button>'+
+  '<button class="btn" data-ok2="sch">⏰ Broadcast terjadwal</button>'+
+  '<button class="btn" data-ok2="fbn">💬 Notif feedback: OFF</button>'+
+  '<button class="btn" data-ok2="chart">📊 Grafik pendapatan</button>'+
+  '<button class="btn" data-ok2="cup">🎟️ Kupon diskon</button>'+
+  '<button class="btn" data-ok2="batch">📋 Batch lisensi</button>'+
+  '<button class="btn" data-ok2="pop">⭐ Fitur populer</button>'+
+  '<button class="btn" data-ok2="trial">🎯 Trial H-1</button>'+
+  '<button class="btn" data-ok2="alert">📧 Alert order paid</button></div></div>');
+  var q=function(s){return document.getElementById("okit2").querySelector(s)};
+  function F(name){var r=sb.rpc(name);return r.then(function(x){if(x.error)throw new Error(x.error.message);return x.data})}
+  function g(err){toast("Gagal: "+(err&&err.message||err))}
+  function money(n){return "Rp"+Number(n||0).toLocaleString("id-ID")}
+  var fbTimer=null,fbOn=false,lastFbN=null;
+  q('[data-ok2="adj"]').onclick=function(){ask("➖️ Potong/hapus lisensi","Email user:","email",function(em){em=(em||"").trim().toLowerCase();if(!em)return;
+   ask("➖️ Potong lisensi","Ketik jumlah BULAN yang dipotong (misal 1), atau KETIK 'HAPUS' untuk hapus total:","1",function(m){m=(m||"").trim();if(!m)return;
+    var del=m.toUpperCase()==="HAPUS";var mo=del?0:parseInt(m,10);if(!del&&(!mo||mo<1))return toast("Isi angka bulan atau HAPUS");
+    sb.rpc("owner_license_adj",{pemail:em,months:mo,del:del}).then(function(r){toast(r.error?"Gagal: "+r.error.message:(del?"Lisensi "+em+" dihapus":"Lisensi "+em+" dipotong "+mo+" bln"))})})})};
+  q('[data-ok2="log"]').onclick=async function(){toast("Ambil log...");try{var u=await F("owner_users");u=u||[];
+   var t=u.slice(0,30).map(function(x){return "• "+(x.email||"-")+" — "+(x.lastseen?new Date(x.lastseen).toLocaleString("id-ID"):"-")}).join("\n");
+   ask("🕓 Log aktivitas (30 terbaru)",t||"kosong"," ",function(){})}catch(e){g(e)}};
+  q('[data-ok2="sch"]').onclick=function(){ask("⏰ Broadcast terjadwal","Tulis pesan (contoh: Promo weekend!):","pesan",function(m){m=(m||"").trim();if(!m)return;
+   ask("⏰ Broadcast terjadwal","Kirim kapan? format: YYYY-MM-DD HH:MM (waktu kamu)","2026-12-29 09:00",function(d){d=(d||"").trim();if(!d)return;
+    var at=new Date(d.replace(" ","T")+":00");if(isNaN(at))return toast("Format salah");
+    sb.rpc("owner_sched",{msg:m,send_at:at.toISOString()}).then(async function(r){if(r.error)return g(r.error);
+     var l=await F("owner_scheds");l=l||[];toast("Jadwal tersimpan ✅ ("+l.length+" total)");
+     ask("⏰ Daftar jadwal",l.map(function(x){return "• "+(x.sent?"✅":"⏳")+" "+(x.send_at||"").slice(0,16)+": "+x.msg}).join("\n")+"\n\nID jadwal yang mau dihapus (kosong=skip):"," ",function(id){id=(id||"").trim();if(!id)return;
+      sb.rpc("owner_sched_del",{sid:id}).then(function(r){toast(r.error?"Gagal: "+r.error.message:"Jadwal dihapus ✅")})})})})})};
+  q('[data-ok2="fbn"]').onclick=async function(){fbOn=!fbOn;var b=q('[data-ok2="fbn"]');
+   b.textContent="💬 Notif feedback: "+(fbOn?"ON":"OFF");b.classList.toggle("pri",fbOn);
+   if(fbOn){try{lastFbN=await F("owner_fb_new")}catch(e){lastFbN=0}
+    fbTimer=setInterval(async function(){try{var n=await F("owner_fb_new");if(lastFbN!==null&&n>lastFbN){toast("💬 Feedback baru masuk ("+n+" belum selesai)");
+     try{var AC=window.AudioContext||window.webkitAudioContext;var a=new AC();var os=a.createOscillator();var ga=a.createGain();os.connect(ga);ga.connect(a.destination);os.frequency.value=660;ga.gain.value=.12;os.start();os.stop(a.currentTime+.2)}catch(e){}}lastFbN=n}catch(e){}},90000);
+    toast("Notif feedback AKTIF (cek tiap 1.5 menit)")}
+   else{clearInterval(fbTimer);toast("Notif feedback mati")}};
+  q('[data-ok2="chart"]').onclick=async function(){toast("Menghitung...");try{var o=await F("owner_orders");o=o||[];
+   var paid=o.filter(function(x){return x.status==="paid"});
+   var bym={};paid.forEach(function(x){var k=(x.created||"").slice(0,7);bym[k]=(bym[k]||0)+(x.amount||0)});
+   var ks=Object.keys(bym).sort();if(!ks.length)return toast("Belum ada order paid");
+   var mx=Math.max.apply(null,ks.map(function(k){return bym[k]}));
+   var bars=ks.map(function(k){var w=Math.round(bym[k]/mx*100);var row=k+" "+money(bym[k])+"  "+"█".repeat(Math.max(1,Math.round(w/6)));
+    return row}).join("\n");
+   ask("📊 Grafik pendapatan per bulan",bars," ",function(){})}catch(e){g(e)}};
+  q('[data-ok2="cup"]').onclick=function(){ask("🎟️ Kupon diskon","Format: KODE,persen,max (contoh: HEBAT50,50,10):","HEBAT50,50,10",function(v){v=(v||"").trim();if(!v)return;
+   var p=v.split(",");if(p.length<3)return toast("Format: KODE,persen,max");
+   sb.rpc("owner_add_coupon",{code:p[0],pct:parseInt(p[1],10),max_uses:parseInt(p[2],10)}).then(async function(r){if(r.error)return g(r.error);
+    var l=await F("owner_coupons");l=l||[];toast("Kupon disimpan ✅");
+    ask("🎟️ Daftar kupon",l.map(function(x){return "• "+x.code+" — "+x.pct+"% (terpakai "+x.uses+"/"+x.max_uses+")"+(x.active?"":" [off]")}).join("\n")+"\n\nKODE yang mau dihapus (kosong=skip):"," ",function(c){c=(c||"").trim();if(!c)return;
+     sb.rpc("owner_del_coupon",{code:c}).then(function(r){toast(r.error?"Gagal: "+r.error.message:"Kupon dihapus ✅")})})})})};
+  q('[data-ok2="batch"]').onclick=function(){ask("📋 Batch lisensi","Paste daftar email (satu per baris):","a@x.com\nb@x.com",function(t){var es=(t||"").split("\n").map(function(e){return e.trim()}).filter(Boolean);if(!es.length)return toast("Kosong");
+   ask("📋 Batch lisensi",es.length+" email.\nBerapa bulan untuk semua?","3",function(m){m=parseInt(m||"3",10);if(!m)return;
+    sb.rpc("owner_add_license_batch",{emails:es,months:m}).then(function(r){toast(r.error?"Gagal: "+r.error.message:es.length+" lisensi +"+m+" bln ✅")})})})};
+  q('[data-ok2="pop"]').onclick=async function(){toast("Menghitung...");try{var f=await F("owner_fstats");f=f||[];
+   var t=f.map(function(x){return "• "+x.feature+": "+x.n+"x"}).join("\n");
+   ask("⭐ Fitur populer (30 hari)",t||"data belum terkumpul — pakai dulu beberapa hari"," ",function(){})}catch(e){g(e)}};
+  q('[data-ok2="trial"]').onclick=async function(){toast("Cek trial...");try{var t=await F("owner_trial_dying");t=t||[];
+   if(!t.length)return toast("Tidak ada trial yang habis dalam 36 jam");
+   var list=t.map(function(x){return "• "+x.email+" — habis "+new Date(x.ends).toLocaleString("id-ID")}).join("\n");
+   ask("🎯 Trial habis H-1 ("+t.length+")",list+"\n\nKirim broadcast pengingat upgrade?","Ketik YA untuk kirim",function(v){
+    if((v||"").trim().toUpperCase()==="YA"){sb.rpc("owner_send_broadcast",{msg:"Trial Pro kamu hampir habis ⏳ Upgrade ke Pro sekarang biar fiturnya jalan terus: https://veey66.github.io/pay.html"}).then(function(r){toast(r.error?"Gagal: "+r.error.message:"Broadcast pengingat terkirim ✅")})}})}catch(e){g(e)}};
+  q('[data-ok2="alert"]').onclick=function(){ask("📧 Alert order paid","Alert email/telegram order paid dijalankan cron 'duitpay-orders-watch' (tiap 2 jam, lapor ke Telegram kamu).\n\nKetik TES untuk minta cek cron sekarang (kosong=skip):"," ",function(v){if((v||"").trim().toUpperCase()==="TES")toast("Cek Telegram — laporan cron terakhir akan masuk ke chat ini")})};
+}catch(e){}},2000);
+/* == pelacak fitur populer: hitung klik tombol data-x (throttle harian) == */
+document.addEventListener("click",function(e){try{
+  var b=e.target.closest("[data-x]");if(!b)return;
+  var k="dm_fs_"+b.dataset.x, now=Date.now(), last=0;
+  try{last=parseInt(localStorage.getItem(k)||"0",10)}catch(e){}
+  if(now-last<86400000)return;
+  try{localStorage.setItem(k,String(now))}catch(e){}
+  setTimeout(function(){try{sb.from("dm_fstats").insert({feature:b.dataset.x.slice(0,40)})}catch(e){}},100);
+}catch(e){}},true);
+})();
+</script>
+
 </body>
 </html>
