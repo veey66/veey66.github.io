@@ -984,7 +984,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
  document.querySelector(".stats").insertAdjacentHTML("beforebegin",'<div class="card" id="onb" style="margin-bottom:12px;display:none"></div><div class="card" id="today" style="margin-bottom:12px"></div>');
  $("cf").closest(".card").insertAdjacentHTML("afterend",'<div class="card"><h2>Terdeteksi berulang</h2><div id="det"></div></div><div class="card"><h2>Proyek dan acara</h2><div id="prj"></div><button class="btn" data-x="pnew" style="margin-top:6px">+ Proyek</button><div class="sub" style="margin-top:6px">Tulis #namaproyek di catatan transaksi, mis. "tiket #bali".</div></div><div class="card"><h2>Tren dan pola</h2><div id="trd"></div></div><div class="card"><h2>Estimasi target</h2><div id="est"></div></div>');
  $("add").insertAdjacentHTML("beforebegin",'<button class="btn" id="simp"></button>');
- setTimeout(()=>{const g0=[...document.querySelectorAll(".sg")].find(x=>{try{return /Alat/.test(x.querySelector(".lbl").textContent)}catch(e){return false}});const gt=g0?g0.querySelector("div:last-child"):(document.querySelector('.card[data-tab="t"],.card[data-tab="r"]'));if(gt)gt.insertAdjacentHTML("beforeend",'<button class="btn" data-x="edt">Susun kartu</button><button class="btn" data-x="ibk">Impor mutasi bank</button><button class="btn" data-x="enc">Backup terenkripsi</button><button class="btn" data-x="dec">Restore terenkripsi</button>');}},3000);
+ setTimeout(()=>{const g0=[...document.querySelectorAll(".sg")].find(x=>{try{return /Alat/.test(x.querySelector(".lbl").textContent)}catch(e){return false}});const gt=g0?g0.querySelector("div:last-child"):((document.querySelector('.grid.cols')||{}).querySelector?document.querySelector('.grid.cols').querySelector('.grid'):null);if(gt)gt.insertAdjacentHTML("beforeend",'<button class="btn" data-x="edt">Susun kartu</button><button class="btn" data-x="ibk">Impor mutasi bank</button><button class="btn" data-x="enc">Backup terenkripsi</button><button class="btn" data-x="dec">Restore terenkripsi</button>');}},3000);
  document.querySelectorAll(".card").forEach(c=>{const h=c.querySelector("h2");if(h&&c.parentElement&&!c.parentElement.classList.contains("stats"))c.dataset.ck=h.textContent.trim()});
  /* tab mobile untuk kartu baru */
  const TB={"today":"r","onb":"r","ins":"a","cf":"a","det":"a","trd":"a","spc":"t","prj":"g","est":"g"};
@@ -1118,7 +1118,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
   ["trp","t","Mode perjalanan",'<div id="trpb"></div><button class="btn" data-x="trs" style="margin-top:6px">Atur perjalanan</button>'],
   ["ach","g","Pencapaian dan tantangan",'<div id="achb"></div><button class="btn" data-x="nsd" style="margin-top:6px">Tandai hari ini tanpa belanja</button>']];
  $("est").closest(".card").insertAdjacentHTML("afterend",TB.map(([i,t,h,b])=>'<div class="card" data-tab="'+t+'" data-ck="'+h+'" id="c_'+i+'"><h2>'+h+"</h2>"+b+"</div>").join(""));
- setTimeout(()=>{const g0=[...document.querySelectorAll(".sg")].find(x=>{try{return /Alat/.test(x.querySelector(".lbl").textContent)}catch(e){return false}});const gt=g0?g0.querySelector("div:last-child"):(document.querySelector('.card[data-tab="t"],.card[data-tab="r"]'));if(gt)gt.insertAdjacentHTML("beforeend",'<button class="btn" data-x="ocr">Baca struk (AI)</button><button class="btn" data-x="rec">Cocokkan saldo</button><button class="btn" data-x="sim1">Simulasi investasi</button><button class="btn" data-x="sim2">Simulasi pensiun</button><button class="btn" data-x="spi">Patungan per item</button>');}},3000);
+ setTimeout(()=>{const g0=[...document.querySelectorAll(".sg")].find(x=>{try{return /Alat/.test(x.querySelector(".lbl").textContent)}catch(e){return false}});const gt=g0?g0.querySelector("div:last-child"):((document.querySelector('.grid.cols')||{}).querySelector?document.querySelector('.grid.cols').querySelector('.grid'):null);if(gt)gt.insertAdjacentHTML("beforeend",'<button class="btn" data-x="ocr">Baca struk (AI)</button><button class="btn" data-x="rec">Cocokkan saldo</button><button class="btn" data-x="sim1">Simulasi investasi</button><button class="btn" data-x="sim2">Simulasi pensiun</button><button class="btn" data-x="spi">Patungan per item</button>');}},3000);
  function digest(){const o=outs(),ms=[0,1,2].map(ymO);return JSON.stringify({mataUang:CUR,hariIni:iso(today),budgetBulanan:S.budget,budgetKategori:S.cb,saldoDompet:bals(),bulan:ms.map(m=>{const r={};o.filter(t=>t.date.slice(0,7)===m).forEach(t=>r[t.cat]=(r[t.cat]||0)+t.amt);return{bulan:m,masuk:sum(S.tx.filter(t=>t.type==="in"&&t.date.slice(0,7)===m)),keluarPerKategori:r}}),tagihan:S.bills.map(b=>({n:b.name,amt:b.amt,tgl:b.day,sisaCicilan:b.left||null})),target:(S.goals||[]).map(g=>({n:g.name,target:g.target,terkumpul:g.saved})),transaksiTerakhir:S.tx.slice(-40).map(t=>[t.date,t.type,t.amt,t.cat,t.note])})}
  /* AI via API kompatibel OpenAI (netraux). Key disimpan lokal di perangkat, TIDAK ikut backup. */
  /* >>> ISI SATU BARIS INI dengan alamat Worker kamu (berakhir /v1). Pengunjung memakainya otomatis tanpa token. <<< */
@@ -1417,7 +1417,7 @@ try{
    const r=await fetch("https://api.coingecko.com/api/v3/simple/price?ids="+coins+"&vs_currencies=idr");if(!r.ok)return;const j=await r.json();localStorage.setItem("dm_cg",JSON.stringify(j));localStorage.setItem("dm_cg_t",Date.now());nwUI()}catch(e){}}
   setInterval(()=>{try{nwUI()}catch(e){}},2500); setTimeout(()=>{try{nwFetch()}catch(e){}},12000); setInterval(()=>{try{nwFetch()}catch(e){}},900000);
   /* 👥 patungan & split bill (Supabase) */
-  function socAnchor(){if(!document.getElementById("socc")){const an=document.querySelector('[data-x="ocr"]')||document.querySelector('.card[data-tab="t"],.card[data-tab="r"]');const card=an?an.closest(".card"):null;if(!card)return null;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="socc"></div>')}return document.getElementById("socc")}
+  function socAnchor(){if(!document.getElementById("socc")){const an=document.querySelector('[data-x="ocr"]')||(function(){var g=document.querySelector('.grid.cols');g=g?g.querySelector('.grid'):null;return g?(g.lastElementChild||g):null})();const card=an?an.closest(".card"):null;if(!card)return null;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="socc"></div>')}return document.getElementById("socc")}
   async function socLoad(){const g=JSON.parse(localStorage.getItem("dm_group")||"null");if(!g)return null;const r=await sb.from("dm_groups").select("id,code,name").eq("id",g.id).maybeSingle();if(!r.data){localStorage.removeItem("dm_group");return null}
    const ms=await sb.from("dm_group_members").select("email,name").eq("group_id",g.id);const tx=await sb.from("dm_group_tx").select("id,payer,amt,note,date,splits").eq("group_id",g.id).order("date",{ascending:false}).limit(30);
    return{...r.data,members:ms.data||[],tx:tx.data||[]}}
@@ -1441,7 +1441,7 @@ try{
   setInterval(()=>{try{socUI()}catch(e){}},3000);
   /* 🎁 referral: kode pribadi, teman gabung = +3 hari Pro per teman */
   async function refUI(){try{if(typeof S==="undefined"||!S)return;const u=await sbUser();if(!u)return;const em=(u.email||"").toLowerCase();
-   if(!document.getElementById("refcard")){const an=document.querySelector('[data-x="ocr"]')||document.querySelector('.card[data-tab="t"],.card[data-tab="r"]');const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="refcard"></div>')}
+   if(!document.getElementById("refcard")){const an=document.querySelector('[data-x="ocr"]')||(function(){var g=document.querySelector('.grid.cols');g=g?g.querySelector('.grid'):null;return g?(g.lastElementChild||g):null})();const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="refcard"></div>')}
    const c=document.getElementById("refcard");
    if(!S.refcode){S.refcode=em.split("@")[0].slice(0,6).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();save()}
    let n=0;try{const r=await sb.from("dm_referrals").select("invited_email").eq("owner_email",em);n=(r.data||[]).length}catch(e){}
@@ -1455,7 +1455,7 @@ try{
   setInterval(()=>{try{refUI()}catch(e){}},4000);
   /* 🤝 hutang-piutang personal */
   function debtUI(){try{if(typeof S==="undefined"||!S)return;
-   if(!document.getElementById("dbtcard")){const an=document.querySelector('[data-x="ocr"]')||document.querySelector('.card[data-tab="t"],.card[data-tab="r"]');const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="dbtcard"></div>')}
+   if(!document.getElementById("dbtcard")){const an=document.querySelector('[data-x="ocr"]')||(function(){var g=document.querySelector('.grid.cols');g=g?g.querySelector('.grid'):null;return g?(g.lastElementChild||g):null})();const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="dbtcard"></div>')}
    const c=document.getElementById("dbtcard"),D=S.debts||(S.debts=[]);const inA=D.filter(d=>d.dir==="in").reduce((s,d)=>s+d.amt,0),outA=D.filter(d=>d.dir==="out").reduce((s,d)=>s+d.amt,0);
    const rows=D.map((d,i)=>"<div class='row'><span>"+(d.dir==="in"?"🟢 ":"🔴 ")+esc(d.name)+" — "+esc(d.note||"")+"</span><b>"+rp(d.amt)+' <button data-dbdel="'+i+'" style="background:none;border:none;color:var(--red,#e5484d)"></button></b></div>').join("")||"<div class='sub'>Bersih! Tidak ada hutang-piutang tercatat.</div>";
    c.innerHTML='<h2>Hutang-piutang</h2><div class="row"><span>Dibayar ke aku</span><b style="color:var(--acc,#6d5ce8)">'+rp(inA)+'</b></div><div class="row"><span>Aku harus bayar</span><b style="color:var(--red,#e5484d)">'+rp(outA)+"</b></div>"+rows+
@@ -1491,7 +1491,7 @@ try{
   setInterval(()=>{try{locUI()}catch(e){}},3500);
   /* 📄 laporan bulanan (PDF via print) */
   function rptUI(){try{if(typeof S==="undefined"||!S)return;
-   if(!document.getElementById("rptcard")){const an=document.querySelector('[data-x="ocr"]')||document.querySelector('.card[data-tab="t"],.card[data-tab="r"]');const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="rptcard"></div>')}
+   if(!document.getElementById("rptcard")){const an=document.querySelector('[data-x="ocr"]')||(function(){var g=document.querySelector('.grid.cols');g=g?g.querySelector('.grid'):null;return g?(g.lastElementChild||g):null})();const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="rptcard"></div>')}
    const c=document.getElementById("rptcard"),ym=iso(today).slice(0,7);
    c.innerHTML='<h2>Laporan bulanan</h2><div class="sub" style="margin-bottom:8px">Rekap rapi satu halaman: pemasukan, pengeluaran per kategori, dan semua transaksi. Siap disimpan sebagai PDF atau dikirim.</div><button class="btn pri" data-rpt="go">Buat laporan '+ym+"</button>";
    c.querySelector('[data-rpt="go"]').onclick=()=>{
@@ -1505,7 +1505,7 @@ try{
   setInterval(()=>{try{rptUI()}catch(e){}},3500);
   /* 📸 foto nota: lampirkan struk ke transaksi + galeri */
   function picUI(){try{if(typeof S==="undefined"||!S)return;
-   if(!document.getElementById("piccard")){const an=document.querySelector('[data-x="ocr"]')||document.querySelector('.card[data-tab="t"],.card[data-tab="r"]');const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="piccard"></div><div class="card" data-tab="t" id="picgal"></div>')}
+   if(!document.getElementById("piccard")){const an=document.querySelector('[data-x="ocr"]')||(function(){var g=document.querySelector('.grid.cols');g=g?g.querySelector('.grid'):null;return g?(g.lastElementChild||g):null})();const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="piccard"></div><div class="card" data-tab="t" id="picgal"></div>')}
    const c=document.getElementById("piccard");
    if(!c.querySelector("#picfile")){c.innerHTML='<h2>Foto nota</h2><div class="sub" style="margin-bottom:8px">Jepret/upload nota → masuk transaksi + fotonya tersimpan (bisa dilihat di tab Transaksi). Foto dipadatkan biar hemat memori.</div><button class="btn pri" data-pic="add">Lampirkan nota</button><input type="file" id="picfile" accept="image/*" capture="environment" style="display:none">'}
    const f=c.querySelector("#picfile");c.querySelector('[data-pic="add"]').onclick=()=>f.click();
@@ -1531,7 +1531,7 @@ try{
   /* 📷 scan QRIS: decode QR → transaksi otomatis */
   function qrisParse(p){try{const t={};for(let i=0;i<p.length-3;){const id=p.substr(i,2),ln=+p.substr(i+2,2);if(!/^\d\d$/.test(id)||!/^\d\d$/.test(ln))break;t[id]=p.substr(i+4,ln);i+=4+ln}return{merchant:t["59"]||"",amt:t["54"]?Math.round(+t["54"]):0,city:t["60"]||""}}catch(e){return{}}}
   function qrisUI(){try{if(typeof S==="undefined"||!S)return;
-   if(!document.getElementById("qrcard")){const an=document.querySelector('[data-x="ocr"]')||document.querySelector('.card[data-tab="t"],.card[data-tab="r"]');const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="qrcard"></div>')}
+   if(!document.getElementById("qrcard")){const an=document.querySelector('[data-x="ocr"]')||(function(){var g=document.querySelector('.grid.cols');g=g?g.querySelector('.grid'):null;return g?(g.lastElementChild||g):null})();const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="qrcard"></div>')}
    const c=document.getElementById("qrcard");
    if(!c.querySelector("#qrfile")){c.innerHTML='<h2>Scan QRIS</h2><div class="sub" style="margin-bottom:8px">Jepret QRIS pembayaran → nama merchant & jumlah terbaca otomatis → langsung jadi transaksi.</div><button class="btn pri" data-qr="go">Scan QRIS</button><input type="file" id="qrfile" accept="image/*" capture="environment" style="display:none">'}
    const f=c.querySelector("#qrfile");c.querySelector('[data-qr="go"]').onclick=()=>f.click();
@@ -1545,7 +1545,7 @@ try{
   setInterval(()=>{try{qrisUI()}catch(e){}},3500);
   /* 📈 dashboard pemilik: statistik via RPC get_owner_stats (cuma bisa dipanggil owner) */
   async function ostatsUI(){try{if(typeof S==="undefined"||!S)return;
-   if(!document.getElementById("ostcard")){const an=document.querySelector('[data-x="ocr"]')||document.querySelector('.card[data-tab="t"],.card[data-tab="r"]');const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="o" id="ostcard"><h2>Dashboard pemilik</h2><div class="sub" style="margin-bottom:8px">Statistik bisnis DuitMate: user cloud, Pro aktif, referral, patungan.</div><button class="btn pri" data-ost="go">Lihat statistik</button></div>')}
+   if(!document.getElementById("ostcard")){const an=document.querySelector('[data-x="ocr"]')||(function(){var g=document.querySelector('.grid.cols');g=g?g.querySelector('.grid'):null;return g?(g.lastElementChild||g):null})();const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="o" id="ostcard"><h2>Dashboard pemilik</h2><div class="sub" style="margin-bottom:8px">Statistik bisnis DuitMate: user cloud, Pro aktif, referral, patungan.</div><button class="btn pri" data-ost="go">Lihat statistik</button></div>')}
    const c=document.getElementById("ostcard");c.querySelector('[data-ost="go"]').onclick=async()=>{toast("Mengambil data...");
     const r=await sb.rpc("get_owner_stats");if(r.error)return toast("Login Cloud Sync dulu pakai akun pemilik (onlyova@gmail.com) supaya statistik bisa dibuka");const d=r.data||{};
     const prolist=(d.prolist||[]).map(p=>"• "+p.email+" — s/d "+new Date(p.expires).toLocaleDateString("id-ID")).join("\n");
@@ -1553,7 +1553,7 @@ try{
   }catch(e){}}
   setInterval(()=>{try{ostatsUI()}catch(e){}},5000);
   function focUI(){try{if(typeof S==="undefined"||!S)return;
-   if(!document.getElementById("foccard")){const an=document.querySelector('[data-x="ocr"]')||document.querySelector('.card[data-tab="t"],.card[data-tab="r"]');const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="foccard"></div>')}
+   if(!document.getElementById("foccard")){const an=document.querySelector('[data-x="ocr"]')||(function(){var g=document.querySelector('.grid.cols');g=g?g.querySelector('.grid'):null;return g?(g.lastElementChild||g):null})();const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="foccard"></div>')}
    const c=document.getElementById("foccard");
    c.innerHTML='<h2>Mode fokus belanja</h2><div class="sub" style="margin-bottom:8px">Pas dinyalain, setiap mau catat pengeluaran Mate nahan dulu: ingetin sisa budget, kamu harus konfirmasi "LANJUT". Ngebantu pas godaan checkout 👀</div><button class="btn '+(S.focus?"":"pri")+'" data-foc="tg">'+(S.focus?"🌙 Matikan mode fokus":"🌙 Nyalakan mode fokus")+"</button>";
    c.querySelector('[data-foc="tg"]').onclick=()=>{S.focus=S.focus?0:1;save();render();toast(S.focus?"Mode fokus AKTIF — semangat nahan 👊":"Mode fokus dimatikan")};
@@ -1575,7 +1575,7 @@ try{
   }catch(e){}}
   setInterval(()=>{try{hintUI()}catch(e){}},4000);
   function fbUI(){try{if(typeof S==="undefined"||!S)return;
-   if(!document.getElementById("fbcard")){const an=document.querySelector('[data-x="ocr"]')||document.querySelector('.card[data-tab="t"],.card[data-tab="r"]');const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="fbcard"><h2>Masukan & lapor bug</h2><div class="sub" style="margin-bottom:8px">Ada fitur aneh, bug, atau ide? Kirim langsung ke pemilik DuitMate dari sini.</div><button class="btn" data-fb="go">Kirim masukan</button> <a class="btn" href="/changelog.html" target="_blank">Apa yang baru</a></div>')}
+   if(!document.getElementById("fbcard")){const an=document.querySelector('[data-x="ocr"]')||(function(){var g=document.querySelector('.grid.cols');g=g?g.querySelector('.grid'):null;return g?(g.lastElementChild||g):null})();const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="fbcard"><h2>Masukan & lapor bug</h2><div class="sub" style="margin-bottom:8px">Ada fitur aneh, bug, atau ide? Kirim langsung ke pemilik DuitMate dari sini.</div><button class="btn" data-fb="go">Kirim masukan</button> <a class="btn" href="/changelog.html" target="_blank">Apa yang baru</a></div>')}
    const c=document.getElementById("fbcard");c.querySelector('[data-fb="go"]').onclick=async()=>{const u=await sbUser();if(!u)return toast("Login Cloud Sync dulu supaya masukanmu bisa dibalas");
     ask("💬 Masukan untuk DuitMate","Tulis di sini (maks 300 huruf)","",async m=>{m=(m||"").trim().slice(0,300);if(!m)return;
      const r=await sb.from("dm_feedback").insert({email:(u.email||"").toLowerCase(),msg:m});toast(r.error?"Gagal kirim: "+r.error.message:"Terkirim! Makasih 🙏")})};
@@ -1763,7 +1763,7 @@ try{
  try{sbUser().then(u=>{if(u)proCheck()})}catch(e){}
  /* kartu dan tombol */
  $("det").closest(".card").insertAdjacentHTML("beforebegin",'<div class="card" data-tab="r" id="insc"><h2>Insight otomatis</h2><div id="insb"></div></div>');
- setTimeout(()=>{const g0=[...document.querySelectorAll(".sg")].find(x=>{try{return /Alat/.test(x.querySelector(".lbl").textContent)}catch(e){return false}});const gt=g0?g0.querySelector("div:last-child"):(document.querySelector('.card[data-tab="t"],.card[data-tab="r"]'));if(gt)gt.insertAdjacentHTML("beforeend",'<button class="btn" data-x="wksum">Ringkasan mingguan</button><button class="btn" data-x="notif">Pengingat tagihan & batas harian</button><button class="btn" data-x="cloud">Cloud sync</button><button class="btn" data-x="pro">DuitMate Pro</button><button class="btn" data-x="tgt">Target AI</button><button class="btn" data-x="pwa">📲 Pasang aplikasi</button>');}},3000);
+ setTimeout(()=>{const g0=[...document.querySelectorAll(".sg")].find(x=>{try{return /Alat/.test(x.querySelector(".lbl").textContent)}catch(e){return false}});const gt=g0?g0.querySelector("div:last-child"):((document.querySelector('.grid.cols')||{}).querySelector?document.querySelector('.grid.cols').querySelector('.grid'):null);if(gt)gt.insertAdjacentHTML("beforeend",'<button class="btn" data-x="wksum">Ringkasan mingguan</button><button class="btn" data-x="notif">Pengingat tagihan & batas harian</button><button class="btn" data-x="cloud">Cloud sync</button><button class="btn" data-x="pro">DuitMate Pro</button><button class="btn" data-x="tgt">Target AI</button><button class="btn" data-x="pwa">📲 Pasang aplikasi</button>');}},3000);
  document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x)return;const a=x.dataset.x;
   if(a==="wksum")wkShow(false);
   else if(a==="notif"){if(!("Notification" in window))return toast("Browser ini belum mendukung notifikasi");
