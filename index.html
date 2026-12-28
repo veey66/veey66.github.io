@@ -8448,11 +8448,14 @@ var iv=setInterval(function(){try{
 </script>
 
 <script>
+<script>
 /* == Rapikan tab Alat: kelompokkan kartu per seksi == */
 (function(){
 function go(){
-  var grid=document.querySelector('.grid');
-  if(!grid||!grid.querySelector('.card[data-tab="k"]'))return false;
+  var grids=document.querySelectorAll('.grid');
+  var grid=null;
+  for(var i=0;i<grids.length;i++){if(grids[i].querySelector('.card[data-tab="k"]')){grid=grids[i];break}}
+  if(!grid)return false;
   var defs=[
     ['Data & cadangan',['rptcard','subcard','alat dan pengaturan','backup','csv']],
     ['AI & belanja',['ocracard','qrcard','foccard','piccard','dbtcard','warung','scan','fokus']],
@@ -8494,6 +8497,7 @@ var n=0;var iv=setInterval(function(){if(n++>12){clearInterval(iv);return}
   try{if(go())clearInterval(iv)}catch(e){}},1500);
 })();
 </script>
+
 
 </body>
 </html>
