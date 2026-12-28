@@ -10,6 +10,7 @@
 <meta property="og:image" content="https://veey66.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="DuitMate – Tau duit lo lari ke mana"><meta name="twitter:description" content="Catat pengeluaran, pantau budget, dan ngobrol dengan asisten AI soal keuanganmu."><meta name="twitter:image" content="https://veey66.github.io/og-image.png">
 <title>DuitMate – Tau duit lo lari ke mana</title>
+<link rel="manifest" href="/manifest.json"><link rel="icon" type="image/png" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DuitMate">
 <style>
 body.peek.pv #donut text,body.peek.pv .bar>span,body.peek.pv #heat div{filter:none}
 .cdl{font-size:12px;margin-top:6px}
@@ -1345,8 +1346,7 @@ try{
  /* manifest dan ikon dibuat langsung saat halaman dibuka, jadi tidak perlu file terpisah */
  try{const mk=n=>{const c=document.createElement("canvas");c.width=c.height=n;const x=c.getContext("2d");x.fillStyle="#6d5ce8";x.fillRect(0,0,n,n);x.fillStyle="#fff";x.font="bold "+Math.round(n*.56)+"px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("D",n/2,n/2+n*.03);return c.toDataURL("image/png")};
   ICON=mk(192);const i512=mk(512),base=location.href.split("#")[0],man={name:"DuitMate",short_name:"DuitMate",description:"Catat dan pahami keuanganmu, lengkap dengan chat AI pribadi.",shortcuts:[{name:"📝 Catat transaksi",short_name:"Catat",url:base+"#add"},{name:"💰 Lihat saldo",short_name:"Saldo",url:base+"#r"},{name:"💎 Pro",short_name:"Pro",url:base+"#pro"},{name:"Scan QRIS",short_name:"QRIS",url:base+"#scan"}],share_target:{action:base+"?share=1",method:"GET",enctype:"application/x-www-form-urlencoded",params:{title:"title",text:"text",url:"url"}},start_url:base,scope:base.replace(/[^\/]*$/,""),display:"standalone",orientation:"portrait",background_color:"#0d100a",theme_color:"#6d5ce8",lang:"id",icons:[{src:ICON,sizes:"192x192",type:"image/png",purpose:"any maskable"},{src:i512,sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
-  const lm=document.createElement("link");lm.rel="manifest";lm.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:"application/manifest+json"}));document.head.appendChild(lm);
-  const la=document.createElement("link");la.rel="apple-touch-icon";la.href=ICON;document.head.appendChild(la)}catch(e){}
+  const la=document.createElement("link");la.rel="apple-touch-icon";la.href="/icon-192.png";document.head.appendChild(la)}catch(e){}
  /* ☁️ cloud sync via Supabase: satu baris backup JSONB per akun, RLS membatasi ke pemiliknya */
  const SB_URL="https://kpijxagnouapywulhknr.supabase.co",SB_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtwaWp4YWdub3VhcHl3dWxoa25yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyOTA1MjEsImV4cCI6MjExMzg2NjUyMX0.A49gFg1POdpn9AkG8FwuIDNX2KYMpTM76xF9Of1kUYg";
  const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_ANON):null;

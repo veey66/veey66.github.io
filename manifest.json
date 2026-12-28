@@ -1,0 +1,67 @@
+{
+ "name": "DuitMate",
+ "short_name": "DuitMate",
+ "description": "Catat dan pahami keuanganmu, lengkap dengan chat AI pribadi.",
+ "id": "/",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ],
+ "orientation": "portrait",
+ "background_color": "#0d100a",
+ "theme_color": "#6d5ce8",
+ "lang": "id",
+ "dir": "ltr",
+ "categories": [
+  "finance"
+ ],
+ "shortcuts": [
+  {
+   "name": "📝 Catat transaksi",
+   "short_name": "Catat",
+   "url": "/#add"
+  },
+  {
+   "name": "💰 Lihat saldo",
+   "short_name": "Saldo",
+   "url": "/#r"
+  },
+  {
+   "name": "💎 Pro",
+   "short_name": "Pro",
+   "url": "/#pro"
+  },
+  {
+   "name": "Scan QRIS",
+   "short_name": "QRIS",
+   "url": "/#scan"
+  }
+ ],
+ "share_target": {
+  "action": "/?share=1",
+  "method": "GET",
+  "enctype": "application/x-www-form-urlencoded",
+  "params": {
+   "title": "title",
+   "text": "text",
+   "url": "url"
+  }
+ },
+ "icons": [
+  {
+   "src": "/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
