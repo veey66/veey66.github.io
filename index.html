@@ -8494,19 +8494,24 @@ function go(){
     });
   });
   var anchor=groups[3][0]||cards[0];
-  var mk=document.createElement('div');mk.id='khead_anchor';
   var names=['Data & laporan','Belanja & scan','Komunitas & dukungan'];
-  // sisipkan semua di depan anchor: header+grup berurutan, lalu sisanya
-  var frag=document.createDocumentFragment();
+  // pindah per-kartu (bukan fragment) supaya render() di tengah proses tidak menghilangkan kartu
+  function put(el){
+    try{
+      var par=anchor.parentNode;
+      if(!par)return;
+      if(!el.isConnected)par.appendChild(el);
+      else par.insertBefore(el,anchor);
+    }catch(e){try{document.body.appendChild(el)}catch(e2){}}
+  }
   for(var i=0;i<3;i++){
     if(!groups[i].length)continue;
     var h=document.createElement('div');h.className='khead';h.textContent=names[i];
     h.style.cssText='grid-column:1/-1;font-size:11px;font-weight:510;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,#8a8f98);margin-top:8px';
-    frag.appendChild(h);
-    groups[i].forEach(function(e){frag.appendChild(e)});
+    put(h);
+    groups[i].forEach(function(e){put(e)});
   }
-  groups[3].forEach(function(e){frag.appendChild(e)});
-  anchor.parentNode.insertBefore(frag,anchor);
+  groups[3].forEach(function(e){if(e!==anchor)put(e)});
   if(groups[3].length&&groups[3][0].previousSibling&&!groups[3][0].previousSibling.classList.contains('khead')){
     var h2=document.createElement('div');h2.className='khead';h2.textContent='Kalkulator keuangan';
     h2.style.cssText='grid-column:1/-1;font-size:11px;font-weight:510;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,#8a8f98);margin-top:8px';
