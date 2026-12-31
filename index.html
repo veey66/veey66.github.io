@@ -8649,9 +8649,7 @@ setInterval(function(){try{mount()}catch(e){}},1200)
   an.parentNode.insertBefore(c,an.nextSibling);
 }catch(e){}}
 function mask(e){if(!e)return "Belum login Cloud Sync";var p=e.split("@"),u=p[0];return u.slice(0,2)+"***@"+p[1]}
-async function status(){try{
-  var el=document.getElementById("acst");if(!el)return;
-  var u=null;try{u=await (window.sbUser?sbUser():SBX.auth.getUser().then(function(r){return r.data&&r.data.user}))}catch(e){}
+async function status(){try{  var el=document.getElementById("acst");if(!el)return;  var u=null;try{u=await SBX.auth.getUser().then(function(r){return r.data&&r.data.user})}catch(e){}
   document.getElementById("acem").textContent=mask(u&&u.email);
   if(!u){el.innerHTML='<div class="bdg fr">Mode Gratis</div><div class="exp">Login Cloud Sync untuk langganan</div>';return}
   var em=(u.email||"").toLowerCase();
