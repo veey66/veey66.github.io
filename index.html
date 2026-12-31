@@ -1789,7 +1789,10 @@ w.document.close()};
   let exo=null;try{exo=await sb.from("dm_orders").select("code,saweria_url,saweria_qr,status,created_at").eq("email",em).eq("status","pending").eq("amount",amt).not("saweria_url","is",null).order("created_at",{ascending:false}).limit(1).maybeSingle()}catch(e){}
   let code=(exo&&exo.data&&exo.data.code)||("DMP-"+Math.random().toString(36).slice(2,6).toUpperCase());
   let reuse=!!(exo&&exo.data),ri={error:null};
-  if(!reuse){ri=await sb.from("dm_orders").insert({code:code,email:em,amount:amt,status:"pending"});}
+  if(!reuse){ri=await sb.from("dm_orders").insert({code:code,email:em,amount:amt,status:"pending"});
+   try{const kr=await fetch("https://api.neoxr.eu/api/saweria-create?userid=0caf0d75-3100-4d96-afa5-2d356c9f7c2c&amount="+amt+"&message="+encodeURIComponent(code)+"&apikey=rgtG0J");const kj=await kr.json();
+   if(kj&&kj.status&&kj.data){exo={data:{code:code,saweria_url:kj.data.url||kj.data.receipt,saweria_qr:kj.data.qr_image,status:"pending",created_at:new Date().toISOString()}};reuse=true;
+     sb.from("dm_orders").update({saweria_id:kj.data.id,saweria_url:kj.data.url||kj.data.receipt,saweria_qr:kj.data.qr_image}).eq("code",code).then(()=>{})}}catch(e){}}
   if(ri.error)return toast("Gagal membuat order: "+(ri.error.message||"?"));
   const d=document.getElementById("probody");
   const exp=Date.now()+15*60000;
@@ -1809,7 +1812,8 @@ w.document.close()};
   const tmr=setInterval(()=>{const el=document.getElementById("qrtm");if(!el){clearInterval(tmr);return}el.textContent=mmss(exp-Date.now());if(Date.now()>=exp){clearInterval(tmr);const w=document.getElementById("probody");if(w)w.innerHTML='<div style="text-align:center"><h3>⌛ QRIS kadaluarsa</h3><p>Buat QRIS baru kalau masih mau upgrade.</p><button class="btn pri" onclick="document.querySelector(\'[data-x=pro]\').click()">Kembali</button></div>'}},1000);
   for(let t=0;t<60&&!done;t++){await new Promise(z=>setTimeout(z,5000));let o=null;
     if(reuse)o=exo.data;
-    else{try{const q=await sb.from("dm_orders").select("saweria_url,saweria_qr,status").eq("code",code).maybeSingle();o=q&&q.data}catch(e){}}
+    else{try{const q=await sb.from("dm_orders").select("saweria_url,saweria_qr,status").eq("code",code).maybeSingle();o=q&&q.data}catch(e){}
+    if(o&&o.saweria_id&&o.status==="pending"){try{const ck=await fetch("https://api.neoxr.eu/api/saweria-check?userid=0caf0d75-3100-4d96-afa5-2d356c9f7c2c&id="+o.saweria_id+"&apikey=rgtG0J");const cj=await ck.json();if(cj&&cj.status){await sb.from("dm_orders").update({status:"paid",paid_at:new Date().toISOString()}).eq("code",code);o.status="paid"}}catch(e){}}}
     if(o&&o.status==="paid"){done=true;clearInterval(tmr);
       d.innerHTML='<div style="text-align:center"><h3 style="font-size:24px">Pro aktif ✔</h3><p>Berhasil! Pro aktif '+days+' hari.</p><button class="btn pri" id="qrback" style="width:100%">Kembali</button></div>';
       const b=document.getElementById("qrback");if(b)b.onclick=()=>{try{document.getElementById("prodlg").close()}catch(e){}};proCheck().then(()=>render());return}
