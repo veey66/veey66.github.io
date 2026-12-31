@@ -8933,7 +8933,7 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
    hud(); bind();
    if(window.THREE)return start();
    var s=document.createElement("script");
-   s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+   s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js";
    s.onload=function(){try{start()}catch(e){showErr(e)}}; s.onerror=function(){wrap.classList.remove("on");alert("Butuh internet untuk memuat 3D")};
    document.head.appendChild(s);
  }
@@ -8972,7 +8972,7 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
    }
    scene.traverse(function(o){
      if(o.userData.lamp){o.visible=night}
-     if(o.userData.glow&&o.material&&o.material.emissive)o.material.emissiveIntensity=night?1.2:.15;
+     if(o.userData.glow&&o.material&&o.material.transparent)o.material.opacity=night?.95:.25;
    });
    }catch(e){try{document.getElementById("wk3dTip").textContent="ERR-SKY: "+e.message}catch(_){}}
  }
@@ -9060,15 +9060,15 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
    glowPot.position.set(4.2,.7,3.4); glowPot.userData.glow=false; scene.add(glowPot);
 
    /* jendela menyala malam */
-   var win=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.8),new THREE.MeshBasicMaterial({color:0xffd27a}));
-   win.position.set(2.2,1.3,-2.27); win.userData.glow=true; win.material.emissive=new THREE.Color(0xffd27a); win.material.emissiveIntensity=.15; scene.add(win);
+   var win=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.8),new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:.15}));
+   win.position.set(2.2,1.3,-2.27); win.userData.glow=true; scene.add(win);
 
    /* lampu gantung */
    function lantern(x){
      var g=new THREE.Group();
      var wire=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.2,4),new THREE.MeshLambertMaterial({color:0x333333})); wire.position.y=1.6; g.add(wire);
-     var bulb=new THREE.Mesh(new THREE.SphereGeometry(.14,8,8),new THREE.MeshBasicMaterial({color:0xffe9a8}));
-     bulb.position.set(0,1.0,0); bulb.userData.glow=true; bulb.material.emissive=new THREE.Color(0xffe9a8); bulb.material.emissiveIntensity=.15; g.add(bulb);
+     var bulb=new THREE.Mesh(new THREE.SphereGeometry(.14,8,8),new THREE.MeshBasicMaterial({color:0xffe9a8,transparent:true,opacity:.15}));
+     bulb.position.set(0,1.0,0); bulb.userData.glow=true; g.add(bulb);
      var lt=new THREE.PointLight(0xffdf8a,0,5); lt.position.set(0,.9,0); lt.userData.lamp=true; g.add(lt);
      g.position.set(x,1.0,-1.9); scene.add(g);
    }
