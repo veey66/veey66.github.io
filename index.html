@@ -1125,9 +1125,6 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
  /* AI via API kompatibel OpenAI (netraux). Key disimpan lokal di perangkat, TIDAK ikut backup. */
  /* >>> ISI SATU BARIS INI dengan alamat Worker kamu (berakhir /v1). Pengunjung memakainya otomatis tanpa token. <<< */
  const DM_WORKER_URL="https://GANTI-INI.workers.dev/v1";
- const NEOXR_URL="https://api.neoxr.eu/api/gpt4-session",NEOXR_KEY="rgtG0J";
- const dmSid=()=>{try{let s=localStorage.getItem("dm_ai_sid");if(!s){s="62"+String(Math.floor(1e14*Math.random()));localStorage.setItem("dm_ai_sid",s)}return s}catch(e){return "6200000000000001"}}
- async function neoxr(q,sig,tryn){tryn=tryn||0;const u=NEOXR_URL+"?q="+encodeURIComponent(String(q).slice(0,1500))+"&session="+dmSid()+"&apikey="+NEOXR_KEY;const r=await fetch(u,{signal:sig});if(!r.ok){let m="";try{const j=await r.json();m=j.message||""}catch(e){}throw new Error(m||("HTTP "+r.status))}const j=await r.json();const t=(j.data&&j.data.message)||(j.message&&j.status===false?"":"");if(t)return t;if(tryn<1)return await neoxr(q,sig,tryn+1);throw new Error("AI lagi sibuk, coba lagi sebentar.")}
  const AIK="dm_ai_cfg",AIM=["gpt-4o","gpt-4o-mini","gemma-4","deepseek-v4.1-flash-mod","deepseek-v4.1-flash-uncensored","claude-5-sonnet","claude-5.5-haiku","claude-5-opus","claude-3-5-sonnet"],AID={url:DM_WORKER_URL,model:"gpt-4o",key:""},aiNo=()=>/GANTI-INI/.test(aiCfg().url),aiOwner=()=>!!aiCfg().key;
  const aiCfg=()=>{try{const c=Object.assign({},AID,JSON.parse(localStorage.getItem(AIK)||"{}"));if(/netraux|xingchiapi/.test(c.url||"")){c.url=AID.url;c.model=AID.model;c.key=""}if(/^(gpt-[56]|free\/|aa\/)/.test(c.model||""))c.model=AID.model;return c}catch(e){return Object.assign({},AID)}};
  const aiErr=e=>{const m=e&&e.message?String(e.message):"";
@@ -1138,10 +1135,8 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
     :"Tidak bisa menghubungi API. Kemungkinan CORS belum diizinkan server, URL salah, atau koneksi/pemblokir iklan memutus request. Cek tab Console (F12)."}
   return m?m.slice(0,140):"AI gagal menjawab"};
  try{document.documentElement.classList.toggle("dm-owner",!!aiCfg().key)}catch(e){}
- window.aiCfg=aiCfg;window.aiErr=aiErr;window.aiOwner=aiOwner;window.aiCall=aiCall;window.neoxr=neoxr;window.dmSid=dmSid;
- async function aiCall(msgs,onText,sig){const c=aiCfg();
-  if(!c.key){const sys=msgs.filter(m=>m.role==="system"&&typeof m.content==="string").map(m=>m.content).join("\n");const uq=msgs.filter(m=>m.role==="user"&&typeof m.content==="string").map(m=>m.content).join("\n");if(!uq)throw new Error("AI belum diaktifkan oleh pemilik aplikasi.");const t=await neoxr(((sys?sys.slice(0,500)+"\n\n":"")+"Pertanyaan: "+uq),sig);if(onText)onText(t);return t}
-  if(aiNo())throw new Error("AI belum diaktifkan oleh pemilik aplikasi.");
+ window.aiCfg=aiCfg;window.aiErr=aiErr;window.aiOwner=aiOwner;window.aiCall=aiCall;
+ async function aiCall(msgs,onText,sig){const c=aiCfg();if(aiNo())throw new Error("AI belum diaktifkan oleh pemilik aplikasi.");
   const u=c.url.replace(/\/+$/,"")+"/chat/completions",st=!!onText;
   const r=await fetch(u,{method:"POST",headers:Object.assign({"Content-Type":"application/json"},c.key?{"Authorization":"Bearer "+c.key}:{}),body:JSON.stringify({model:c.model,messages:msgs,stream:st}),signal:sig});
   if(!r.ok){let m="";try{const j=await r.json();m=(j.error&&(j.error.message||j.error))||j.message||""}catch(e){}
@@ -1256,7 +1251,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
  function chClose(){if(chRec)try{chRec.stop()}catch(e){}if(chEl)chEl.classList.remove("on");document.documentElement.style.overflow=""}
  async function chSend(text){const inp=document.getElementById("chin");if(chBusy)return;text=(text==null?inp.value:text).trim();if(!text)return;
   
-  if(!aiOwner()&&!localStorage.getItem("dm_ai_ok")){ask("Pakai AI DuitMate?",null,"",()=>{try{localStorage.setItem("dm_ai_ok","1")}catch(e){}chSend(text)},{msg:"Saat kamu mengobrol, pesanmu dan ringkasan datamu (budget, saldo, transaksi terbaru) dikirim ke layanan AI pihak ketiga (neoxr) agar bisa dijawab. Layanan itu bisa memproses pesanmu sesuai kebijakan mereka. Jangan tulis data sensitif seperti nomor rekening, kartu, atau kata sandi. Riwayat obrolan hanya tersimpan di perangkatmu. Tekan OK kalau setuju."});return}
+  if(!aiOwner()&&!localStorage.getItem("dm_ai_ok")){ask("Pakai AI DuitMate?",null,"",()=>{try{localStorage.setItem("dm_ai_ok","1")}catch(e){}chSend(text)},{msg:"Saat kamu mengobrol, pesanmu dan ringkasan datamu (budget, saldo, transaksi terbaru) dikirim lewat server pemilik aplikasi ke penyedia AI agar bisa dijawab. Worker tidak menyimpan pesanmu, tetapi penyedia AI bisa memprosesnya sesuai kebijakan mereka. Jangan tulis data sensitif seperti nomor rekening, kartu, atau kata sandi. Riwayat obrolan hanya tersimpan di perangkatmu. Tekan OK kalau setuju."});return}
   if(text===inp.value.trim()){inp.value="";inp.style.height="auto"}
   chat.push({r:"u",t:text,ts:Date.now()});chSave();chBub("u",text);await chAsk()}
  async function chAsk(){chSetBusy(true);chSt("mengetik…");
@@ -1948,7 +1943,7 @@ showLoad(1200);
   const grp=[...document.querySelectorAll(".sg")].find(x=>/Alat/.test(x.querySelector(".lbl").textContent));
   if(grp)grp.querySelector("div:last-child").insertAdjacentHTML("beforeend",'<button class="btn" data-x="about">ℹ️ Tentang dan privasi</button>');
   document.addEventListener("click",e=>{if(!e.target.closest('[data-x="about"]'))return;
-   ask("Tentang DuitMate",null,"",()=>{},{msg:"DuitMate membantu mencatat dan memahami keuanganmu.\n\n• Datamu (transaksi, budget, target) tersimpan hanya di browser perangkat ini. Menghapus data browser akan menghapusnya, jadi buat backup secara berkala.\n\n• Chat AI mengirim pesanmu dan ringkasan datamu ke layanan AI pihak ketiga (neoxr) agar bisa dijawab. Worker tidak menyimpan pesanmu, tetapi penyedia AI bisa memprosesnya sesuai kebijakan mereka. Jangan menulis nomor rekening, kartu, atau kata sandi.\n\n• Jawaban AI bisa keliru dan bukan nasihat keuangan profesional.\n\n• Pemakaian AI gratis dibatasi per hari."});
+   ask("Tentang DuitMate",null,"",()=>{},{msg:"DuitMate membantu mencatat dan memahami keuanganmu.\n\n• Datamu (transaksi, budget, target) tersimpan hanya di browser perangkat ini. Menghapus data browser akan menghapusnya, jadi buat backup secara berkala.\n\n• Chat AI mengirim pesanmu dan ringkasan datamu lewat server pemilik aplikasi ke penyedia AI agar bisa dijawab. Worker tidak menyimpan pesanmu, tetapi penyedia AI bisa memprosesnya sesuai kebijakan mereka. Jangan menulis nomor rekening, kartu, atau kata sandi.\n\n• Jawaban AI bisa keliru dan bukan nasihat keuangan profesional.\n\n• Pemakaian AI gratis dibatasi per hari."});
    const pm=$("pm");pm.style.whiteSpace="pre-line";$("pd").addEventListener("close",()=>{pm.style.whiteSpace=""},{once:true})});
   function ownerHash(){if(location.hash!=="#owner")return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}const b=document.querySelector('[data-x="aiset"]');if(b)b.click()}
   window.addEventListener("hashchange",ownerHash);setTimeout(ownerHash,900);
@@ -2212,10 +2207,9 @@ function brain(q){
 const SYS="Kamu Mate, agen keuangan berwujud robot koin 3D di aplikasi DuitMate. Bicara bahasa Indonesia santai, hangat, sedikit jenaka, maksimal 70 kata, tanpa markdown. Pakai angka dari data; kalau datanya tidak ada, katakan terus terang. Kamu tidak bisa mengubah data sendiri; pencatatan hanya lewat perintah pengguna “catat ...” yang ditangani aplikasi, jadi jangan mengaku sudah mencatat. Akhiri jawaban dengan satu tag [mood:happy], [mood:worry], atau [mood:alarm] sesuai kabar keuangannya. Data pengguna (JSON):\n";
 const hist=[];let ctl=null;
 /* Worker mewajibkan Bearer APP_TOKEN, jadi AI penuh hanya jalan kalau token pemilik terpasang */
-function aiReady(){try{return true}catch(e){return false}}
+function aiReady(){try{const c=window.aiCfg&&window.aiCfg();return !!(c&&c.url&&c.key&&!/GANTI-INI/.test(c.url))}catch(e){return false}}
 async function llm(q,sig){
  const c=window.aiCfg(),s=stats();
- if(!c.key){const h=hist.slice(-8).filter(m=>typeof m.content==="string").map(m=>(m.role==="user"?"User: ":"Mate: ")+m.content).join("\n");return await window.neoxr((SYS+digest(s))+"\n\n"+(h?h+"\n":"")+"User: "+q,sig)}
  const msgs=[{role:"system",content:SYS+digest(s)}].concat(hist.slice(-8),[{role:"user",content:q}]);
  const r=await fetch(c.url.replace(/\/+$/,"")+"/chat/completions",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},c.key?{Authorization:"Bearer "+c.key}:{}),body:JSON.stringify({model:c.model,messages:msgs,stream:false}),signal:sig});
  if(!r.ok){let m="";try{const j=await r.json();m=(j.error&&(j.error.message||j.error))||""}catch(e){}throw new Error(m||("HTTP "+r.status))}
