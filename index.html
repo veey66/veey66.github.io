@@ -1780,7 +1780,7 @@ w.document.close()};
    let proPers="";try{const pm2=iso(today).slice(0,7),otx=(S.tx||[]).filter(t=>t.type==="out"&&t.date&&t.date.slice(0,7)===pm2),tot=otx.reduce((s,t)=>s+t.amt,0);if(tot>0)proPers="<div class='sub' style='margin:0 0 8px'>📈 Bulan ini kamu keluar "+rp(tot)+" ("+otx.length+" transaksi). Pro bisa bantu potong ±"+rp(Math.round(tot*0.2))+" lewat briefing + mode fokus.</div>"}catch(e){}
    document.getElementById("probody").innerHTML= ok
     ? '<p>Terima kasih sudah mendukung DuitMate! \ud83d\udc9c<br>Lisensi terikat ke email akun cloud-mu dan dicek ulang tiap kali masuk. Fitur Pro di perangkat ini sudah terbuka.</p>'
-    : proPers+'<p style="margin:10px 0 2px;font-size:14px;opacity:.85">Buka semua potensi DuitMate:</p><div class="pfeat"><div class="pi">Riwayat cloud &amp; sinkronisasi prioritas</div><div class="pi">AI Mate tanpa batas harian</div><div class="pi">Fitur Pro berikutnya lebih dulu</div><div class="pi">Dukung DuitMate tetap gratis untuk semua</div></div><p>Pilih durasi:</p><div class="pdurs"><label class="pdur"><input type="radio" name="pd" value="500"><span>1 hari</span><b>Rp500</b></label><label class="pdur"><input type="radio" name="pd" value="10000" checked><span>7 hari</span><b>Rp10.000</b></label><label class="pdur"><input type="radio" name="pd" value="35000"><span>30 hari</span><b>Rp35.000</b></label></div><p style="font-size:12px;opacity:.7">Bayar pakai QRIS / e-wallet / bank apa pun — Pro aktif otomatis 🤖</p><p><button class="btn" data-x="buypro" type="button" id="probuybtn" style="width:100%;margin-top:14px;padding:15px;border-radius:18px;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,#7c3aed,#4f46e5);border:none">💳 Buat QRIS &amp; bayar Rp10.000</button></p><p><button class="btn" data-x="trial3">Coba Pro 3 hari (gratis)</button></p><p><a href=\'/promo.html\' target=\'_blank\' style=\'color:var(--acc)\'>💎 Keunggulan Pro →</a></p>';
+    : proPers+'<p style="margin:10px 0 2px;font-size:14px;opacity:.85">Buka semua potensi DuitMate:</p><div class="pfeat"><div class="pi">Riwayat cloud &amp; sinkronisasi prioritas</div><div class="pi">AI Mate tanpa batas harian</div><div class="pi">Fitur Pro berikutnya lebih dulu</div><div class="pi">Dukung DuitMate tetap gratis untuk semua</div></div><p>Pilih durasi:</p><div class="pdurs"><label class="pdur"><input type="radio" name="pd" value="500"><span>1 hari</span><b>Rp500</b></label><label class="pdur"><input type="radio" name="pd" value="10000" checked><span>7 hari</span><b>Rp10.000</b></label><label class="pdur"><input type="radio" name="pd" value="35000"><span>30 hari</span><b>Rp35.000</b></label></div><p style="font-size:12px;opacity:.7">Bayar pakai QRIS / e-wallet / bank apa pun — Pro aktif otomatis 🤖</p><p><button class="btn" data-x="buypro" type="button" id="probuybtn" style="width:100%;margin-top:14px;padding:15px;border-radius:18px;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,#7c3aed,#4f46e5);border:none">💳 Buat QRIS &amp; bayar Rp10.000</button></p><p><a href=\'/promo.html\' target=\'_blank\' style=\'color:var(--acc)\'>💎 Keunggulan Pro →</a></p>';
    document.getElementById("prodlg").showModal()})();
   else if(a==="trial3")(async()=>{const u=await sbUser();if(!u)return toast("Login Cloud Sync dulu (Alat → Cloud sync)");const em=(u.email||"").toLowerCase();let ex=null;try{ex=await sb.from("dm_trials").select("ends_at").eq("email",em).maybeSingle()}catch(e){}if(ex&&ex.data&&new Date(ex.data.ends_at)>new Date())return toast("🎁 Trial-mu masih aktif sampai "+new Date(ex.data.ends_at).toLocaleDateString("id-ID"));if(ex&&ex.data)return toast("Trial 3 hari sudah pernah dipakai di email ini");const end=new Date(Date.now()+3*86400000).toISOString();const rr=await sb.from("dm_trials").insert({email:em,ends_at:end});if(rr.error)return toast("Gagal: "+(rr.error.message||"?"));toast("🎁 Trial Pro 3 hari aktif sampai "+new Date(end).toLocaleDateString("id-ID")+"!");try{document.getElementById("prodlg").close()}catch(e){}proCheck().then(()=>render())})();
   else if(a==="buypro")(async()=>{let u=null;try{u=await sbUser()}catch(e){}
@@ -8681,8 +8681,7 @@ var iv=setInterval(function(){if(n++>600){clearInterval(iv);return}try{mount()}c
 setTimeout(function(){try{mount()}catch(e){}},100);
 })();
 </script>
-<script>(function(){function upd(){var c=document.querySelector('input[name=pd]:checked');if(c){window.__proAmt=+c.value;var b=document.getElementById("probuybtn");if(b)b.textContent="\uD83D\uDCB3 Buat QRIS & bayar Rp"+(+c.value).toLocaleString("id-ID")}}document.addEventListener("change",function(e){if(e.target&&e.target.name==="pd")upd()});setInterval(function(){try{if(document.querySelector("input[name=pd]")&&!window.__pdw){window.__pdw=1;upd()}}catch(e){}},1200)})();</script></body>
-</html>
+<script>(function(){function upd(){var c=document.querySelector('input[name=pd]:checked');if(c){window.__proAmt=+c.value;var b=document.getElementById("probuybtn");if(b)b.textContent="\uD83D\uDCB3 Buat QRIS & bayar Rp"+(+c.value).toLocaleString("id-ID")}}document.addEventListener("change",function(e){if(e.target&&e.target.name==="pd")upd()});setInterval(function(){try{if(document.querySelector("input[name=pd]")&&!window.__pdw){window.__pdw=1;upd()}}catch(e){}},1200)})();</script><style>
 .pdurs{margin:8px 0 4px;display:flex;flex-direction:column;gap:8px}
 .pdur{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid rgba(127,127,127,.35);border-radius:12px;cursor:pointer;font-size:14px}
 .pdur input{accent-color:#8b5cf6;margin:0}
@@ -8717,6 +8716,18 @@ setTimeout(function(){try{mount()}catch(e){}},100);
 .acard .row:after{content:"›";color:#9a93ac;font-size:18px}
 .acard .outrow{display:flex;gap:18px;justify-content:center;margin-top:14px}
 .acard .out{display:block;margin:0;background:none;border:0;color:#f87171;font-size:14px;text-decoration:underline;cursor:pointer}
+
+
+.pfeat{margin:6px 0 4px;display:flex;flex-direction:column;gap:12px}
+.pfeat .pi{position:relative;padding-left:34px;font-size:14px;line-height:1.35}
+.pfeat .pi:before{content:"";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:#22c55e}
+.pfeat .pi:after{content:"\u2713";position:absolute;left:3px;top:0;width:14px;height:20px;color:#fff;font-weight:800;font-size:14px;line-height:20px}
+.pdur input{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:0;border:2px solid #7a7488;border-radius:50%;flex:0 0 auto;position:relative;cursor:pointer}
+.pdur input:checked{border-color:#a78bfa;background:#a78bfa;box-shadow:inset 0 0 0 4px #221a35}
+.pdur{padding:16px;border-radius:16px}
+#prodlg h2{font-size:24px;font-weight:800;text-align:left;margin:0 0 6px}
+#prodlg h3{font-size:26px;font-weight:800}
+
 </style>
 <script>
 /* === Akun Saya: profil, status langganan, pengaturan === */
@@ -8774,5 +8785,5 @@ var iv=setInterval(function(){if(n++>600){clearInterval(iv);return}try{mount()}c
 setTimeout(function(){try{mount()}catch(e){}},100);
 })();
 </script>
-<script>(function(){function upd(){var c=document.querySelector('input[name=pd]:checked');if(c){window.__proAmt=+c.value;var b=document.getElementById("probuybtn");if(b)b.textContent="\uD83D\uDCB3 Buat QRIS & bayar Rp"+(+c.value).toLocaleString("id-ID")}}document.addEventListener("change",function(e){if(e.target&&e.target.name==="pd")upd()});setInterval(function(){try{if(document.querySelector("input[name=pd]")&&!window.__pdw){window.__pdw=1;upd()}}catch(e){}},1200)})();</script></body>
+</body>
 </html>
