@@ -8543,5 +8543,80 @@ setInterval(function(){try{mount()}catch(e){}},1200)
 
 
 
+
+<style>
+/* === Kartu Akun Saya === */
+.acard{background:linear-gradient(160deg,#241d38,#17131f);border:1px solid rgba(201,169,74,.3);border-radius:20px;padding:20px 18px;text-align:center}
+.acard .av{width:110px;height:110px;border-radius:50%;margin:0 auto;position:relative;background:linear-gradient(135deg,#6d5ce8,#2f9bf4);display:grid;place-items:center;overflow:visible}
+.acard .av img{width:110px;height:110px;border-radius:50%;object-fit:cover}
+.acard .av svg{width:64px;height:64px;fill:#fff;opacity:.95}
+.acard .cam{position:absolute;right:-2px;bottom:2px;width:34px;height:34px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-size:16px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4);border:none}
+.acard h3{margin:10px 0 2px;font-size:20px;color:#fff;font-weight:800}
+.acard .em{color:#9a93ac;font-size:13px}
+.acard .bdg{display:inline-block;margin:8px auto 2px;padding:5px 16px;border-radius:999px;font-weight:800;font-size:13px}
+.acard .bdg.pro{background:linear-gradient(135deg,#d4b45c,#8f7420);color:#17131f}
+.acard .bdg.tr{background:#2f9bf4;color:#fff}
+.acard .bdg.fr{background:rgba(127,127,127,.25);color:#c9c4d4}
+.acard .exp{color:#9a93ac;font-size:12px;margin-top:2px}
+.acard .b1{display:block;width:100%;margin:14px 0 10px;padding:12px;border:0;border-radius:14px;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,#8b5cf6,#6d28d9);cursor:pointer}
+.acard .b2{display:block;width:100%;padding:11px;border:1px solid #8b5cf6;border-radius:14px;font-weight:800;font-size:15px;color:#c4b5fd;background:transparent;cursor:pointer}
+.acard .rows{margin-top:14px;border-top:1px solid rgba(127,127,127,.2)}
+.acard .row{display:flex;justify-content:space-between;align-items:center;padding:13px 4px;border-bottom:1px solid rgba(127,127,127,.2);color:#e9e4f5;font-size:15px;cursor:pointer}
+.acard .row:after{content:"›";color:#9a93ac;font-size:18px}
+.acard .out{display:block;margin:14px auto 0;background:none;border:0;color:#f87171;font-size:14px;text-decoration:underline;cursor:pointer}
+</style>
+<script>
+/* === Akun Saya: profil, status langganan, pengaturan === */
+(function(){
+function mount(){try{
+  if(typeof S==="undefined"||!S||!sb)return;
+  var an=document.querySelector('.card[data-tab="k"]');
+  if(!an||document.getElementById("acard"))return;
+  var c=document.createElement("div");c.className="card acard";c.id="acard";
+  var prf=S.prf||{};var nm=prf.n||"Nama Kamu";
+  c.innerHTML=
+   '<div class="av" id="acav">'+(prf.i?'<img src="'+prf.i+'">':'<svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.4 0-8 2.2-8 5v3h16v-3c0-2.8-3.6-5-8-5Z"/></svg>')+
+   '<button class="cam" id="accam" title="Ganti foto">📷</button></div>'+
+   '<h3 id="acnm">'+nm+'</h3><div class="em" id="acem">memuat…</div><div id="acst"></div>'+
+   '<button class="b1" id="acedit">Edit Profil</button><button class="b2" id="acsub">Kelola Langganan</button>'+
+   '<div class="rows">'+
+   '<div class="row" id="acset">Pengaturan</div><div class="row" id="acsec">Keamanan</div><div class="row" id="achelp">Bantuan</div></div>'+
+   '<button class="out" id="acout">Keluar</button>';
+  an.parentNode.insertBefore(c,an.nextSibling);
+}catch(e){}}
+function mask(e){if(!e)return "Belum login Cloud Sync";var p=e.split("@"),u=p[0];return u.slice(0,2)+"***@"+p[1]}
+async function status(){try{
+  var el=document.getElementById("acst");if(!el)return;
+  var u=null;try{u=await sbUser()}catch(e){}
+  document.getElementById("acem").textContent=mask(u&&u.email);
+  if(!u){el.innerHTML='<div class="bdg fr">Mode Gratis</div><div class="exp">Login Cloud Sync untuk langganan</div>';return}
+  var em=(u.email||"").toLowerCase();
+  var r=null;try{r=await sb.from("pro_users").select("expires_at").eq("email",em).maybeSingle()}catch(e){}
+  var tr=null;try{tr=await sb.from("dm_trials").select("ends_at").eq("email",em).maybeSingle()}catch(e){}
+  var fd=function(d){return new Date(d).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})};
+  if(r&&r.data&&new Date(r.data.expires_at)>new Date())el.innerHTML='<div class="bdg pro">✨ Status: PRO</div><div class="exp">Pro aktif sampai '+fd(r.data.expires_at)+'</div>';
+  else if(tr&&tr.data&&new Date(tr.data.ends_at)>new Date())el.innerHTML='<div class="bdg tr">Trial aktif</div><div class="exp">sampai '+fd(tr.data.ends_at)+'</div>';
+  else el.innerHTML='<div class="bdg fr">Mode Gratis</div><div class="exp">Upgrade ke Pro untuk fitur penuh</div>';
+}catch(e){}}
+function wired(){try{
+  if(!document.getElementById("acard"))return false;
+  var c=document.getElementById("acard");
+  if(c.dataset.w)return true;c.dataset.w="1";
+  c.querySelector("#accam").onclick=function(){var inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.onchange=function(){var f=inp.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var cv=document.createElement("canvas");var s2=Math.min(im.width,im.height);cv.width=cv.height=128;var x=cv.getContext("2d");x.drawImage(im,(im.width-s2)/2,(im.height-s2)/2,s2,s2,0,0,128,128);S.prf=S.prf||{};S.prf.i=cv.toDataURL("image/jpeg",.8);save();mount();toast("Foto profil disimpan")};im.src=fr.result};fr.readAsDataURL(f)};inp.click()};
+  c.querySelector("#acedit").onclick=function(){ask("Edit Profil","Nama kamu","",function(v){if(!v||!v.trim())return;S.prf=S.prf||{};S.prf.n=v.trim().slice(0,24);save();mount();toast("Profil diperbarui")},{msg:S.prf&&S.prf.i?"":"Tip: ketuk ikon kamera untuk ganti foto profil."})};
+  c.querySelector("#acsub").onclick=function(){var b=document.querySelector('[data-x="pro"]');if(b)b.click();else toast("Buka Alat → langganan Pro")};
+  c.querySelector("#acset").onclick=function(){var t=document.querySelector('#tabbar button[data-t="k"]');if(t)t.click()};
+  c.querySelector("#acsec").onclick=function(){ask("Keamanan","Email akun cloud","",async function(em){if(!em||em.indexOf("@")<0)return toast("Email tidak valid");try{await sb.auth.resetPasswordForEmail(em.trim());toast("📧 Email reset password terkirim ke "+em)}catch(e){toast("Gagal: "+(e.message||"?"))}},{msg:"Kami kirim tautan ganti password ke emailmu."})};
+  c.querySelector("#achelp").onclick=function(){ask("Bantuan","Tulis masalah / pertanyaanmu","",async function(v){if(!v||!v.trim())return;var u=null;try{u=await sbUser()}catch(e){}var em=u&&u.email||"anon";var r=await sb.from("dm_feedback").insert({email:em,pesan:v.trim().slice(0,500),status:"new"});toast(r.error?"Gagal: "+r.error.message:"✓ Terkirim! Pemilik akan membalas")},{msg:"Pertanyaanmu dikirim langsung ke pemilik DuitMate."})};
+  c.querySelector("#acout").onclick=async function(){ask("Keluar","Ketik YA untuk keluar dari Cloud Sync","",async v=>{if(String(v).trim().toUpperCase()!=="YA")return toast("Dibatalkan");try{await sb.auth.signOut()}catch(e){}try{sbU=null;localStorage.setItem("dm_cloud","0")}catch(e){}toast("Keluar dari cloud");mount();status()})};
+  return true;
+}catch(e){return true}}
+var n=0;
+var iv=setInterval(function(){if(n++>600){clearInterval(iv);return}try{mount()}catch(e){}
+  if(document.getElementById("acard")&&!document.getElementById("acard").dataset.st){try{status();document.getElementById("acard").dataset.st="1"}catch(e){}}
+  wired()},1200);
+setTimeout(function(){try{mount()}catch(e){}},100);
+})();
+</script>
 </body>
 </html>
