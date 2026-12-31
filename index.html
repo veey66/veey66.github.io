@@ -1138,7 +1138,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
     :"Tidak bisa menghubungi API. Kemungkinan CORS belum diizinkan server, URL salah, atau koneksi/pemblokir iklan memutus request. Cek tab Console (F12)."}
   return m?m.slice(0,140):"AI gagal menjawab"};
  try{document.documentElement.classList.toggle("dm-owner",!!aiCfg().key)}catch(e){}
- window.aiCfg=aiCfg;window.aiErr=aiErr;window.aiOwner=aiOwner;window.aiCall=aiCall;
+ window.aiCfg=aiCfg;window.aiErr=aiErr;window.aiOwner=aiOwner;window.aiCall=aiCall;window.neoxr=neoxr;window.dmSid=dmSid;
  async function aiCall(msgs,onText,sig){const c=aiCfg();
   if(!c.key){const sys=msgs.filter(m=>m.role==="system"&&typeof m.content==="string").map(m=>m.content).join("\n");const uq=msgs.filter(m=>m.role==="user"&&typeof m.content==="string").map(m=>m.content).join("\n");if(!uq)throw new Error("AI belum diaktifkan oleh pemilik aplikasi.");const t=await neoxr((sys?sys+"\n\n":"")+"Pertanyaan: "+uq,sig);if(onText)onText(t);return t}
   if(aiNo())throw new Error("AI belum diaktifkan oleh pemilik aplikasi.");
@@ -2215,7 +2215,7 @@ const hist=[];let ctl=null;
 function aiReady(){try{return true}catch(e){return false}}
 async function llm(q,sig){
  const c=window.aiCfg(),s=stats();
- if(!c.key){const h=hist.slice(-8).filter(m=>typeof m.content==="string").map(m=>(m.role==="user"?"User: ":"Mate: ")+m.content).join("\n");return await neoxr((SYS+digest(s))+"\n\n"+(h?h+"\n":"")+"User: "+q,sig)}
+ if(!c.key){const h=hist.slice(-8).filter(m=>typeof m.content==="string").map(m=>(m.role==="user"?"User: ":"Mate: ")+m.content).join("\n");return await window.neoxr((SYS+digest(s))+"\n\n"+(h?h+"\n":"")+"User: "+q,sig)}
  const msgs=[{role:"system",content:SYS+digest(s)}].concat(hist.slice(-8),[{role:"user",content:q}]);
  const r=await fetch(c.url.replace(/\/+$/,"")+"/chat/completions",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},c.key?{Authorization:"Bearer "+c.key}:{}),body:JSON.stringify({model:c.model,messages:msgs,stream:false}),signal:sig});
  if(!r.ok){let m="";try{const j=await r.json();m=(j.error&&(j.error.message||j.error))||""}catch(e){}throw new Error(m||("HTTP "+r.status))}
