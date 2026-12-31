@@ -8912,6 +8912,7 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
  function hud(){$("wk3dMoney").textContent="💵 "+fmtRp(money);$("wk3dServed").textContent="🍽️ "+served+" dilayani"}
  function fmtRp(n){try{return"Rp "+new Intl.NumberFormat("id-ID").format(Math.round(n))}catch(e){return"Rp "+Math.round(n)}}
  function $(id){return document.getElementById(id)}
+ function showErr(e){try{$("wk3dTip").textContent=(e.stack||e.message||String(e)).replace(/\s+/g," ").slice(0,230)}catch(_){}}
 
  /* tombol masuk di Alat (persisten) */
  (function mount(){
@@ -8933,7 +8934,7 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
    if(window.THREE)return start();
    var s=document.createElement("script");
    s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
-   s.onload=function(){try{start()}catch(e){document.getElementById("wk3dTip").textContent=/WebGL/i.test(e.message)?" HP/browser ini belum mendukung WebGL — coba di Chrome terbaru ":("ERR: "+e.message)}}; s.onerror=function(){wrap.classList.remove("on");alert("Butuh internet untuk memuat 3D")};
+   s.onload=function(){try{start()}catch(e){showErr(e)}}; s.onerror=function(){wrap.classList.remove("on");alert("Butuh internet untuk memuat 3D")};
    document.head.appendChild(s);
  }
  function bind(){
@@ -8962,6 +8963,7 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
  }
  function applySky(){
    if(!scene)return;
+   try{
    var sky=scene.userData.skyRef, sun=scene.getObjectByName("sun"), amb=scene.getObjectByName("amb");
    if(night){
      sky.color.set(0x10162b); sun.intensity=.12; sun.color.set(0x8899cc); amb.intensity=.25;
@@ -8970,8 +8972,9 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
    }
    scene.traverse(function(o){
      if(o.userData.lamp){o.visible=night}
-     if(o.userData.glow){o.material.emissiveIntensity=night?1.2:.15}
+     if(o.userData.glow&&o.material&&o.material.emissive)o.material.emissiveIntensity=night?1.2:.15;
    });
+   }catch(e){try{document.getElementById("wk3dTip").textContent="ERR-SKY: "+e.message}catch(_){}}
  }
 
  function box(w,h,d,c,x,y,z,ry){
@@ -9149,7 +9152,7 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
    /* api flicker */
    scene.traverse(function(o){if(o.userData&&o.userData.lamp&&o.visible&&o.isPointLight)o.intensity=(night?1.4:.0)+Math.sin(clock*9)*.25});
    renderer.render(scene,cam);
-   }catch(e){try{cancelAnimationFrame(raf);raf=0;document.getElementById("wk3dTip").textContent=/WebGL/i.test(e.message)?" HP/browser ini belum mendukung WebGL — coba di Chrome terbaru ":("ERR: "+e.message)}catch(_){}}
+   }catch(e){try{cancelAnimationFrame(raf);raf=0;showErr(e)}catch(_){}}
  }
 })();
 
