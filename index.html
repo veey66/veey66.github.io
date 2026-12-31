@@ -8933,7 +8933,7 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
    if(window.THREE)return start();
    var s=document.createElement("script");
    s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
-   s.onload=function(){try{start()}catch(e){document.getElementById("wk3dTip").textContent="ERR: "+e.message}}; s.onerror=function(){wrap.classList.remove("on");alert("Butuh internet untuk memuat 3D")};
+   s.onload=function(){try{start()}catch(e){document.getElementById("wk3dTip").textContent=/WebGL/i.test(e.message)?" HP/browser ini belum mendukung WebGL — coba di Chrome terbaru ":("ERR: "+e.message)}}; s.onerror=function(){wrap.classList.remove("on");alert("Butuh internet untuk memuat 3D")};
    document.head.appendChild(s);
  }
  function bind(){
@@ -9149,7 +9149,7 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
    /* api flicker */
    scene.traverse(function(o){if(o.userData&&o.userData.lamp&&o.visible&&o.isPointLight)o.intensity=(night?1.4:.0)+Math.sin(clock*9)*.25});
    renderer.render(scene,cam);
-   }catch(e){try{cancelAnimationFrame(raf);raf=0;document.getElementById("wk3dTip").textContent="ERR: "+e.message}catch(_){}}
+   }catch(e){try{cancelAnimationFrame(raf);raf=0;document.getElementById("wk3dTip").textContent=/WebGL/i.test(e.message)?" HP/browser ini belum mendukung WebGL — coba di Chrome terbaru ":("ERR: "+e.message)}catch(_){}}
  }
 })();
 
