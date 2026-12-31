@@ -8881,6 +8881,7 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
 </script>
 <!-- ===== /DM PAYWALL ===== -->
 
+
 <!-- ===== WARUNG KOPI 3D (self-contained, revert = hapus blok ini) ===== -->
 <style id="wk3d-style">
 #wk3dWrap{position:fixed;inset:0;z-index:9999;background:#0d0f14;display:none}
@@ -8932,7 +8933,7 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
    if(window.THREE)return start();
    var s=document.createElement("script");
    s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
-   s.onload=start; s.onerror=function(){wrap.classList.remove("on");alert("Butuh internet untuk memuat 3D")};
+   s.onload=function(){try{start()}catch(e){document.getElementById("wk3dTip").textContent="ERR: "+e.message}}; s.onerror=function(){wrap.classList.remove("on");alert("Butuh internet untuk memuat 3D")};
    document.head.appendChild(s);
  }
  function bind(){
@@ -9128,6 +9129,7 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
  function loop(){
    raf=requestAnimationFrame(loop);
    if(!renderer)return;
+   try{
    clock+=.016;
    customers.forEach(function(c,i){
      if(c.state==="walk"){
@@ -9147,6 +9149,7 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
    /* api flicker */
    scene.traverse(function(o){if(o.userData&&o.userData.lamp&&o.visible&&o.isPointLight)o.intensity=(night?1.4:.0)+Math.sin(clock*9)*.25});
    renderer.render(scene,cam);
+   }catch(e){try{cancelAnimationFrame(raf);raf=0;document.getElementById("wk3dTip").textContent="ERR: "+e.message}catch(_){}}
  }
 })();
 

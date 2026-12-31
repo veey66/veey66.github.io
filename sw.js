@@ -1,5 +1,5 @@
 /* DuitMate service worker: offline shell + runtime cache */
-const CACHE="duitmate-v36";
+const CACHE="duitmate-v37";
 const SHELL=["/","/pay.html","/changelog.html","/promo.html","/academy.html","/manifest.json","/icon-192.png","/icon-512.png"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:"reload"})))).catch(()=>{}));
