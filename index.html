@@ -1797,7 +1797,7 @@ w.document.close()};
     let h='<div style="text-align:center"><p style="font-size:12px;opacity:.75;margin:2px 0">Mode bayar QRIS — cek status otomatis 🤖</p><h3 style="margin:4px 0 8px;font-size:22px">Bayar '+rp(amt)+'</h3>';
     if(o&&o.saweria_qr)h+='<img id="qrimg" src="'+o.saweria_qr+'" alt="QRIS DuitMate Pro" style="width:min(64vw,300px);border-radius:14px;display:block;margin:6px auto;background:#fff">';
     else if(o&&o.saweria_url)h+='<p><a href="'+o.saweria_url+'" target="_blank" rel="noopener" style="color:var(--acc)">Buka halaman QRIS →</a></p>';
-    else h+='<p id="bq" style="opacity:.8">Menyiapkan QRIS… ⏳</p>';
+    else h+='<p id="bq" style="opacity:.8">Menyiapkan QRIS… ⏳<br><span style="font-size:12px;opacity:.7">QR muncul otomatis maks ±5 menit — halaman ini tetap terbuka ya</span></p>';
     if(o&&o.saweria_url)h+='<p><a class="btn" download="QRIS-'+code+'.png" href="'+(o.saweria_qr||o.saweria_url)+'" style="display:inline-block;margin:8px 0">⬇️ Simpan QR</a></p>';
     h+='<p style="font-size:13px;opacity:.75">Menunggu pembayaran, status dicek otomatis.</p><p style="font-size:13px">Sisa waktu <b id="qrtm" style="color:var(--acc)">'+mmss(exp-Date.now())+'</b></p>';
     h+='<p><button class="btn pri" id="qrtutup" style="width:100%">Batal</button></p><p style="font-size:11px;opacity:.6">Kode order: '+code+'</p></div>';
