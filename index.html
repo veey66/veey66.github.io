@@ -8790,5 +8790,63 @@ var iv=setInterval(function(){if(n++>600){clearInterval(iv);return}try{mount()}c
 setTimeout(function(){try{mount()}catch(e){}},100);
 })();
 </script>
+
+<!-- ===== DM EFFECT PACK: odometer + glass + spring (self-contained, revert = hapus blok ini) ===== -->
+<style id="dmfx-style">
+/* glass ala Apple untuk dialog & kartu atas */
+dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);background:rgba(255,255,255,.78)!important}
+@media (prefers-color-scheme: dark){dialog,.swal2-popup{background:rgba(24,26,32,.82)!important}}
+/* spring pop saat kartu baru muncul */
+@keyframes dmSpring{0%{opacity:0;transform:translateY(10px) scale(.97)}60%{opacity:1;transform:translateY(-2px) scale(1.005)}100%{opacity:1;transform:none}}
+.card,dialog,.swal2-popup{animation:dmSpring .45s cubic-bezier(.34,1.56,.64,1)}
+@media (prefers-reduced-motion: reduce){.card,dialog,.swal2-popup{animation:none}}
+</style>
+<script id="dmfx-script">
+(function(){
+ if(window.__dmfx)return; window.__dmfx=1;
+ var reduced=false; try{reduced=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+ var last=new WeakMap(), anims=new WeakMap();
+ function parseRp(t){var m=String(t).match(/Rp\s?[\d.,]+/);if(!m)return null;var n=parseFloat(m[0].replace(/[^\d,]/g,'').replace(/\./g,'').replace(',','.'));return isNaN(n)?null:n}
+ function fmt(n){try{return'Rp '+new Intl.NumberFormat('id-ID',{maximumFractionDigits:0}).format(Math.round(n))}catch(e){return'Rp '+Math.round(n)}}
+ function springT(p){return 1+2.2*Math.pow(p-1,3)+1.2*Math.pow(p-1,2)*p>1?1:(1-Math.pow(1-p,3))} /* eased fallback */
+ function animate(el,from,to,repl){
+   if(anims.get(el))cancelAnimationFrame(anims.get(el));
+   var t0=performance.now(),dur=520;
+   function step(now){var p=Math.min(1,(now-t0)/dur);var e=1-Math.pow(1-p,3);var v=from+(to-from)*e;
+     repl(v); if(p<1)anims.set(el,requestAnimationFrame(step)); else {repl(to);anims.set(el,null)}}
+   anims.set(el,requestAnimationFrame(step));
+ }
+ var mo=new MutationObserver(function(muts){
+   if(reduced)return;
+   muts.forEach(function(m){
+     if(m.type==='characterData'){var el=m.target.parentElement;if(!el)return;scan(el);}
+     m.addedNodes.forEach(function(n){if(n.nodeType===1)scan(n,true);else if(n.nodeType===3&&n.parentElement)scan(n.parentElement)});
+   });
+ });
+ function scan(root,skipObs){
+   if(!root||!root.textContent)return;
+   var walker;
+   try{walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null)}catch(e){return}
+   var n; while(n=walker.nextNode()){
+     var t=n.nodeValue; if(!t||t.length>24)continue;
+     var to=parseRp(t); if(to===null)continue;
+     var prev=last.get(n);
+     if(prev!==undefined&&prev!==to){
+       var from=prev;
+       if(anims.get(n))cancelAnimationFrame(anims.get(n));
+       var t0=performance.now(),dur=520;
+       var step=function(now){var p=Math.min(1,(now-t0)/dur);var e=1-Math.pow(1-p,3);
+         n.nodeValue=t.replace(/Rp\s?[\d.,]+/,fmt(from+(to-from)*e));
+         if(p<1)anims.set(n,requestAnimationFrame(step)); else {n.nodeValue=t;anims.set(n,null)}};
+       anims.set(n,requestAnimationFrame(step));
+     }
+     last.set(n,to);
+   }
+ }
+ mo.observe(document.body,{childList:true,characterData:true,subtree:true});
+ setTimeout(function(){scan(document.body)},800);
+})();
+</script>
+<!-- ===== /DM EFFECT PACK ===== -->
 </body>
 </html>
