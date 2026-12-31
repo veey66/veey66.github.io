@@ -1255,7 +1255,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
  function chOpen(){chBuild();chRender();chModel();chEl.classList.add("on");document.documentElement.style.overflow="hidden";if(!matchMedia("(pointer:coarse)").matches)document.getElementById("chin").focus()}
  function chClose(){if(chRec)try{chRec.stop()}catch(e){}if(chEl)chEl.classList.remove("on");document.documentElement.style.overflow=""}
  async function chSend(text){const inp=document.getElementById("chin");if(chBusy)return;text=(text==null?inp.value:text).trim();if(!text)return;
-  if(aiNo()){chBub("a","AI belum diaktifkan oleh pemilik aplikasi.","err");return}
+  
   if(!aiOwner()&&!localStorage.getItem("dm_ai_ok")){ask("Pakai AI DuitMate?",null,"",()=>{try{localStorage.setItem("dm_ai_ok","1")}catch(e){}chSend(text)},{msg:"Saat kamu mengobrol, pesanmu dan ringkasan datamu (budget, saldo, transaksi terbaru) dikirim ke layanan AI pihak ketiga (neoxr) agar bisa dijawab. Layanan itu bisa memproses pesanmu sesuai kebijakan mereka. Jangan tulis data sensitif seperti nomor rekening, kartu, atau kata sandi. Riwayat obrolan hanya tersimpan di perangkatmu. Tekan OK kalau setuju."});return}
   if(text===inp.value.trim()){inp.value="";inp.style.height="auto"}
   chat.push({r:"u",t:text,ts:Date.now()});chSave();chBub("u",text);await chAsk()}
