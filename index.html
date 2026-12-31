@@ -8848,5 +8848,37 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
 })();
 </script>
 <!-- ===== /DM EFFECT PACK ===== -->
+
+<!-- ===== DM PAYWALL: fitur Pro digate (self-contained, revert = hapus blok ini) ===== -->
+<script id="dmpay-script">
+(function(){
+ if(window.__dmpay)return; window.__dmpay=1;
+ var PRO_X=["chat","mate","tgt","cloud","wksum","qris","img","ocr","rep","print","split","splitr","gnew","glock","sim1","sim2","mskin","chalnew","chalx","cinv","spi"];
+ var PRO_TXT=[/cocokkan saldo/i,/analisa dari ai/i,/cek skor finansial/i,/leaderboard/i,/buat topik baru/i,/masukin kode teman/i,/patungan/i,/mode fokus/i,/target tabungan/i,/prediksi akhir bulan/i,/simulasi/i,/gabung pakai kode/i,/buat grup/i];
+ function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
+ function isProBtn(el){
+   var x=el.closest("[data-x]"); if(x&&PRO_X.indexOf(x.dataset.x)>=0)return true;
+   var t=(el.textContent||"").trim();
+   for(var i=0;i<PRO_TXT.length;i++){if(PRO_TXT[i].test(t))return true}
+   return false;
+ }
+ function upsell(){
+   try{
+     var ask=window.ask; var el=document.querySelector('[data-x="pro"]');
+     if(ask){ask("💎 Fitur Pro","Fitur ini khusus DuitMate Pro.","",function(){}, {msg:"Upgrade mulai Rp5.000 (7 hari). Fitur gratis tetap: catat transaksi, budget, saldo, transaksi berulang."});}
+     if(el)el.click();
+   }catch(e){}
+   try{toast("💎 Fitur khusus DuitMate Pro")}catch(e){}
+ }
+ document.addEventListener("click",function(e){
+   if(isPro())return;
+   var el=e.target.closest("button,[data-x],.row,.card h2,.btn"); if(!el)return;
+   if(!isProBtn(el))return;
+   e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation();
+   upsell();
+ },true);
+})();
+</script>
+<!-- ===== /DM PAYWALL ===== -->
 </body>
 </html>
