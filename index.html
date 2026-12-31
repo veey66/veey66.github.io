@@ -1127,7 +1127,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
  const DM_WORKER_URL="https://GANTI-INI.workers.dev/v1";
  const NEOXR_URL="https://api.neoxr.eu/api/gpt4-session",NEOXR_KEY="rgtG0J";
  const dmSid=()=>{try{let s=localStorage.getItem("dm_ai_sid");if(!s){s="62"+String(Math.floor(1e14*Math.random()));localStorage.setItem("dm_ai_sid",s)}return s}catch(e){return "6200000000000001"}}
- async function neoxr(q,sig){const u=NEOXR_URL+"?q="+encodeURIComponent(String(q).slice(0,4000))+"&session="+dmSid()+"&apikey="+NEOXR_KEY;const r=await fetch(u,{signal:sig});if(!r.ok){let m="";try{const j=await r.json();m=j.message||""}catch(e){}throw new Error(m||("HTTP "+r.status))}const j=await r.json();if(j.status===false)throw new Error(j.message||"AI gagal menjawab");return (j.data&&j.data.message)||"AI tidak mengirim jawaban."}
+ async function neoxr(q,sig,tryn){tryn=tryn||0;const u=NEOXR_URL+"?q="+encodeURIComponent(String(q).slice(0,1500))+"&session="+dmSid()+"&apikey="+NEOXR_KEY;const r=await fetch(u,{signal:sig});if(!r.ok){let m="";try{const j=await r.json();m=j.message||""}catch(e){}throw new Error(m||("HTTP "+r.status))}const j=await r.json();const t=(j.data&&j.data.message)||(j.message&&j.status===false?"":"");if(t)return t;if(tryn<1)return await neoxr(q,sig,tryn+1);throw new Error("AI lagi sibuk, coba lagi sebentar.")}
  const AIK="dm_ai_cfg",AIM=["gpt-4o","gpt-4o-mini","gemma-4","deepseek-v4.1-flash-mod","deepseek-v4.1-flash-uncensored","claude-5-sonnet","claude-5.5-haiku","claude-5-opus","claude-3-5-sonnet"],AID={url:DM_WORKER_URL,model:"gpt-4o",key:""},aiNo=()=>/GANTI-INI/.test(aiCfg().url),aiOwner=()=>!!aiCfg().key;
  const aiCfg=()=>{try{const c=Object.assign({},AID,JSON.parse(localStorage.getItem(AIK)||"{}"));if(/netraux|xingchiapi/.test(c.url||"")){c.url=AID.url;c.model=AID.model;c.key=""}if(/^(gpt-[56]|free\/|aa\/)/.test(c.model||""))c.model=AID.model;return c}catch(e){return Object.assign({},AID)}};
  const aiErr=e=>{const m=e&&e.message?String(e.message):"";
@@ -1140,7 +1140,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
  try{document.documentElement.classList.toggle("dm-owner",!!aiCfg().key)}catch(e){}
  window.aiCfg=aiCfg;window.aiErr=aiErr;window.aiOwner=aiOwner;window.aiCall=aiCall;window.neoxr=neoxr;window.dmSid=dmSid;
  async function aiCall(msgs,onText,sig){const c=aiCfg();
-  if(!c.key){const sys=msgs.filter(m=>m.role==="system"&&typeof m.content==="string").map(m=>m.content).join("\n");const uq=msgs.filter(m=>m.role==="user"&&typeof m.content==="string").map(m=>m.content).join("\n");if(!uq)throw new Error("AI belum diaktifkan oleh pemilik aplikasi.");const t=await neoxr((sys?sys+"\n\n":"")+"Pertanyaan: "+uq,sig);if(onText)onText(t);return t}
+  if(!c.key){const sys=msgs.filter(m=>m.role==="system"&&typeof m.content==="string").map(m=>m.content).join("\n");const uq=msgs.filter(m=>m.role==="user"&&typeof m.content==="string").map(m=>m.content).join("\n");if(!uq)throw new Error("AI belum diaktifkan oleh pemilik aplikasi.");const t=await neoxr(((sys?sys.slice(0,500)+"\n\n":"")+"Pertanyaan: "+uq),sig);if(onText)onText(t);return t}
   if(aiNo())throw new Error("AI belum diaktifkan oleh pemilik aplikasi.");
   const u=c.url.replace(/\/+$/,"")+"/chat/completions",st=!!onText;
   const r=await fetch(u,{method:"POST",headers:Object.assign({"Content-Type":"application/json"},c.key?{"Authorization":"Bearer "+c.key}:{}),body:JSON.stringify({model:c.model,messages:msgs,stream:st}),signal:sig});
