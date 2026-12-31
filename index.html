@@ -8630,9 +8630,8 @@ setInterval(function(){try{mount()}catch(e){}},1200)
 </style>
 <script>
 /* === Akun Saya: profil, status langganan, pengaturan === */
-(function(){
-function mount(){try{
-  if(typeof S==="undefined"||!S||!sb)return;
+(function(){ var SBX=(window.dmsb&&window.dmsb.auth)?window.dmsb:((typeof sb!=="undefined"&&sb&&sb.auth)?sb:null);
+ function mount(){try{   if(typeof S==="undefined"||!S||!SBX)return;
   var an=document.querySelector('.card[data-tab="k"]');
   if(!an||document.getElementById("acard"))return;
   var c=document.createElement("div");c.className="card acard";c.id="acard";c.dataset.tab="u";
@@ -8652,12 +8651,12 @@ function mount(){try{
 function mask(e){if(!e)return "Belum login Cloud Sync";var p=e.split("@"),u=p[0];return u.slice(0,2)+"***@"+p[1]}
 async function status(){try{
   var el=document.getElementById("acst");if(!el)return;
-  var u=null;try{u=await sbUser()}catch(e){}
+  var u=null;try{u=await (window.sbUser?sbUser():SBX.auth.getUser().then(function(r){return r.data&&r.data.user}))}catch(e){}
   document.getElementById("acem").textContent=mask(u&&u.email);
   if(!u){el.innerHTML='<div class="bdg fr">Mode Gratis</div><div class="exp">Login Cloud Sync untuk langganan</div>';return}
   var em=(u.email||"").toLowerCase();
-  var r=null;try{r=await sb.from("pro_users").select("expires_at").eq("email",em).maybeSingle()}catch(e){}
-  var tr=null;try{tr=await sb.from("dm_trials").select("ends_at").eq("email",em).maybeSingle()}catch(e){}
+  var r=null;try{r=await SBX.from("pro_users").select("expires_at").eq("email",em).maybeSingle()}catch(e){}
+  var tr=null;try{tr=await SBX.from("dm_trials").select("ends_at").eq("email",em).maybeSingle()}catch(e){}
   var fd=function(d){return new Date(d).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})};
   if(r&&r.data&&new Date(r.data.expires_at)>new Date())el.innerHTML='<div class="bdg pro">✨ Status: PRO</div><div class="exp">Pro aktif sampai '+fd(r.data.expires_at)+'</div>';
   else if(tr&&tr.data&&new Date(tr.data.ends_at)>new Date())el.innerHTML='<div class="bdg tr">Trial aktif</div><div class="exp">sampai '+fd(tr.data.ends_at)+'</div>';
@@ -8671,10 +8670,10 @@ function wired(){try{
   c.querySelector("#acedit").onclick=function(){ask("Edit Profil","Nama kamu","",function(v){if(!v||!v.trim())return;S.prf=S.prf||{};S.prf.n=v.trim().slice(0,24);save();mount();toast("Profil diperbarui")},{msg:S.prf&&S.prf.i?"":"Tip: ketuk ikon kamera untuk ganti foto profil."})};
   c.querySelector("#acsub").onclick=function(){var b=document.querySelector('[data-x="pro"]');if(b)b.click();else toast("Buka Alat → langganan Pro")};
   function acSetTgl(){var b=document.getElementById("acsetbd");if(b)b.style.display=b.style.display==="none"?"block":"none"}c.querySelector("#acset").onclick=acSetTgl;var sh=document.getElementById("acsethd");if(sh)sh.onclick=acSetTgl;
-  c.querySelector("#acsec").onclick=function(){ask("Keamanan","Email akun cloud","",async function(em){if(!em||em.indexOf("@")<0)return toast("Email tidak valid");try{await sb.auth.resetPasswordForEmail(em.trim());toast("📧 Email reset password terkirim ke "+em)}catch(e){toast("Gagal: "+(e.message||"?"))}},{msg:"Kami kirim tautan ganti password ke emailmu."})};
-  c.querySelector("#achelp").onclick=function(){ask("Bantuan","Tulis masalah / pertanyaanmu","",async function(v){if(!v||!v.trim())return;var u=null;try{u=await sbUser()}catch(e){}var em=u&&u.email||"anon";var r=await sb.from("dm_feedback").insert({email:em,pesan:v.trim().slice(0,500),status:"new"});toast(r.error?"Gagal: "+r.error.message:"✓ Terkirim! Pemilik akan membalas")},{msg:"Pertanyaanmu dikirim langsung ke pemilik DuitMate."})};
-  c.querySelector("#aclogin").onclick=async function(){ask("👤 Masuk / Daftar Cloud Sync","Email","",em=>{if(!em||em.indexOf("@")<0)return toast("Email tidak valid");ask("Password","Password (min. 6, ketik RESET utk reset)","",async pw=>{if(!pw)return;try{if(pw==="RESET"){await sb.auth.resetPasswordForEmail(em.trim());return toast("📧 Email reset terkirim ke "+em)}if(pw.length<6)return toast("Password terlalu pendek");toast("Menghubungi server…");var r=await sb.auth.signInWithPassword({email:em.trim(),password:pw});if(r.error&&/invalid login/i.test(r.error.message||"")){toast("❌ Email sudah terdaftar tapi password salah — coba lagi, atau ketik RESET untuk reset password");return}if(r.error){var r2=await sb.auth.signUp({email:em.trim(),password:pw});if(r2.error)return toast("Gagal: "+(r2.error.message||"?"));if(!r2.data.session)return toast("Cek email: konfirmasi pendaftaran dulu, lalu masuk lagi")}toast("✅ Berhasil masuk!");try{document.getElementById("pd").close()}catch(e){}document.getElementById("acard").dataset.st="";status()}catch(e){toast("Gagal: "+(e.message||"?"))}})},{msg:"Belum punya akun? Masuk dengan email & password baru — otomatis terdaftar."})};
-  c.querySelector("#acout").onclick=async function(){ask("Keluar","Ketik YA untuk keluar dari Cloud Sync","",async v=>{if(String(v).trim().toUpperCase()!=="YA")return toast("Dibatalkan");try{await sb.auth.signOut()}catch(e){}try{sbU=null;localStorage.setItem("dm_cloud","0")}catch(e){}toast("Keluar dari cloud");mount();status()})};
+  c.querySelector("#acsec").onclick=function(){ask("Keamanan","Email akun cloud","",async function(em){if(!em||em.indexOf("@")<0)return toast("Email tidak valid");try{await SBX.auth.resetPasswordForEmail(em.trim());toast("📧 Email reset password terkirim ke "+em)}catch(e){toast("Gagal: "+(e.message||"?"))}},{msg:"Kami kirim tautan ganti password ke emailmu."})};
+  c.querySelector("#achelp").onclick=function(){ask("Bantuan","Tulis masalah / pertanyaanmu","",async function(v){if(!v||!v.trim())return;var u=null;try{u=await (window.sbUser?sbUser():SBX.auth.getUser().then(function(r){return r.data&&r.data.user}))}catch(e){}var em=u&&u.email||"anon";var r=await SBX.from("dm_feedback").insert({email:em,pesan:v.trim().slice(0,500),status:"new"});toast(r.error?"Gagal: "+r.error.message:"✓ Terkirim! Pemilik akan membalas")},{msg:"Pertanyaanmu dikirim langsung ke pemilik DuitMate."})};
+  c.querySelector("#aclogin").onclick=async function(){ask("👤 Masuk / Daftar Cloud Sync","Email","",em=>{if(!em||em.indexOf("@")<0)return toast("Email tidak valid");ask("Password","Password (min. 6, ketik RESET utk reset)","",async pw=>{if(!pw)return;try{if(pw==="RESET"){await SBX.auth.resetPasswordForEmail(em.trim());return toast("📧 Email reset terkirim ke "+em)}if(pw.length<6)return toast("Password terlalu pendek");toast("Menghubungi server…");var r=await SBX.auth.signInWithPassword({email:em.trim(),password:pw});if(r.error&&/invalid login/i.test(r.error.message||"")){toast("❌ Email sudah terdaftar tapi password salah — coba lagi, atau ketik RESET untuk reset password");return}if(r.error){var r2=await SBX.auth.signUp({email:em.trim(),password:pw});if(r2.error)return toast("Gagal: "+(r2.error.message||"?"));if(!r2.data.session)return toast("Cek email: konfirmasi pendaftaran dulu, lalu masuk lagi")}toast("✅ Berhasil masuk!");try{document.getElementById("pd").close()}catch(e){}document.getElementById("acard").dataset.st="";status()}catch(e){toast("Gagal: "+(e.message||"?"))}})},{msg:"Belum punya akun? Masuk dengan email & password baru — otomatis terdaftar."})};
+  c.querySelector("#acout").onclick=async function(){ask("Keluar","Ketik YA untuk keluar dari Cloud Sync","",async v=>{if(String(v).trim().toUpperCase()!=="YA")return toast("Dibatalkan");try{await SBX.auth.signOut()}catch(e){}try{sbU=null;localStorage.setItem("dm_cloud","0")}catch(e){}toast("Keluar dari cloud");mount();status()})};
   return true;
 }catch(e){return true}}
 var n=0;
