@@ -395,7 +395,7 @@ dialog{border-radius:12px}
 </div>
 </div>
 
-<nav id="tabbar"><button data-t="r">🏠<span>Ringkasan</span></button><button data-t="t">🧾<span>Transaksi</span></button><button data-t="g"><span>Target</span></button><button data-t="a"><span>Analisis</span></button><button data-t="k">🛠<span>Alat</span></button><button data-t="o" id="tabown" style="display:none"><span>Pemilik</span></button></nav><button class="btn pri" id="fab" title="Catat transaksi">+</button><div id="toast"></div><div id="rep" data-lenis-prevent><div class="rbox"><div id="repc"></div><div class="rbtn" style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" data-x="print">Cetak / PDF</button><button class="btn" data-x="repx">Tutup</button></div></div></div><div id="lock"><div class="card"><h2>DuitMate terkunci</h2><input id="lpin" type="password" inputmode="numeric" placeholder="PIN"><button class="btn pri" id="lgo">Buka</button><div class="sub" id="lmsg"></div></div></div>
+<nav id="tabbar"><button data-t="r">🏠<span>Ringkasan</span></button><button data-t="t">🧾<span>Transaksi</span></button><button data-t="g"><span>Target</span></button><button data-t="a"><span>Analisis</span></button><button data-t="k">🛠<span>Alat</span></button><button data-t="u">👤<span>Akun</span></button><button data-t="o" id="tabown" style="display:none"><span>Pemilik</span></button></nav><button class="btn pri" id="fab" title="Catat transaksi">+</button><div id="toast"></div><div id="rep" data-lenis-prevent><div class="rbox"><div id="repc"></div><div class="rbtn" style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" data-x="print">Cetak / PDF</button><button class="btn" data-x="repx">Tutup</button></div></div></div><div id="lock"><div class="card"><h2>DuitMate terkunci</h2><input id="lpin" type="password" inputmode="numeric" placeholder="PIN"><button class="btn pri" id="lgo">Buka</button><div class="sub" id="lmsg"></div></div></div>
 <dialog id="pd" data-lenis-prevent><form method="dialog" id="pf"><h2 id="pt"></h2><div class="sub" id="pm"></div><label id="pl"><span id="ps"></span><input id="pi"></label><label id="pl2"><span id="ps2"></span><input id="pi2"></label><label id="pl3"><span id="ps3"></span><input id="pi3"></label><img id="pim" alt="Struk" style="max-width:100%;border-radius:10px;margin-top:8px;display:none"><textarea id="pa" readonly rows="7" style="width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:11px"></textarea><div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end"><button type="button" class="btn" id="pc">Tutup</button><button type="button" class="btn pri" id="pk">OK</button></div></form></dialog>
 <dialog id="dlg" data-lenis-prevent><form method="dialog" id="frm">
  <h2 id="dt">Tambah transaksi</h2>
@@ -8546,7 +8546,7 @@ setInterval(function(){try{mount()}catch(e){}},1200)
 
 <style>
 /* === Kartu Akun Saya === */
-.card[data-tab="k"] .sub{display:none}
+.card[data-tab="k"]:not(.acard) .sub{display:none}
 .card[data-tab="k"]{padding:10px 14px;margin-bottom:8px}
 .card[data-tab="k"] h2{font-size:15px;margin:0 0 8px}
 .card[data-tab="k"] .btn{padding:8px 14px;font-size:13px}
@@ -8573,7 +8573,8 @@ setInterval(function(){try{mount()}catch(e){}},1200)
 .acard .rows{margin-top:14px;border-top:1px solid rgba(127,127,127,.2)}
 .acard .row{display:flex;justify-content:space-between;align-items:center;padding:13px 4px;border-bottom:1px solid rgba(127,127,127,.2);color:#e9e4f5;font-size:15px;cursor:pointer}
 .acard .row:after{content:"›";color:#9a93ac;font-size:18px}
-.acard .out{display:block;margin:14px auto 0;background:none;border:0;color:#f87171;font-size:14px;text-decoration:underline;cursor:pointer}
+.acard .outrow{display:flex;gap:18px;justify-content:center;margin-top:14px}
+.acard .out{display:block;margin:0;background:none;border:0;color:#f87171;font-size:14px;text-decoration:underline;cursor:pointer}
 </style>
 <script>
 /* === Akun Saya: profil, status langganan, pengaturan === */
@@ -8581,6 +8582,7 @@ setInterval(function(){try{mount()}catch(e){}},1200)
 function mount(){try{
   if(typeof S==="undefined"||!S||!sb)return;
   var an=document.querySelector('.card[data-tab="k"]');
+  c.dataset.tab="u";
   if(!an||document.getElementById("acard"))return;
   var c=document.createElement("div");c.className="card acard";c.id="acard";
   var html_sets="<div class=\"setit\"><b>Laporan bulanan</b><span>Rekap pemasukan, pengeluaran per kategori & semua transaksi — bisa PDF.</span></div><div class=\"setit\"><b>Foto nota</b><span>Jepret nota → jadi transaksi + foto tersimpan di tab Transaksi.</span></div><div class=\"setit\"><b>Scan QRIS</b><span>Jepret QRIS pembayaran → merchant & jumlah terbaca otomatis.</span></div><div class=\"setit\"><b>Scan struk (AI)</b><span>Jepret struk fisik → AI baca merchant, total, tanggal.</span></div><div class=\"setit\"><b>Mode fokus belanja</b><span>Mate nahan dulu tiap mau catat pengeluaran — konfirmasi dulu.</span></div><div class=\"setit\"><b>Deteksi langganan</b><span>Tagihan bulanan berulang (Netflix, WiFi, dll) jadi otomatis.</span></div><div class=\"setit\"><b>Geotag boros</b><span>Tiap transaksi dicatat lokasinya — lihat area mana yang bocor.</span></div><div class=\"setit\"><b>Patungan & split bill</b><span>Grup bareng teman, siapa bayar berapa otomatis.</span></div><div class=\"setit\"><b>Leaderboard referral</b><span>Top pengajak teman dapat hadiah Pro.</span></div><div class=\"setit\"><b>Komunitas</b><span>Tanya jawab & tips bareng pengguna DuitMate.</span></div><div class=\"setit\"><b>Invoice Pro</b><span>Kwitansi resmi langganan Pro, print/save PDF.</span></div><div class=\"setit\"><b>Masukan & lapor bug</b><span>Kirim ide/bug langsung ke pemilik DuitMate.</span></div>";
@@ -8593,7 +8595,7 @@ function mount(){try{
    '<div class="sethd" id="acsethd">Pengaturan</div><div id="acsetbd" style="display:none">'+html_sets+'</div>'+
    '<div class="rows">'+
    '<div class="row" id="acset">Pengaturan</div><div class="row" id="acsec">Keamanan</div><div class="row" id="achelp">Bantuan</div></div>'+
-   '<button class="out" id="acout">Keluar</button>';
+   '<div class="outrow"><button class="out" id="aclogin" style="color:#7dd3fc">Masuk / Daftar</button><button class="out" id="acout">Keluar</button></div>';
   an.parentNode.insertBefore(c,an.nextSibling);
 }catch(e){}}
 function mask(e){if(!e)return "Belum login Cloud Sync";var p=e.split("@"),u=p[0];return u.slice(0,2)+"***@"+p[1]}
@@ -8620,6 +8622,7 @@ function wired(){try{
   function acSetTgl(){var b=document.getElementById("acsetbd");if(b)b.style.display=b.style.display==="none"?"block":"none"}c.querySelector("#acset").onclick=acSetTgl;var sh=document.getElementById("acsethd");if(sh)sh.onclick=acSetTgl;
   c.querySelector("#acsec").onclick=function(){ask("Keamanan","Email akun cloud","",async function(em){if(!em||em.indexOf("@")<0)return toast("Email tidak valid");try{await sb.auth.resetPasswordForEmail(em.trim());toast("📧 Email reset password terkirim ke "+em)}catch(e){toast("Gagal: "+(e.message||"?"))}},{msg:"Kami kirim tautan ganti password ke emailmu."})};
   c.querySelector("#achelp").onclick=function(){ask("Bantuan","Tulis masalah / pertanyaanmu","",async function(v){if(!v||!v.trim())return;var u=null;try{u=await sbUser()}catch(e){}var em=u&&u.email||"anon";var r=await sb.from("dm_feedback").insert({email:em,pesan:v.trim().slice(0,500),status:"new"});toast(r.error?"Gagal: "+r.error.message:"✓ Terkirim! Pemilik akan membalas")},{msg:"Pertanyaanmu dikirim langsung ke pemilik DuitMate."})};
+  c.querySelector("#aclogin").onclick=async function(){ask("👤 Masuk / Daftar Cloud Sync","Email","",em=>{if(!em||em.indexOf("@")<0)return toast("Email tidak valid");ask("Password","Password (min. 6, ketik RESET utk reset)","",async pw=>{if(!pw)return;try{if(pw==="RESET"){await sb.auth.resetPasswordForEmail(em.trim());return toast("📧 Email reset terkirim ke "+em)}if(pw.length<6)return toast("Password terlalu pendek");toast("Menghubungi server…");var r=await sb.auth.signInWithPassword({email:em.trim(),password:pw});if(r.error){var r2=await sb.auth.signUp({email:em.trim(),password:pw});if(r2.error)return toast("Gagal: "+(r2.error.message||"?"));if(!r2.data.session)return toast("Cek email: konfirmasi pendaftaran dulu, lalu masuk lagi")}toast("✅ Berhasil masuk!");status()}catch(e){toast("Gagal: "+(e.message||"?"))}})},{msg:"Belum punya akun? Masuk dengan email & password baru — otomatis terdaftar."})};
   c.querySelector("#acout").onclick=async function(){ask("Keluar","Ketik YA untuk keluar dari Cloud Sync","",async v=>{if(String(v).trim().toUpperCase()!=="YA")return toast("Dibatalkan");try{await sb.auth.signOut()}catch(e){}try{sbU=null;localStorage.setItem("dm_cloud","0")}catch(e){}toast("Keluar dari cloud");mount();status()})};
   return true;
 }catch(e){return true}}
