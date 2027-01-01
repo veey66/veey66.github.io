@@ -9046,7 +9046,7 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
      '<div class="dr-count" id="drCountRow"><span id="drCount">0</span> karakter</div>'+
      '<button id="drGo">Daftar</button>'+
      '<div id="drStep2" style="display:none">'+
-      '<div class="dr-sub">Kode sudah dikirim ke <b id="drEm2"></b>. Cek inbox/spam Gmail.</div>'+
+      '<div class="dr-sub">Kode sudah dikirim ke <b id="drEm2"></b>. Gak muncul? Cek folder <b>Promosi/Update</b> atau spam Gmail (pengirim: sadbri81@…brevosend.com).</div>'+
       '<label for="drKode">Kode dari Gmail</label><input id="drKode" type="text" inputmode="numeric" maxlength="8" placeholder="123456" style="text-align:center;letter-spacing:8px;font-size:1.3rem">'+
       '<button id="drVer">Verifikasi & Masuk</button>'+
       '<button id="drResend" class="dr-link">Kirim ulang kode</button>'+
@@ -9116,9 +9116,13 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
    });
  }
  function resend(){
-   if(!pend)return; msg("Mengirim ulang…");
+   if(!pend||$("drResend").disabled)return; msg("Mengirim ulang…");
    sb().auth.resend({type:pend.nama?"signup":"email",email:pend.email}).then(function(r){
-     msg(r.error?("Gagal: "+r.error.message):"✓ Kode baru terkirim","");
+     if(r.error)return msg("Gagal: "+r.error.message,true);
+     msg("✓ Kode baru terkirim ke Gmail","");
+     var b=$("drResend"); b.disabled=true; var t=30;
+     b.textContent="Kirim ulang ("+t+"s)";
+     var iv=setInterval(function(){t--; if(t<=0){clearInterval(iv);b.disabled=false;b.textContent="Kirim ulang kode"}else b.textContent="Kirim ulang ("+t+"s)"},1000);
    });
  }
  function verif(){
