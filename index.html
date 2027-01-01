@@ -8967,7 +8967,7 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
 .dr-ico{position:relative}
 .dr-ico .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:.9rem;opacity:.85;pointer-events:none}
 .dr-ico input{padding-left:40px!important}
-.dr-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:0;padding:6px;font-size:.95rem;cursor:pointer;opacity:.8}
+.dr-eye{position:absolute;width:auto;margin:0;background:transparent!important;border:0!important;box-shadow:none!important;color:#e9f7f1!important;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:0;padding:6px;font-size:.95rem;cursor:pointer;opacity:.8}
 #dmregWrap label{display:block;margin:16px 0 6px;font-weight:600;font-size:.85rem;letter-spacing:.3px}
 #dmregWrap input{width:100%;padding:13px 15px;font:inherit;color:#eef7f2;background:rgba(255,255,255,.14);border:1px solid #ffffff66;border-radius:14px;outline:none;transition:border-color .2s,box-shadow .2s}
 #dmregWrap input:focus{border-color:#d4b45c;box-shadow:0 0 0 3px #d4b45c33}
@@ -9006,7 +9006,7 @@ function msg(m,err){$("drMsg").textContent=m||"";$("drMsg").classList.toggle("er
      '<div class="dr-sub" id="drSub">Buat akun dulu buat mulai — datamu otomatis ke cloud</div>'+
      '<div class="dr-grp">Profil kamu</div><div id="drNamaRow"><label for="drNama">Nama lengkap</label><div class="dr-ico"><span class="ic">🧑</span><input id="drNama" type="text" autocomplete="name" placeholder="Nama kamu"></div></div>'+
      '<div class="dr-grp">Akun</div><label for="drEmail">Email</label><div class="dr-ico"><span class="ic">✉️</span><input id="drEmail" type="email" autocomplete="email" placeholder="Email kamu"><div class="dr-ferr" id="drEmErr"></div></div>'+
-     '<div id="drSandiRow"><label for="drSandi" id="drSandiLbl">Kata sandi (minimal 8 karakter)</label><div class="dr-ico"><span class="ic">🔒</span><input id="drSandi" type="password" autocomplete="current-password" placeholder="••••••••"><button type="button" class="dr-eye" id="drEye">👁</button><div class="dr-ferr" id="drPwErr"></div></div></div>'+
+     '<div id="drSandiRow"><label for="drSandi" id="drSandiLbl">Kata sandi (minimal 8 karakter)</label><div class="dr-ico"><span class="ic">🔒</span><input id="drSandi" type="password" autocomplete="current-password" placeholder="••••••••"><button type="button" class="dr-eye" id="drEye">👁</button></div><div class="dr-ferr" id="drPwErr"></div></div>'+
      '<div class="dr-count" id="drCountRow"><span id="drCount">0</span> karakter</div>'+
      '<button id="drGo">Daftar</button>'+
      '<div id="drStep2" style="display:none">'+
