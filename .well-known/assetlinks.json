@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.veey66.duitmate",
+    "sha256_cert_fingerprints": ["C4:F9:79:2A:46:28:02:98:BE:F9:AF:EA:17:18:E2:4F:0E:AE:87:89:E6:64:C7:00:F6:3E:19:D6:92:2A:65:87"]
+  }
+}]
