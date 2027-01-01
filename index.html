@@ -9341,11 +9341,11 @@ body[data-t="u"] #acard{margin-top:0}
    l.scrollTop=l.scrollHeight;
  }
  async function load(){
-   try{var r=await SBX.from("dm_chat").select("sender,msg,created_at").order("created_at",{ascending:true}).limit(100);draw(r.data||[])}catch(e){}
+   try{var r=await (window.dmsb||window.sb).from("dm_chat").select("sender,msg,created_at").order("created_at",{ascending:true}).limit(100);draw(r.data||[])}catch(e){}
  }
  async function openChat(){
    try{
-     var uu=await SBX.auth.getUser();var em=uu&&uu.data&&uu.data.user&&uu.data.user.email;myEmail=em||"";
+     var uu=await (window.dmsb||window.sb).auth.getUser();var em=uu&&uu.data&&uu.data.user&&uu.data.user.email;myEmail=em||"";
      if(!em){toast("Masuk akun cloud dulu di Akun Saya biar bisa chat");return}
      var d=box();if(!d)return;
      d.showModal();open=true;await load();
@@ -9359,7 +9359,7 @@ body[data-t="u"] #acard{margin-top:0}
      ev.preventDefault();
      var i=document.getElementById("dcxi"),v=(i.value||"").trim();if(!v)return;
      i.value="";
-     try{var r=await SBX.from("dm_chat").insert({email:myEmail.toLowerCase(),sender:"user",msg:v.slice(0,500)});
+     try{var r=await (window.dmsb||window.sb).from("dm_chat").insert({email:myEmail.toLowerCase(),sender:"user",msg:v.slice(0,500)});
        if(r.error){toast("Gagal: "+r.error.message);return}
      }catch(e){toast("Gagal kirim");return}
      await load();
