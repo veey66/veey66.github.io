@@ -9163,7 +9163,7 @@ body[data-t="u"] #acard{margin-top:0}
 (function(){
  if(window.__dmcardplus)return;window.__dmcardplus=1;
  var st=document.createElement("style");
- st.textContent=".dmcrow{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.06);margin-top:6px;font-size:.9rem;text-align:left}.dmcrow b{color:var(--gold,#e9d68f);text-align:right}.dmcrow b.ok{color:#7cc4a8}.dmcgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}.dmcst{background:rgba(255,255,255,.06);border-radius:12px;padding:10px 4px}.dmcst b{display:block;color:#d4b45c;font-weight:800;font-size:.9rem}.dmcst span{display:block;font-size:.62rem;color:#a9cbbc;margin-top:3px;letter-spacing:.05em}.dmcbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.dmcfoot{font-size:.72rem;opacity:.55;margin-top:12px;text-align:center}#acard .sethd{display:none!important}.acard #acsub{grid-column:1/-1;width:100%}.acard .dmcbtns{margin-top:14px}.acard #acedit{width:100%;height:34px;padding:0 10px;font-size:.85rem;display:flex;align-items:center;justify-content:center;box-sizing:border-box}.acard #acsub{margin-top:0}";
+ st.textContent=".dmcrow{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.06);margin-top:6px;font-size:.9rem;text-align:left}.dmcrow b{color:var(--gold,#e9d68f);text-align:right}.dmcrow b.ok{color:#7cc4a8}.dmcgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}.dmcst{background:rgba(255,255,255,.06);border-radius:12px;padding:10px 4px}.dmcst b{display:block;color:#d4b45c;font-weight:800;font-size:.9rem}.dmcst span{display:block;font-size:.62rem;color:#a9cbbc;margin-top:3px;letter-spacing:.05em}.dmcbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.dmcfoot{font-size:.72rem;opacity:.55;margin-top:12px;text-align:center}.dmcstk{color:#d4b45c;font-weight:700;font-size:.9rem;margin-top:10px}.dmcsub{font-size:.72rem;color:#9fbfaf;margin-top:8px;text-align:center}.dmcsub a{color:#7cc4a8;font-weight:700;cursor:pointer;text-decoration:none}#acard .sethd{display:none!important}.acard #acsub{grid-column:1/-1;width:100%}.acard .dmcbtns{margin-top:14px}.acard #acedit{width:100%;height:34px;padding:0 10px;font-size:.85rem;display:flex;align-items:center;justify-content:center;box-sizing:border-box}.acard #acsub{margin-top:0}";
  document.head.appendChild(st);
  function rp(n){try{return "Rp "+Math.round(n).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
  function agotime(ts){if(!ts)return null;var d=Date.now()-new Date(ts).getTime();if(d<0)d=0;var m=Math.floor(d/60000);if(m<1)return "baru saja";if(m<60)return m+" menit lalu";var h=Math.floor(m/60);if(h<24)return h+" jam lalu";return Math.floor(h/24)+" hari lalu"}
@@ -9182,12 +9182,13 @@ body[data-t="u"] #acard{margin-top:0}
    var d=calc();var sync=agotime(S.lastCloud);
    var anchor=c.querySelector(".dmcbtns")||c.querySelector("#acedit");
    var lay=document.createElement("div");
-   lay.innerHTML='<div class="dmcrow"><span>☁️ Cloud</span>'+(sync?'<b class="ok">Backup '+sync+'</b>':'<b class="ok">Aktif</b>')+'</div>'+
-    '<div class="dmcgrid">'+
-    '<div class="dmcst"><b>'+rpShort(d.bal)+'</b><span>SALDO</span></div>'+
-    '<div class="dmcst"><b>'+rpShort(d.mo)+'</b><span>BULAN INI</span></div>'+
-    '<div class="dmcst"><b>🔥'+streakN()+'</b><span>STREAK</span></div>'+
-    '</div>';
+   lay.innerHTML='<div class="dmcstk">🔥 '+streakN()+' hari streak catat</div>'+
+    '<div class="dmcrow"><span>💰 Saldo</span><b>'+rp(d.bal)+'</b></div>'+
+    '<div class="dmcrow"><span>🗓️ Bulan ini</span><b>'+rp(d.mo)+'</b></div>'+
+    '<div class="dmcrow"><span>☁️ Cloud</span><b class="ok">'+(sync?'Backup '+sync:'Aktif')+'</b></div>'+
+    '<div class="dmcsub">⬆ '+(sync?'Backup '+sync:'Belum ada backup')+' &middot; <a id="dmcSync">Sinkron sekarang</a></div>';
+   var sy=lay.querySelector("#dmcSync");
+   if(sy)sy.onclick=async function(){try{sy.textContent="Menyimpan…";var u=await (window.sbUser?sbUser():null);if(!u)return toast("Login dulu untuk sinkron");var e=await sbPush();if(!e)toast("✓ Tersimpan ke cloud");setTimeout(enhance,600)}catch(e){toast("Gagal sinkron")}};
    anchor.parentNode.insertBefore(lay,anchor);
    // tombol: Edit Profil + Bagikan sejajar, Kelola Langganan di bawah
    var be=c.querySelector("#acedit"),bs=c.querySelector("#acsub");
