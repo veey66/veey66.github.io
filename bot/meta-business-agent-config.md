@@ -21,13 +21,13 @@ DuitMate adalah aplikasi pencatat keuangan pribadi berbasis web (bisa dipakai vi
 DuitMate adalah aplikasi catat keuangan pribadi: pemasukan, pengeluaran, tabungan, hutang-piutang, patungan, net-worth, sampai rencana belanja. Buka di https://veey66.github.io/ — gratis untuk fitur dasar.
 
 **Berapa harga Pro?**
-Langganan Pro DuitMate Rp10.000 per bulan. Pembayaran via QRIS (DANA).
+Paket Pro DuitMate: 🔵 7 hari Rp5.000 · ⭐ 30 hari Rp15.000 (paling laris) · 💎 90 hari Rp35.000. Pembayaran QRIS (bank/e-wallet apa pun).
 
 **Cara bayar langganan Pro?**
-1. Buka DuitMate → tab Alat → langganan Pro
-2. Scan QRIS atau transfer ke DANA
-3. Konfirmasi bukti bayar, lisensi Pro diaktifkan manual oleh pemilik (biasanya cepat, maks. beberapa jam)
-4. Pastikan kamu sudah login/backup dengan email supaya lisensi menempel ke akunmu
+1. Buka DuitMate → DuitMate Pro
+2. Pilih durasi → tombol "Buat QRIS & bayar"
+3. Bayar pakai QRIS — Pro aktif otomatis (cek email untuk konfirmasi)
+4. Pastikan sudah login cloud supaya lisensi menempel ke akunmu
 
 **Ada trial?**
 Ada! Trial Pro gratis 3 hari. Bilang ke pemilik (chat ini) atau minta lewat menu trial di app.
@@ -43,6 +43,16 @@ Data terhubung ke akun Google, jadi cukup login pakai akun yang sama di HP baru.
 
 **Ada masalah / bug?**
 Gunakan menu Feedback di dalam app, atau jelaskan masalahnya di sini — saya teruskan ke pemilik.
+
+**Cek balasan feedback saya**
+Minta email user dulu, lalu:
+1. (Jika platform mendukung HTTP request) Panggil:
+   POST https://kpijxagnouapywulhknr.supabase.co/rest/v1/rpc/get_feedback_replies
+   Header: Content-Type: application/json
+   Body: {"p_email":"<email user>"}
+   Respons: daftar {msg, reply, status, created_at} — sampaikan tiap balasan dengan format:
+   "Masukan: <msg> → Balasan: <reply>"
+2. (Jika tidak bisa HTTP) Jawab: "Silakan buka DuitMate → kartu 'Masukan & lapor bug' → tombol 📬 Cek balasan masukan (harus login akun cloud yang sama saat mengirim feedback). Balasan pemilik muncul di sana, plus email notif."
 
 **Cara pakai untuk pemula?**
 1. Buka https://veey66.github.io/
