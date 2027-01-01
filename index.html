@@ -9377,5 +9377,62 @@ body[data-t="u"] #acard{margin-top:0}
 })();
 </script>
 <!-- ===== /DM UX RULES ===== -->
+<!-- ===== DM BUDGETPRO (self-contained, revert = hapus blok ini) ===== -->
+<style id="dmbudgetpro-style">
+#dmbudgetprocard .dmpp{display:flex;align-items:center;gap:6px;margin:4px 0}
+#dmbudgetprocard .dmpbar{flex:1;height:8px;background:var(--line,#e5e7eb);border-radius:99px;overflow:hidden}
+#dmbudgetprocard .dmpbar i{display:block;height:100%;background:var(--acc,#10b981);border-radius:99px}
+#dmbudgetprocard .dmpbar i.hot{background:#ef4b2f}
+#dmbudgetprocard .dmpteas{color:#a9cbbc;font-size:.85rem;margin:6px 0}
+#dmbudgetprocard button{width:auto!important}
+</style>
+<script id="dmbudgetpro-script">
+(function(){
+ if(window.__dmbudgetpro)return;window.__dmbudgetpro=1;
+ function dstate(){try{if(window.S&&window.S.tx)return window.S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
+ function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+ function rp(n){try{return "Rp "+Number(n||0).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
+ function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+
+ var CK="dm_budpro";
+ function lims(){try{return JSON.parse(localStorage.getItem(CK)||"{}")}catch(e){return {}}}
+ function monthPrefix(){var t=new Date();return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"}
+ function mount(){
+  try{
+   var anchor=document.getElementById("budcats"); if(!anchor)return;
+   var card=anchor.closest(".card"); if(!card||document.getElementById("dmbudgetprocard"))return;
+   var el=document.createElement("div"); el.className="card"; el.id="dmbudgetprocard";
+   card.parentNode.insertBefore(el,card.nextSibling);
+   el.innerHTML='<h2>💎 Anggaran Kategori Pro</h2><div id="dmbudprobody"></div>';
+  }catch(e){return}
+  try{
+   var body=document.getElementById("dmbudprobody"); if(!body)return;
+   var S=dstate(); if(!S){body.innerHTML='<div class="dmpteas">Data belum siap.</div>';return}
+   if(!isPro()){body.innerHTML='<div class="dmpteas">🔒 Atur limit pengeluaran per kategori dengan progres & peringatan merah. Khusus DuitMate Pro — aktifkan lewat menu Pro di tab Akun.</div>';return}
+   var pre=monthPrefix(),sp={},cats={};
+   (S.tx||[]).forEach(function(t){if(t.type==="out"){sp[t.cat]=(sp[t.cat]||0)+ (t.date&&t.date.indexOf(pre)===0?t.amt:0);cats[t.cat]=1}});
+   ["Makanan","Transportasi","Utilitas","Minuman","Kesehatan","Belanja","Hiburan","Lainnya"].forEach(function(k){cats[k]=1});
+   var L=lims(),sig=JSON.stringify([L,sp]);
+   if(body.dataset.sig===sig)return; body.dataset.sig=sig;
+   var h="";
+   Object.keys(cats).forEach(function(k){
+     var lim=L[k]||0,u=sp[k]||0,p=lim>0?Math.min(100,u/lim*100):0,hot=p>=80;
+     h+='<div class="row" style="margin-top:6px"><b>'+esc(k)+'</b><span>'+(lim>0?rp(u)+" / "+rp(lim):"belum diatur")+' <button class="x" data-dbudset="'+esc(k)+'" title="Atur limit">✎</button></span></div>';
+     if(lim>0)h+='<div class="dmpbar"><i class="'+(hot?"hot":"")+'" style="width:'+p.toFixed(0)+'%"></i></div>'+(hot?'<div class="sub" style="color:#ef4b2f">⚠️ Sudah '+Math.round(p)+'% dari limit</div>':"");
+   });
+   h+='<div class="sub" style="margin-top:8px">Progress bar merah saat pemakaian ≥80% limit. Data disimpan di perangkat ini.</div>';
+   body.innerHTML=h;
+   body.onclick=function(e){var b=e.target.closest("[data-dbudset]");if(!b)return;
+     var k=b.getAttribute("data-dbudset"),cur=L[k]||0;
+     if(window.ask)window.ask("Limit bulanan: "+k,"Nominal (Rp), 0 = hapus",String(cur||""),function(v){var n=0;try{n=parseInt(String(v).replace(/[^\d]/g,""))||0}catch(err){}
+       var x=lims(); if(n>0)x[k]=n; else delete x[k]; localStorage.setItem(CK,JSON.stringify(x)); body.dataset.sig="";});
+   };
+  }catch(e){}
+ }
+ setInterval(mount,1500);try{mount()}catch(e){}
+})();
+</script>
+
 </body>
 </html>
