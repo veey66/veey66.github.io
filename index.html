@@ -542,7 +542,7 @@ $("pk").onclick=pdOk;$("pc").onclick=()=>{pcb=null;$("pd").close()};$("pf").onsu
 var _img=null,prevBy={},prevM="";
 const PAL=["#e67e22","#16a085","#8e44ad","#c0392b","#2980b9","#d35400","#27ae60"],rid=()=>Math.random().toString(36).slice(2);
 function toast(m){const t=$("toast");t.textContent=m;t.style.opacity=1;clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.opacity=0,3500)}
-function fix(){S.wallets=S.wallets||["Tunai","Bank","E-wallet"];S.tf=S.tf||[];S.debts=S.debts||[];S.bills=S.bills||[];S.custom=S.custom||[];CUR=S.cur||"IDR";
+function fix(){S.wallets=S.wallets||["Tunai","Bank","E-wallet"];S.tf=S.tf||[];S.debts=S.debts||[];S.bills=S.bills||[];S.custom=S.custom||[];CUR=S.cur||"IDR";S.cb=S.cb||Object.fromEntries(Object.keys(CATS).map(k=>[k,0]));S.budget=S.budget||0;
  S.custom.forEach((c,i)=>{if(!CATS[c])CATS[c]={c:PAL[i%PAL.length],b:0,k:[]};if(S.cb[c]==null)S.cb[c]=0});
  OUTC=Object.keys(CATS).filter(k=>k!=="Gaji");
  const s=$("fCat"),v=s.value,n=Object.keys(CATS);if(s.options.length!==n.length){s.innerHTML=n.map(k=>`<option>${k}</option>`).join("");if(n.includes(v))s.value=v}
