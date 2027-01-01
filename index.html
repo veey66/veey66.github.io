@@ -8951,40 +8951,48 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
 <!-- ===== /DM FEEDBACK REPLY VIEWER ===== -->
 <!-- ===== DM REG (self-contained, revert = hapus blok ini) ===== -->
 <style id="dmreg-style">
-#dmregWrap{position:fixed;inset:0;z-index:99999;display:none;place-items:center;padding:20px;overflow:hidden;background:radial-gradient(circle at 15% 85%,#0e2a4a,transparent 50%),radial-gradient(circle at 90% 15%,#123c5c,transparent 45%),#081420;color:#e6f0fa;font:16px/1.5 system-ui,sans-serif}
+#dmregWrap{position:fixed;inset:0;z-index:99999;display:none;place-items:center;padding:20px;overflow:hidden;background:linear-gradient(180deg,#1a1030 0%,#3d1f4e 30%,#7a3b55 55%,#c97b52 78%,#e8a06a 100%);color:#f4efe8;font:16px/1.5 system-ui,sans-serif}
+#dmregWrap::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 62%,rgba(20,12,26,.35) 100%),radial-gradient(circle at 78% 30%,rgba(255,190,120,.35),transparent 40%)}
+#dmregWrap::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34vh;pointer-events:none;background:radial-gradient(140% 90% at 30% 115%,rgba(24,16,32,.9) 60%,transparent 61%),radial-gradient(120% 80% at 78% 118%,rgba(16,12,24,.75) 58%,transparent 60%)}
 #dmregWrap.on{display:grid}
 #dmregWrap *{box-sizing:border-box}
-.dr-glow{position:absolute;border-radius:50%;filter:blur(80px);opacity:.5;pointer-events:none}
+.dr-glow{position:absolute;border-radius:50%;filter:blur(80px);opacity:.18;pointer-events:none}
 .dr-glow1{width:420px;height:420px;background:#d4b45c66;top:-8%;right:-10%;animation:drFloat 14s ease-in-out infinite alternate}
 .dr-glow2{width:380px;height:380px;background:#0e4a3a;bottom:-10%;left:-8%;animation:drFloat 18s ease-in-out infinite alternate-reverse}
 @keyframes drFloat{from{transform:translate(0,0)}to{transform:translate(-6%,6%)}}
 .dr-card{position:relative;width:100%;max-width:380px;padding:30px 26px;border:1px solid #ffffff55;border-radius:24px;background:linear-gradient(160deg,rgba(20,60,48,.35),rgba(8,30,24,.55));backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 30px 80px #000c, inset 0 1px 0 #ffffff33;animation:drIn .8s cubic-bezier(.22,1,.36,1)}
 @keyframes drIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
 @keyframes drShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
-.dr-logo{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.4rem;margin:0 auto 14px;background:linear-gradient(135deg,#d4b45c,#8f7420);color:#1c1408;box-shadow:0 8px 24px #00000066}
-.dr-title{margin:0 0 8px;font-size:1.7rem}
+.dr-logo{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.15rem;margin:0 auto 12px;background:rgba(255,255,255,.2);border:1px solid #ffffff66;color:#fff;box-shadow:none}
+.dr-title{margin:0 0 6px;font-size:1.55rem;color:#fff;text-align:center}
 .dr-sub{font-size:.9rem;opacity:.75;margin-bottom:4px}
 .dr-ico{position:relative}
 .dr-ico .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:.9rem;opacity:.85;pointer-events:none}
 .dr-ico input{padding-left:40px!important}
 .dr-eye{position:absolute;width:34px!important;margin:0;background:transparent!important;border:0!important;box-shadow:none!important;color:#e9f7f1!important;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:0;padding:6px;font-size:.95rem;cursor:pointer;opacity:.8}
 #dmregWrap label{display:block;margin:16px 0 6px;font-weight:600;font-size:.85rem;letter-spacing:.3px}
-#dmregWrap input{width:100%;padding:13px 15px;font:inherit;color:#eef7f2;background:rgba(255,255,255,.14);border:1px solid #ffffff66;border-radius:14px;outline:none;transition:border-color .2s,box-shadow .2s}
-#dmregWrap input:focus{border-color:#d4b45c;box-shadow:0 0 0 3px #d4b45c33}
-#dmregWrap input::placeholder{color:#b9d4c6}
+#dmregWrap input{width:100%;padding:13px 16px;font:inherit;color:#fff;background:rgba(255,255,255,.13);border:1px solid #ffffff7a;border-radius:14px;outline:none;transition:border-color .2s,box-shadow .2s;text-align:left}
+#dmregWrap .dr-ico .ic{display:none}
+#dmregWrap .dr-ico input{padding-left:16px!important}
+#dmregWrap .dr-eye{display:none!important}
+#dmregWrap .dr-grp{display:none}
+#dmregWrap label{color:#fff}
+#dmregWrap input:focus{border-color:#fff;box-shadow:0 0 0 3px #ffffff2e}
+#dmregWrap input::placeholder{color:#ffffffb0}
 #dmregWrap input:focus-visible,#dmregWrap button:focus-visible{outline:3px solid #0ea5e9;outline-offset:2px}
-#dmregWrap button{width:100%;margin-top:20px;padding:14px;font:inherit;font-weight:800;border:0;border-radius:14px;background:linear-gradient(135deg,#d4b45c,#c4a244);color:#221804;cursor:pointer;box-shadow:0 10px 30px #00000066;transition:transform .15s,opacity .2s}
+#dmregWrap button:not(.dr-eye){width:100%;margin-top:22px;padding:14px;font:inherit;font-weight:800;border:0;border-radius:999px;background:#f5f2ec;color:#26140a;cursor:pointer;box-shadow:0 12px 30px rgba(20,10,30,.45);transition:transform .15s,opacity .2s;position:relative}
+#dmregWrap button:not(.dr-eye)::after{content:"→";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-weight:800}
 #dmregWrap button:active{transform:scale(.97)}
 #dmregWrap button:disabled{opacity:.6;cursor:wait}
 #dmregWrap button.dr-link{background:transparent;color:#8fb3d4;font-weight:400;font-size:.85rem;margin-top:8px;box-shadow:none;text-decoration:underline}
 .dr-count{font-size:.8rem;opacity:.6;margin-top:8px}
-.dr-switch{margin-top:16px;font-size:.9rem;color:#8fb3d4;text-align:center}
-.dr-switch a{color:#d4b45c;font-weight:700;text-decoration:none}
+.dr-switch{margin-top:16px;font-size:.9rem;color:#ffffffd0;text-align:center}
+.dr-switch a{color:#ffd98e;font-weight:800;text-decoration:none}
 .dr-msg{color:inherit;min-height:1.5em;margin:10px 0 0;font-size:.9rem}
 .dr-msg.err{color:#ffb4ab}
 #dmregWrap .dr-title{text-align:center}
 #dmregWrap .dr-sub{text-align:center}
-#dmregWrap .dr-grp{color:#d4b45c}
+
 .dr-foot{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:.72rem;color:#8fb3d4;opacity:.7}
 </style>
 
@@ -9334,7 +9342,7 @@ body[data-t="u"] #acard{margin-top:0}
 <!-- ===== DM UX RULES (self-contained, revert = hapus blok ini) ===== -->
 <style id="dmuxrules">
 /* 01 — error spesifik di field */
-.dr-ferr{display:none;color:#ff7a5c;font-size:.8rem;margin-top:6px;font-weight:600}
+.dr-ferr{display:none;color:#ffc2b3;font-size:.8rem;margin-top:6px;font-weight:600;text-align:left}
 .dr-ferr.on{display:block}
 #drNama.dr-bad,#drEmail.dr-bad,#drSandi.dr-bad{border-color:#ff7a5c!important}
 /* 03 — kelompokin per topik */
@@ -9346,7 +9354,7 @@ body[data-t="u"] #acard{margin-top:0}
 #acard .em,#acard .exp{color:#a9cbbc!important}
 #acard .dmcfoot{opacity:.8!important}
 #dmcchips .chip{color:#dcefe5}
-#drSub,.dr-sub{color:#c5ded2!important}
+#drSub,.dr-sub{color:#ffffffc9!important;text-align:center;font-size:.88rem}
 </style>
 <script id="dmuxrules-script">
 (function(){
