@@ -9897,5 +9897,100 @@ body[data-t="u"] #acard{margin-top:0}
 })();
 </script>
 
+<!-- ===== DM SCANPRO (self-contained, revert = hapus blok ini) ===== -->
+<style id="dmscanpro-style">
+#dmscanprocard .dmpteas{color:#a9cbbc;font-size:.85rem;margin:6px 0}
+#dmscanprocard button{width:auto!important}
+</style>
+<script id="dmscanpro-script">
+(function(){
+ if(window.__dmscanpro)return;window.__dmscanpro=1;
+ function dstate(){try{if(typeof S!=="undefined"&&S&&S.tx)return S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
+ function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
+ function rp(n){try{return "Rp "+Number(n||0).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
+ function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+ var HEUR=[
+  ["Makanan",/warteg|nasi|ayam|bakso|mie|sate|kfc|mdonald|mcd|makan|resto|rumah makan|warung|geprek|soto|pecel|canteen|food/i],
+  ["Minuman",/kopi|coffee|starbucks|janji jiwa|kopken|teh|es teh|juice|boba|milk tea|starbuck/i],
+  ["Transportasi",/gojek|grab|taxi|parkir|bensin|pertamina|shell|transport|ojol|krl|mrt|transjakarta/i],
+  ["Belanja",/indomaret|alfamart|minimarket|supermarket|tokopedia|shopee|hypermarket|carrefour|transmart|market/i],
+  ["Utilitas",/pln|listrik|pdam|air|internet|wifi|pulsa|token|telkom|indihome|xL|axis|tri|telkomsel/i],
+  ["Kesehatan",/apotek|farmasi|klinik|rumah sakit|dokter|obat|hospital|pharmacy/i],
+  ["Hiburan",/cinema|bioskop|netflix|spotify|game|steam|disney|vidio|vidcom/i]
+ ];
+ function parseAmt(s){try{return Math.round(parseFloat(String(s).replace(/[^\d]/g,""))||0)}catch(e){return 0}}
+ function detect(txt){
+  var lines=txt.split(/\n/).map(function(s){return s.trim()}).filter(Boolean);
+  var res={merchant:"",total:0,date:iso(new Date()),cat:"Lainnya"};
+  // total: baris bernama total / jumlah, kalau tidak ada ambil angka terbesar
+  var best=0,bestLine="";
+  lines.forEach(function(l){
+    var m=l.replace(/[^\d]/g,"");var v=parseAmt(l);
+    if(/total|jumlah|bayar|grand/i.test(l)&&v>0){best=v;bestLine=l}
+    else if(v>best&&/total/i.test(l)){best=v}
+  });
+  if(!best){lines.forEach(function(l){var v=parseAmt(l);if(v>best){best=v;bestLine=l}})}
+  res.total=best;
+  // merchant: baris teks non-angka pertama yang terlihat seperti nama
+  for(var i=0;i<lines.length;i++){var l=lines[i];
+    if(l.length>=3&&l.length<=30&&/^[A-Za-z0-9 &.'\-()/]+$/.test(l)&&!/total|tanggal|kasir|struk|nota|receipt|www|\.com|rp/i.test(l)){res.merchant=l;break}}
+  // tanggal: dd/mm/yyyy atau yyyy-mm-dd
+  var dm=txt.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+  if(dm){var y=dm[3].length===2?"20"+dm[3]:dm[3];res.date=y+"-"+dm[2].padStart(2,"0")+"-"+dm[1].padStart(2,"0")}
+  else{var dm2=txt.match(/(\d{4})-(\d{2})-(\d{2})/);if(dm2)res.date=dm2[0]}
+  // kategori
+  for(var j=0;j<HEUR.length;j++){if(HEUR[j][1].test(txt)){res.cat=HEUR[j][0];break}}
+  return res;
+ }
+ function mount(){
+  try{
+   var anchor=document.getElementById("heat"); if(!anchor)return;
+   var card=anchor.closest(".card"); if(!card||document.getElementById("dmscanprocard")){card=null}
+   if(card){var el=document.createElement("div"); el.className="card"; el.id="dmscanprocard";
+   card.parentNode.insertBefore(el,card.nextSibling);
+   el.innerHTML='<h2>💎 Scan Struk Smart Pro</h2><div id="dmscanprobody"></div>';
+   }
+  }catch(e){}
+  try{
+   var body=document.getElementById("dmscanprobody"); if(!body)return;
+   if(!isPro()){if(body.dataset.sig!=="teas"){body.dataset.sig="teas";body.innerHTML='<div class="dmpteas">🔒 Jepret struk, merchant + total + tanggal + usulan kategori terisi otomatis — tinggal konfirmasi. Khusus DuitMate Pro — aktifkan lewat menu Pro di tab Akun.</div>'}return}
+   if(body.dataset.sig==="on")return;
+   body.dataset.sig="on";
+   body.innerHTML='<div class="sub">Foto struk → dibaca di perangkat (tanpa server) → cek & konfirmasi sebelum jadi transaksi.</div><input type="file" id="dmscanfile" accept="image/*" capture="environment" style="display:none"><button class="btn pri" id="dmscango" style="margin-top:6px">Pilih foto struk</button><div class="sub" id="dmscanmsg" style="margin-top:6px"></div>';
+   document.getElementById("dmscango").onclick=function(){document.getElementById("dmscanfile").click()};
+   document.getElementById("dmscanfile").onchange=function(ev){
+     var f=ev.target.files&&ev.target.files[0];if(!f)return;
+     var msg=document.getElementById("dmscanmsg");if(msg)msg.textContent="Membaca struk…";
+     (function(){
+       var sc=document.createElement("script");
+       sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+       sc.onload=function(){
+         try{
+           Tesseract.recognize(f,"ind+eng").then(function(r){
+             var txt=(r&&r.data&&r.data.text)||"";
+             var d=detect(txt);
+             if(msg)msg.textContent=d.total>0?"Terdeteksi: "+(d.merchant||"merchant ?")+" · "+rp(d.total)+" · "+d.cat:"Nominal tidak terbaca — coba foto lebih terang/dekat.";
+             if(d.total>0&&window.ask)window.ask("Konfirmasi struk","Nominal (Rp)",String(d.total),function(v,c,t){
+               var n=parseAmt(v);if(!(n>0))return;
+               var S=dstate();if(!S)return;S.tx=S.tx||[];
+               S.tx.push({id:Math.random().toString(36).slice(2),type:"out",amt:n,cat:c||d.cat,note:d.merchant||"Struk",date:t||d.date,w:(S.wallets||["Tunai"])[0]});
+               try{save()}catch(e){}try{render()}catch(e){}
+               if(window.toast)toast("Tercatat "+rp(n));
+               if(msg)msg.textContent="";
+             },{l2:"Kategori (usulan)",d2:d.cat,l3:"Tanggal",d3:d.date,msg:"Merchant terdeteksi: "+(d.merchant||"?")+". Semua kolom bisa diubah sebelum disimpan."});
+           }).catch(function(e){if(msg)msg.textContent="Gagal membaca struk: "+e.message});
+         }catch(e){if(msg)msg.textContent="Gagal OCR: "+e.message}
+       };
+       sc.onerror=function(){if(msg)msg.textContent="Gagal memuat pembaca struk (offline?)"};
+       document.head.appendChild(sc);
+     })();
+     ev.target.value="";
+   };
+  }catch(e){}
+ }
+ setInterval(mount,1500);try{mount()}catch(e){}
+})();
+</script>
+
 </body>
 </html>
