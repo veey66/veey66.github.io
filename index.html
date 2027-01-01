@@ -1551,7 +1551,8 @@ w.document.close()};
   async function ostatsUI(){try{if(typeof S==="undefined"||!S)return;
    if(!document.getElementById("ostcard")){const an=document.querySelector('[data-x="ocr"]')||(function(){var g=document.querySelector('.grid.cols');g=g?g.querySelector('.grid'):null;return g?(g.lastElementChild||g):null})();const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="o" id="ostcard"><h2>Dashboard pemilik</h2><div class="sub" style="margin-bottom:8px">Statistik bisnis DuitMate: user cloud, Pro aktif, referral, patungan.</div><button class="btn pri" data-ost="go">Lihat statistik</button></div>')}
    const c=document.getElementById("ostcard");c.querySelector('[data-ost="go"]').onclick=async()=>{toast("Mengambil data...");
-    const r=await sb.rpc("get_owner_stats");if(r.error)return toast("Login Cloud Sync dulu pakai akun pemilik (onlyova@gmail.com) supaya statistik bisa dibuka");const d=r.data||{};
+    const r=await sb.rpc("get_owner_stats");if(r.error)return toast("Login Cloud Sync dulu pakai akun pemilik (onlyova@gmail.com) supaya statistik bisa dibuka");const d=r.data||{};let sgTxt="\n";
+    try{const sg=await sb.rpc("get_signup_stats");if(!sg.error&&sg.data){sgTxt="Pendaftaran akun: total "+(sg.data.total||0)+"\nPer hari:\n"+(sg.data.hari||[]).slice(-10).map(x=>"• "+new Date(x.d+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short"})+": "+x.n+" user").join("\n")+"\n"}}catch(e){}
     const prolist=(d.prolist||[]).map(p=>"• "+p.email+" — s/d "+new Date(p.expires).toLocaleDateString("id-ID")).join("\n");
     ask("📈 Statistik DuitMate","User cloud: "+(d.users||0)+" (aktif 30 hari: "+(d.active30||0)+")\nPro aktif: "+(d.pro||0)+" = potensi Rp"+((d.pro||0)*10000).toLocaleString("id-ID")+"/bln\nReferral: "+(d.referrals||0)+"\nGrup patungan: "+(d.groups||0)+" ("+(d.gtx||0)+" biaya bersama)\nAntrean import belum diproses: "+(d.pend||0)+"\nKunjungan web 24 jam: "+(d.v_today||0)+" (7 hari: "+(d.v7||0)+")\n\nDaftar Pro aktif:\n"+prolist,"",()=>{})};
   }catch(e){}}
@@ -9046,7 +9047,7 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
      '<div class="dr-count" id="drCountRow"><span id="drCount">0</span> karakter</div>'+
      '<button id="drGo">Daftar</button>'+
      '<div id="drStep2" style="display:none">'+
-      '<div class="dr-sub">Kode sudah dikirim ke <b id="drEm2"></b>. Gak muncul? Cek folder <b>Promosi/Update</b> atau spam Gmail (pengirim: sadbri81@…brevosend.com).</div>'+
+      '<div class="dr-sub">Kode sudah dikirim ke <b id="drEm2"></b>. Cek Gmail kamu.</div>'+
       '<label for="drKode">Kode dari Gmail</label><input id="drKode" type="text" inputmode="numeric" maxlength="8" placeholder="123456" style="text-align:center;letter-spacing:8px;font-size:1.3rem">'+
       '<button id="drVer">Verifikasi & Masuk</button>'+
       '<button id="drResend" class="dr-link">Kirim ulang kode</button>'+
