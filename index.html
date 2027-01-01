@@ -10049,5 +10049,114 @@ body[data-t="u"] #acard{margin-top:0}
 })();
 </script>
 
+<!-- ===== DM TAGPRO (self-contained, revert = hapus blok ini) ===== -->
+<style id="dmtagpro-style">
+#dmtagprocard .dmpteas{color:#a9cbbc;font-size:.85rem;margin:6px 0}
+#dmtagprocard button{width:auto!important}
+.dmtagchip{display:inline-block;background:rgba(16,185,129,.16);color:#1d9d6f;border-radius:99px;padding:1px 8px;font-size:.72rem;margin-left:4px;cursor:pointer}
+html.dlon .dmtagchip,body.dlon .dmtagchip{color:#7ed3a5}
+#dmtagprocard .dmtagbar{background:rgba(16,185,129,.14);border-radius:10px;padding:6px 10px;margin:6px 0;font-size:.85rem}
+</style>
+<script id="dmtagpro-script">
+(function(){
+ if(window.__dmtagpro)return;window.__dmtagpro=1;
+ function dstate(){try{if(typeof S!=="undefined"&&S&&S.tx)return S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
+ function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+ function rp(n){try{return "Rp "+Number(n||0).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
+ function getT(){try{return window.__dmrecAutoOrig?null:null}catch(e){return null}}
+ // --- input tag di form tambah transaksi (#dlg/#frm) ---
+ function ensureFormTag(){
+  try{
+   var frm=document.getElementById("frm");if(!frm||document.getElementById("fTag"))return;
+   var btns=frm.querySelector("div[style*='justify-content']");if(!btns)return;
+   var lab=document.createElement("label");lab.id="dmtaglbl";lab.style.display=isPro()?"" :"none";
+   lab.innerHTML='Tag (pisah koma, diawali # opsional)<input id="fTag" placeholder="mis. umroh, liburan">';
+   btns.parentNode.insertBefore(lab,btns);
+   var save=document.getElementById("fSave");if(!save||save.__dmtagw)return;save.__dmtagw=1;
+   var orig=save.onclick;
+   save.onclick=function(){
+     try{
+       var before={};(dstate().tx||[]).forEach(function(t){before[t.id]=1});
+       var val=document.getElementById("fTag").value||"";
+       var tags=val.split(",").map(function(s){return s.trim().replace(/^#/,"")}).filter(Boolean).slice(0,5);
+       if(orig)orig.apply(this,arguments);
+       setTimeout(function(){
+         try{
+           var S=dstate();if(!S)return;var n=0;
+           (S.tx||[]).forEach(function(t){if(!before[t.id]&&tags.length){t.tags=tags.slice();n++}});
+           if(n){try{save()}catch(e){}try{render()}catch(e){}}
+         }catch(e){}
+       },120);
+     }catch(e){if(orig)orig.apply(this,arguments)}
+   };
+  }catch(e){}
+ }
+ // --- chip tag di daftar transaksi (#tb) + filter ---
+ function activeFilter(){try{return localStorage.getItem("dm_tagfilter")||""}catch(e){return ""}}
+ function decorateRows(){
+  try{
+   var tb=document.getElementById("tb");if(!tb)return;
+   var S=dstate();if(!S)return;var byId={};(S.tx||[]).forEach(function(t){byId[t.id]=t});
+   var filt=activeFilter(),shown=0,hidden=0;
+   tb.querySelectorAll("tr").forEach(function(tr){
+     var ed=tr.querySelector("[data-ed]");if(!ed)return;
+     var t=byId[ed.getAttribute("data-ed")];if(!t)return;
+     var noteCell=tr.children[1];if(!noteCell)return;
+     var has=!!noteCell.querySelector(".dmtagchip");
+     if(t.tags&&t.tags.length&&!has){
+       var span=document.createElement("span");span.className="dmtagrow";
+       t.tags.forEach(function(g){var c=document.createElement("span");c.className="dmtagchip";c.textContent="#"+g;c.setAttribute("data-dmtag",g);span.appendChild(c)});
+       noteCell.appendChild(span);
+     }
+     var match=!filt||(t.tags||[]).indexOf(filt)>=0;
+     tr.style.display=match?"":"none";
+     if(match)shown++;else hidden++;
+   });
+   var bar=document.getElementById("dmtagbar");
+   if(filt&&shown!==undefined){
+     if(!bar){bar=document.createElement("div");bar.id="dmtagbar";bar.className="dmtagbar";tb.parentNode.insertBefore(bar,tb.parentNode.firstChild)}
+     bar.innerHTML='Menyaring tag <b>#'+esc(filt)+'</b> · '+shown+' transaksi <button class="x" id="dmtagclr" style="cursor:pointer">✕ hapus filter</button>';
+     var cl=document.getElementById("dmtagclr");if(cl)cl.onclick=function(){localStorage.removeItem("dm_tagfilter");try{render()}catch(e){}};
+   }else if(bar){bar.remove()}
+  }catch(e){}
+ }
+ function mount(){
+  try{ensureFormTag()}catch(e){}
+  try{
+   var anchor=document.getElementById("heat"); if(!anchor)return;
+   var card=anchor.closest(".card"); if(!card||document.getElementById("dmtagprocard")){card=null}
+   if(card){var el=document.createElement("div"); el.className="card"; el.id="dmtagprocard";
+   card.parentNode.insertBefore(el,card.nextSibling);
+   el.innerHTML='<h2>💎 Tag Custom Pro</h2><div id="dmtagprobody"></div>';
+   }
+  }catch(e){}
+  try{
+   var body=document.getElementById("dmtagprobody"); if(!body)return;
+   var S=dstate(); if(!S){body.innerHTML='<div class="dmpteas">Data belum siap.</div>';return}
+   if(!isPro()){
+     if(body.dataset.sig!=="teas"){body.dataset.sig="teas";
+       body.innerHTML='<div class="dmpteas">🔒 Beri tag sendiri (#umroh, #liburan) di tiap transaksi, ketuk tag untuk menyaring, dan lihat total per tag. Khusus DuitMate Pro — aktifkan lewat menu Pro di tab Akun.</div>'}
+     return}
+   var tot={};(S.tx||[]).forEach(function(t){(t.tags||[]).forEach(function(g){tot[g]=(tot[g]||0)+t.amt})});
+   var sig=JSON.stringify([tot,activeFilter()]);if(body.dataset.sig===sig)return;body.dataset.sig=sig;
+   var ks=Object.keys(tot).sort();
+   var h='<div class="sub">Total per tag (masuk + keluar):</div>';
+   if(!ks.length)h+='<div class="sub">Belum ada tag. Isi kolom <b>Tag</b> di form tambah transaksi (mis. umroh, liburan).</div>';
+   ks.forEach(function(k){h+='<div class="row" style="margin-top:4px"><b>#'+esc(k)+'</b><span>'+rp(tot[k])+'</span></div>'});
+   h+='<div class="sub" style="margin-top:6px">Ketuk chip tag di daftar transaksi untuk menyaring; ketuk ✕ di bar filter untuk reset.</div>';
+   body.innerHTML=h;
+  }catch(e){}
+ }
+ document.addEventListener("click",function(e){
+   var c=e.target.closest(".dmtagchip");if(!c)return;
+   var g=c.getAttribute("data-dmtag");
+   localStorage.setItem("dm_tagfilter",activeFilter()===g?"":g);
+   try{render()}catch(e){}
+ });
+ setInterval(mount,1500);setInterval(decorateRows,1200);try{mount()}catch(e){}try{decorateRows()}catch(e){}
+})();
+</script>
+
 </body>
 </html>
