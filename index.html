@@ -8932,7 +8932,12 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
  function rp(n){try{return"Rp "+new Intl.NumberFormat("id-ID").format(Math.round(n))}catch(e){return"Rp "+Math.round(n)}}
  function recap(){
    try{
-     var S=window.S; if(!S||!S.tx){toast("Data transaksi belum siap");return}
+     var S=null;
+     try{S=window.S}catch(e){}
+     if(!S||!S.tx){
+       try{S=JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){}
+     }
+     if(!S||!S.tx){toast("Data transaksi belum siap");return}
      var yr=new Date().getFullYear(),inn=0,out=0,nin=0,nout=0,cats={};
      S.tx.forEach(function(t){
        if(!t.date||t.date.slice(0,4)!=String(yr))return;
