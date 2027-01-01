@@ -9401,11 +9401,12 @@ body[data-t="u"] #acard{margin-top:0}
  function mount(){
   try{
    var anchor=document.getElementById("budcats"); if(!anchor)return;
-   var card=anchor.closest(".card"); if(!card||document.getElementById("dmbudgetprocard"))return;
-   var el=document.createElement("div"); el.className="card"; el.id="dmbudgetprocard";
+   var card=anchor.closest(".card"); if(!card||document.getElementById("dmbudgetprocard")){card=null}
+   if(card){var el=document.createElement("div"); el.className="card"; el.id="dmbudgetprocard";
    card.parentNode.insertBefore(el,card.nextSibling);
    el.innerHTML='<h2>💎 Anggaran Kategori Pro</h2><div id="dmbudprobody"></div>';
-  }catch(e){return}
+   }
+  }catch(e){}
   try{
    var body=document.getElementById("dmbudprobody"); if(!body)return;
    var S=dstate(); if(!S){body.innerHTML='<div class="dmpteas">Data belum siap.</div>';return}
@@ -9455,11 +9456,12 @@ body[data-t="u"] #acard{margin-top:0}
  function mount(){
   try{
    var anchor=document.getElementById("goal"); if(!anchor)return;
-   var card=anchor.closest(".card"); if(!card||document.getElementById("dmgoalprocard"))return;
-   var el=document.createElement("div"); el.className="card"; el.id="dmgoalprocard";
+   var card=anchor.closest(".card"); if(!card||document.getElementById("dmgoalprocard")){card=null}
+   if(card){var el=document.createElement("div"); el.className="card"; el.id="dmgoalprocard";
    card.parentNode.insertBefore(el,card.nextSibling);
    el.innerHTML='<h2>💎 Target Tabungan Pro</h2><div id="dmgoalprobody"></div>';
-  }catch(e){return}
+   }
+  }catch(e){}
   try{
    var body=document.getElementById("dmgoalprobody"); if(!body)return;
    var S=dstate(); if(!S){body.innerHTML='<div class="dmpteas">Data belum siap.</div>';return}
@@ -9514,11 +9516,12 @@ body[data-t="u"] #acard{margin-top:0}
  function mount(){
   try{
    var anchor=document.getElementById("heat"); if(!anchor)return;
-   var card=anchor.closest(".card"); if(!card||document.getElementById("dmcalprocard"))return;
-   var el=document.createElement("div"); el.className="card"; el.id="dmcalprocard";
+   var card=anchor.closest(".card"); if(!card||document.getElementById("dmcalprocard")){card=null}
+   if(card){var el=document.createElement("div"); el.className="card"; el.id="dmcalprocard";
    card.parentNode.insertBefore(el,card.nextSibling);
    el.innerHTML='<h2>💎 Kalender Arus Kas Pro</h2><div id="dmcalprobody"></div>';
-  }catch(e){return}
+   }
+  }catch(e){}
   try{
    var body=document.getElementById("dmcalprobody"); if(!body)return;
    var S=dstate(); if(!S){body.innerHTML='<div class="dmpteas">Data belum siap.</div>';return}
@@ -9571,11 +9574,12 @@ body[data-t="u"] #acard{margin-top:0}
  function mount(){
   try{
    var anchor=document.getElementById("wal"); if(!anchor)return;
-   var card=anchor.closest(".card"); if(!card||document.getElementById("dmwalletprocard"))return;
-   var el=document.createElement("div"); el.className="card"; el.id="dmwalletprocard";
+   var card=anchor.closest(".card"); if(!card||document.getElementById("dmwalletprocard")){card=null}
+   if(card){var el=document.createElement("div"); el.className="card"; el.id="dmwalletprocard";
    card.parentNode.insertBefore(el,card.nextSibling);
    el.innerHTML='<h2>💎 Transfer Antar Dompet Pro</h2><div id="dmwalletprobody"></div>';
-  }catch(e){return}
+   }
+  }catch(e){}
   try{
    var body=document.getElementById("dmwalletprobody"); if(!body)return;
    var S=dstate(); if(!S){body.innerHTML='<div class="dmpteas">Data belum siap.</div>';return}
@@ -9634,11 +9638,12 @@ body[data-t="u"] #acard{margin-top:0}
  function mount(){
   try{
    var sg=document.querySelector('[data-x="dl"]'); if(!sg)return;
-   var card=sg.closest(".card"); if(!card||document.getElementById("dmexportprocard"))return;
-   var el=document.createElement("div"); el.className="card"; el.id="dmexportprocard";
+   var card=sg.closest(".card"); if(!card||document.getElementById("dmexportprocard")){card=null}
+   if(card){var el=document.createElement("div"); el.className="card"; el.id="dmexportprocard";
    card.parentNode.insertBefore(el,card.nextSibling);
    el.innerHTML='<h2>💎 Ekspor & Backup Pro</h2><div id="dmexportprobody"></div>';
-  }catch(e){return}
+   }
+  }catch(e){}
   try{
    var body=document.getElementById("dmexportprobody"); if(!body)return;
    var S=dstate(); if(!S){body.innerHTML='<div class="dmpteas">Data belum siap.</div>';return}
@@ -9689,11 +9694,12 @@ body[data-t="u"] #acard{margin-top:0}
  function mount(){
   try{
    var sg=document.querySelector('[data-x="dl"]'); if(!sg)return;
-   var card=sg.closest(".card"); if(!card||document.getElementById("dmpdfprocard"))return;
-   var el=document.createElement("div"); el.className="card"; el.id="dmpdfprocard";
+   var card=sg.closest(".card"); if(!card||document.getElementById("dmpdfprocard")){card=null}
+   if(card){var el=document.createElement("div"); el.className="card"; el.id="dmpdfprocard";
    card.parentNode.insertBefore(el,card.nextSibling);
    el.innerHTML='<h2>💎 PDF Bulanan Pro</h2><div id="dmpdfprobody"></div>';
-  }catch(e){return}
+   }
+  }catch(e){}
   try{
    var body=document.getElementById("dmpdfprobody"); if(!body)return;
    var S=dstate(); if(!S){body.innerHTML='<div class="dmpteas">Data belum siap.</div>';return}
@@ -9751,11 +9757,12 @@ body[data-t="u"] #acard{margin-top:0}
  function mount(){
   try{
    var anchor=document.getElementById("ai"); if(!anchor)return;
-   var card=anchor.closest(".card"); if(!card||document.getElementById("dmpredprocard"))return;
-   var el=document.createElement("div"); el.className="card"; el.id="dmpredprocard";
+   var card=anchor.closest(".card"); if(!card||document.getElementById("dmpredprocard")){card=null}
+   if(card){var el=document.createElement("div"); el.className="card"; el.id="dmpredprocard";
    card.parentNode.insertBefore(el,card.nextSibling);
    el.innerHTML='<h2>💎 Prediksi Akhir Bulan Pro</h2><div id="dmpredprobody"></div>';
-  }catch(e){return}
+   }
+  }catch(e){}
   try{
    var body=document.getElementById("dmpredprobody"); if(!body)return;
    var S=dstate(); if(!S){body.innerHTML='<div class="dmpteas">Data belum siap.</div>';return}
