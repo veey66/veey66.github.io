@@ -1749,6 +1749,7 @@ w.document.close()};
   try{document.body.classList.toggle("dm-pro",!!ok);localStorage.setItem("dm_pro",ok?"1":"0");if(ok)document.cookie="dmp=1;max-age=86400;path=/"}catch(e){}
   try{const own=em==="onlyova@gmail.com";document.body.classList.toggle("dm-owner",own);const tw=document.getElementById("tabown");if(tw)tw.style.display=own?"":"none"}catch(e){}
   if(ok)toast("💎 DuitMate Pro aktif sampai "+new Date(new Date(r.data?r.data.expires_at:Date.now()).getTime()+bonus*86400000).toLocaleDateString("id-ID")+(bonus?" (termasuk +"+bonus+" hari referral)":""));
+  if(ok){var dl=Math.ceil((new Date(r.data?r.data.expires_at:Date.now()+bonus*86400000)-new Date())/86400000);if(dl<=3&&dl>0)setTimeout(function(){toast("⚠️ Pro tinggal "+dl+" hari — perpanjang biar fitur Pro gak berhenti!")},4000);}
   return !!ok}catch(e){return false}}
  try{sbUser().then(u=>{if(u)proCheck()})}catch(e){}
  /* kartu dan tombol */
@@ -8883,5 +8884,69 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
 
 
 
+
+<!-- ===== DM OPS: flags kill-switch + rekap tahunan (self-contained, revert = hapus blok ini) ===== -->
+<script id="dmops-script">
+(function(){
+ if(window.__dmops)return; window.__dmops=1;
+ /* B. flags: fetch dm_flags, cache localStorage, kill-switch modul opsional */
+ var FLAGKEY="dm_flags_cache";
+ function applyFlags(f){
+   try{
+     if(f.fx_pack===false){
+       var st=document.getElementById("dmfx-style"); if(st)st.remove();
+       document.documentElement.classList.add("dm-fx-off");
+       var css=document.createElement("style"); css.textContent=".card,dialog,.swal2-popup{animation:none!important}";
+       document.head.appendChild(css);
+     }
+   }catch(e){}
+ }
+ function loadFlags(){
+   var cache=null; try{cache=JSON.parse(localStorage.getItem(FLAGKEY)||"{}")}catch(e){}
+   if(cache&&cache.t&&Date.now()-cache.t<21600000&&cache.f)applyFlags(cache.f);
+   try{
+     var sb=window.dmsb||window.sb||window.SBX;
+     if(!sb)return;
+     sb.from("dm_flags").select("key,enabled").then(function(r){
+       if(r.error)return;
+       var f={}; (r.data||[]).forEach(function(x){f[x.key]=x.enabled});
+       try{localStorage.setItem(FLAGKEY,JSON.stringify({t:Date.now(),f:f}))}catch(e){}
+       applyFlags(f);
+     });
+   }catch(e){}
+ }
+ loadFlags();
+
+ /* C. Rekap tahunan: tombol di Alat */
+ var pushed=false;
+ function addBtn(){
+   if(pushed||!document.querySelector(".sg"))return;
+   var gt=[...document.querySelectorAll(".sg")].find(function(x){try{return /Alat/.test(x.querySelector(".lbl").textContent)}catch(e){return false}});
+   var g=gt?gt.querySelector("div:last-child"):null;
+   if(g&&!document.getElementById("dmrecapBtn")){
+     var b=document.createElement("button"); b.className="btn"; b.id="dmrecapBtn"; b.textContent="📊 Rekap Tahun Ini";
+     b.onclick=recap; g.appendChild(b); pushed=true;
+   }
+ }
+ addBtn(); setInterval(function(){try{addBtn()}catch(e){}},1500);
+ function rp(n){try{return"Rp "+new Intl.NumberFormat("id-ID").format(Math.round(n))}catch(e){return"Rp "+Math.round(n)}}
+ function recap(){
+   try{
+     var S=window.S; if(!S||!S.tx){toast("Data transaksi belum siap");return}
+     var yr=new Date().getFullYear(),inn=0,out=0,nin=0,nout=0,cats={};
+     S.tx.forEach(function(t){
+       if(!t.date||t.date.slice(0,4)!=String(yr))return;
+       if(t.type==="out"){out+=t.amt;nout++;cats[t.cat]=(cats[t.cat]||0)+t.amt}
+       else{inn+=t.amt;nin++}
+     });
+     var top=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a]}).slice(0,3).map(function(c){return c+": "+rp(cats[c])}).join(" · ");
+     var msg="📊 Rekap "+yr+"\n\n📥 Masuk: "+rp(inn)+" ("+nin+" transaksi)\n📤 Keluar: "+rp(out)+" ("+nout+" transaksi)\n💰 Selisih: "+rp(inn-out)+"\n🏆 Kategori top: "+(top||"-")+"\n\nSemangat "+(yr+1)+"! 🎉";
+     if(window.ask)ask("Rekap "+yr,null,"",function(){},{msg:msg});
+     else toast("Rekap: masuk "+rp(inn)+", keluar "+rp(out));
+   }catch(e){toast("Rekap gagal: "+e.message)}
+ }
+})();
+</script>
+<!-- ===== /DM OPS ===== -->
 </body>
 </html>
