@@ -9303,5 +9303,78 @@ body[data-t="u"] #acard{margin-top:0}
 })();
 </script>
 <!-- ===== /DM EMERALD ===== -->
+
+<!-- ===== DM CHAT LIVE (self-contained, revert = hapus blok ini) ===== -->
+<style id="dmchat-live">
+#dcx{border:none;border-radius:18px;padding:0;width:min(92vw,380px);max-height:80vh;display:flex;flex-direction:column;background:linear-gradient(165deg,#0b2c23,#071b15);color:#e9f7f1}
+#dcx::backdrop{background:#000c}
+#dcx .dchd{padding:14px 16px;font-weight:800;color:#d4b45c;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d4b45c33}
+#dcx .dchd button{background:transparent;border:0;color:#7ba294;font-size:1.2rem;cursor:pointer}
+#dcxl{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:180px}
+#dcxl .bub{max-width:82%;padding:8px 12px;border-radius:14px;font-size:.86rem;line-height:1.4;white-space:pre-wrap;word-break:break-word}
+#dcxl .u{align-self:flex-end;background:#d4b45c;color:#221804;border-bottom-right-radius:4px;font-weight:600}
+#dcxl .o{align-self:flex-start;background:#ffffff14;border-bottom-left-radius:4px}
+#dcxl .sys{align-self:center;font-size:.72rem;color:#7ba294;text-align:center}
+#dcxf{display:flex}
+#dcxr{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #d4b45c33;flex:1}
+#dcxi{flex:1;background:#ffffff0d;border:1px solid #d4b45c44;border-radius:14px;padding:8px 12px;color:#e9f7f1;font-size:.9rem}
+#dcxb{padding:8px 16px;border:0;border-radius:14px;background:linear-gradient(135deg,#d4b45c,#c4a244);color:#221804;font-weight:800;font-size:.85rem;cursor:pointer}
+</style>
+<dialog id="dcx">
+ <div class="dchd"><span>💬 Chat dengan pemilik DuitMate</span><button id="dcxx" type="button">✕</button></div>
+ <div id="dcxl"></div>
+ <form id="dcxf"><div id="dcxr"><input id="dcxi" maxlength="500" placeholder="Tulis pesan…" autocomplete="off"><button id="dcxb" type="submit">Kirim</button></div></form>
+</dialog>
+<script id="dmchat-script">
+(function(){
+ if(window.__dmcx)return;window.__dmcx=1;
+ var open=false,timer=null,myEmail="";
+ function box(){return document.getElementById("dcx")}
+ function list(){return document.getElementById("dcxl")}
+ function esc(t){var d=document.createElement("div");d.textContent=t;return d.innerHTML}
+ function draw(r){
+   var l=list();if(!l)return;l.innerHTML="";
+   l.insertAdjacentHTML("beforeend",'<div class="sys">Masukanmu langsung dibaca pemilik. Balasan muncul di sini & dikirim ke email. — Tim DuitMate 🙏</div>');
+   (r||[]).forEach(function(m){
+     l.insertAdjacentHTML("beforeend",'<div class="bub '+(m.sender==="user"?"u":"o")+'">'+esc(m.msg)+"</div>");
+   });
+   l.scrollTop=l.scrollHeight;
+ }
+ async function load(){
+   try{var r=await SBX.from("dm_chat").select("sender,msg,created_at").order("created_at",{ascending:true}).limit(100);draw(r.data||[])}catch(e){}
+ }
+ async function openChat(){
+   try{
+     var u=await sbUser();var em=u&&u.email;myEmail=em||"";
+     if(!em){toast("Masuk akun cloud dulu di Akun Saya biar bisa chat");return}
+     var d=box();if(!d)return;
+     d.showModal();open=true;await load();
+     clearInterval(timer);timer=setInterval(function(){if(open)load()},5000);
+   }catch(e){}
+ }
+ function closeChat(){open=false;clearInterval(timer);try{box().close()}catch(e){}}
+ document.addEventListener("click",function(e){if(e.target&&e.target.id==="dcxx")closeChat()});
+ document.addEventListener("submit",async function(ev){
+   if(ev.target&&ev.target.id==="dcxf"){
+     ev.preventDefault();
+     var i=document.getElementById("dcxi"),v=(i.value||"").trim();if(!v)return;
+     i.value="";
+     try{var r=await SBX.from("dm_chat").insert({email:myEmail.toLowerCase(),sender:"user",msg:v.slice(0,500)});
+       if(r.error){toast("Gagal: "+r.error.message);return}
+     }catch(e){toast("Gagal kirim");return}
+     await load();
+   }
+ });
+ window.dmOpenChat=openChat;
+ function hook(){
+   document.querySelectorAll("#achelp").forEach(function(b){
+     if(b.dataset.dmc)return;b.dataset.dmc="1";
+     b.addEventListener("click",function(ev){ev.stopImmediatePropagation();openChat()},true);
+   });
+ }
+ var n=0,iv=setInterval(function(){if(++n>60)return clearInterval(iv);try{hook()}catch(e){}},2000);
+})();
+</script>
+<!-- ===== /DM CHAT LIVE ===== -->
 </body>
 </html>
