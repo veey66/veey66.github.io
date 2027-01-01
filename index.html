@@ -471,7 +471,7 @@ function render(){
  const by={};out.forEach(t=>by[t.cat]=(by[t.cat]||0)+t.amt);
  const ent=Object.entries(by).sort((a,b)=>b[1]-a[1]);let off=25,sv="";
  sv+=`<circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--line)" stroke-width="6"/>`;
- ent.forEach(([k,v])=>{const p=v/O*100;sv+=`<circle cx="21" cy="21" r="15.9" fill="none" stroke="${CATS[k].c}" stroke-width="6" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${off}"/>`;off-=p});
+ ent.forEach(([k,v])=>{const p=v/O*100;sv+=`<circle cx="21" cy="21" r="15.9" fill="none" stroke="${(CATS[k]||{}).c||\"#8a8f80\"}" stroke-width="6" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${off}"/>`;off-=p});
  sv+=`<text x="21" y="20" text-anchor="middle" font-size="3" fill="var(--mut)">TOTAL</text><text x="21" y="25" text-anchor="middle" font-size="4" font-weight="700" fill="var(--ink)">${O>=1e6?(O/1e6).toFixed(1).replace(".",",")+"jt":Math.round(O/1000)+"rb"}</text>`;
  $("donut").innerHTML=sv;
  $("legend").innerHTML=ent.length?ent.map(([k,v])=>`<div class="lg"><b style="background:${CATS[k].c}"></b><span>${k} ${Math.round(v/O*100)}%</span><em style="font-style:normal;color:var(--mut)">${rp(v)}</em></div>`).join(""):'<div class="empty">Belum ada pengeluaran</div>';
@@ -9389,7 +9389,7 @@ body[data-t="u"] #acard{margin-top:0}
 <script id="dmbudgetpro-script">
 (function(){
  if(window.__dmbudgetpro)return;window.__dmbudgetpro=1;
- function dstate(){try{if(window.S&&window.S.tx)return window.S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
+ function dstate(){try{if(typeof S!=="undefined"&&S&&S.tx)return S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
  function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
  function rp(n){try{return "Rp "+Number(n||0).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
@@ -9447,7 +9447,7 @@ body[data-t="u"] #acard{margin-top:0}
 <script id="dmgoalpro-script">
 (function(){
  if(window.__dmgoalpro)return;window.__dmgoalpro=1;
- function dstate(){try{if(window.S&&window.S.tx)return window.S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
+ function dstate(){try{if(typeof S!=="undefined"&&S&&S.tx)return S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
  function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
  function rp(n){try{return "Rp "+Number(n||0).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
@@ -9507,7 +9507,7 @@ body[data-t="u"] #acard{margin-top:0}
 <script id="dmcalpro-script">
 (function(){
  if(window.__dmcalpro)return;window.__dmcalpro=1;
- function dstate(){try{if(window.S&&window.S.tx)return window.S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
+ function dstate(){try{if(typeof S!=="undefined"&&S&&S.tx)return S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
  function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
  function rp(n){try{return "Rp "+Number(n||0).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
@@ -9565,7 +9565,7 @@ body[data-t="u"] #acard{margin-top:0}
 <script id="dmwalletpro-script">
 (function(){
  if(window.__dmwalletpro)return;window.__dmwalletpro=1;
- function dstate(){try{if(window.S&&window.S.tx)return window.S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
+ function dstate(){try{if(typeof S!=="undefined"&&S&&S.tx)return S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
  function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
  function rp(n){try{return "Rp "+Number(n||0).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
@@ -9628,7 +9628,7 @@ body[data-t="u"] #acard{margin-top:0}
 <script id="dmexportpro-script">
 (function(){
  if(window.__dmexportpro)return;window.__dmexportpro=1;
- function dstate(){try{if(window.S&&window.S.tx)return window.S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
+ function dstate(){try{if(typeof S!=="undefined"&&S&&S.tx)return S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
  function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
  function rp(n){try{return "Rp "+Number(n||0).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
@@ -9685,7 +9685,7 @@ body[data-t="u"] #acard{margin-top:0}
 <script id="dmpdfpro-script">
 (function(){
  if(window.__dmpdfpro)return;window.__dmpdfpro=1;
- function dstate(){try{if(window.S&&window.S.tx)return window.S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
+ function dstate(){try{if(typeof S!=="undefined"&&S&&S.tx)return S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
  function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
  function rp(n){try{return "Rp "+Number(n||0).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
@@ -9748,7 +9748,7 @@ body[data-t="u"] #acard{margin-top:0}
 <script id="dmpredictpro-script">
 (function(){
  if(window.__dmpredictpro)return;window.__dmpredictpro=1;
- function dstate(){try{if(window.S&&window.S.tx)return window.S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
+ function dstate(){try{if(typeof S!=="undefined"&&S&&S.tx)return S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
  function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
  function rp(n){try{return "Rp "+Number(n||0).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
