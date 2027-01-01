@@ -9550,5 +9550,67 @@ body[data-t="u"] #acard{margin-top:0}
 })();
 </script>
 
+<!-- ===== DM WALLETPRO (self-contained, revert = hapus blok ini) ===== -->
+<style id="dmwalletpro-style">
+#dmwalletprocard .dmpp{display:flex;align-items:center;gap:6px;margin:4px 0}
+#dmwalletprocard .dmpbar{flex:1;height:8px;background:var(--line,#e5e7eb);border-radius:99px;overflow:hidden}
+#dmwalletprocard .dmpbar i{display:block;height:100%;background:var(--acc,#10b981);border-radius:99px}
+#dmwalletprocard .dmpbar i.hot{background:#ef4b2f}
+#dmwalletprocard .dmpteas{color:#a9cbbc;font-size:.85rem;margin:6px 0}
+#dmwalletprocard button{width:auto!important}
+</style>
+<script id="dmwalletpro-script">
+(function(){
+ if(window.__dmwalletpro)return;window.__dmwalletpro=1;
+ function dstate(){try{if(window.S&&window.S.tx)return window.S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
+ function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+ function rp(n){try{return "Rp "+Number(n||0).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
+ function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+
+ function mount(){
+  try{
+   var anchor=document.getElementById("wal"); if(!anchor)return;
+   var card=anchor.closest(".card"); if(!card||document.getElementById("dmwalletprocard"))return;
+   var el=document.createElement("div"); el.className="card"; el.id="dmwalletprocard";
+   card.parentNode.insertBefore(el,card.nextSibling);
+   el.innerHTML='<h2>💎 Transfer Antar Dompet Pro</h2><div id="dmwalletprobody"></div>';
+  }catch(e){return}
+  try{
+   var body=document.getElementById("dmwalletprobody"); if(!body)return;
+   var S=dstate(); if(!S){body.innerHTML='<div class="dmpteas">Data belum siap.</div>';return}
+   if(!isPro()){body.innerHTML='<div class="dmpteas">🔒 Transfer = 2 transaksi otomatis (keluar dari dompet asal, masuk ke dompet tujuan) sehingga laporan tetap akurat. Khusus DuitMate Pro.</div>';return}
+   var bal={};(S.wallets||[]).forEach(function(w){bal[w]=0});
+   (S.tx||[]).forEach(function(t){var w=(S.wallets||[]).indexOf(t.w)>=0?t.w:(S.wallets||[])[0];if(w&&w in bal)bal[w]+=t.type==="in"?t.amt:-t.amt});
+   (S.tf||[]).forEach(function(f){if(f.from in bal)bal[f.from]-=f.amt;if(f.to in bal)bal[f.to]+=f.amt});
+   var tot=0;Object.keys(bal).forEach(function(k){tot+=bal[k]});
+   var sig=JSON.stringify([bal,tot,(S.wallets||[]).length]);
+   if(body.dataset.sig===sig)return; body.dataset.sig=sig;
+   var h=(S.wallets||[]).map(function(w){return '<div class="row"><b>'+esc(w)+'</b><span>'+rp(bal[w]||0)+'</span></div>'}).join("");
+   h+='<div class="row" style="border-top:1px solid var(--line,#e5e7eb);margin-top:4px;padding-top:4px"><b>Total semua dompet</b><span style="font-weight:700">'+rp(tot)+'</span></div>';
+   h+='<div style="display:flex;gap:6px;margin-top:8px"><button class="btn pri" id="dmwtf">⇄ Transfer (2 transaksi)</button></div>';
+   body.innerHTML=h;
+   document.getElementById("dmwtf").onclick=function(){
+     if(!window.ask)return;
+     window.ask("Transfer antar dompet (2 tx)","Dari dompet",(S.wallets||["Tunai"])[0],function(f,t,n){
+       try{
+         var m=0; try{m=parseInt(String(n).replace(/[^\d]/g,""))||0}catch(e){}
+         var S2=dstate(); if(!S2||!(m>0))return;
+         if(!((S2.wallets||[]).indexOf(f)>=0&&(S2.wallets||[]).indexOf(t)>=0&&f!==t))return;
+         var ds=iso(new Date());
+         S2.tx.push({id:Math.random().toString(36).slice(2),type:"out",amt:m,cat:"Transfer",note:"Transfer ke "+t,date:ds,w:f});
+         S2.tx.push({id:Math.random().toString(36).slice(2),type:"in",amt:m,cat:"Transfer",note:"Transfer dari "+f,date:ds,w:t});
+         try{save()}catch(e){}
+         try{render()}catch(e){}
+         body.dataset.sig="";
+       }catch(e){}
+     },{l2:"Ke dompet",d2:(S.wallets||["","Bank"])[1]||"",l3:"Nominal (mis. 200rb)"});
+   };
+  }catch(e){}
+ }
+ setInterval(mount,1500);try{mount()}catch(e){}
+})();
+</script>
+
 </body>
 </html>
