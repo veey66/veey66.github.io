@@ -806,7 +806,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x
 /* === fitur baru: transaksi berulang, PayLater, filter alat === */
 (function(){
  const ym=()=>iso(today).slice(0,7);
- function recAuto(){if(!S)return;S.rec=S.rec||[];let ch=0;const dim=new Date(today.getFullYear(),today.getMonth()+1,0).getDate();
+ function recAuto(){if(typeof S==="undefined"||!S)return;if(!(document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"))return;S.rec=S.rec||[];return;/* DM RECURPRO: auto-tulis dimatikan, pencatatan via konfirmasi kartu Transaksi Berulang Pro */let ch=0;const dim=new Date(today.getFullYear(),today.getMonth()+1,0).getDate();
   S.rec.forEach(r=>{const dy=Math.min(r.day,dim);if(r.last!==ym()&&today.getDate()>=dy){S.tx.push({id:rid(),type:r.type,amt:r.amt,cat:r.cat,note:r.name,date:ym()+"-"+pad(dy),w:S.wallets[0]});r.last=ym();ch++}});
   if(ch){save();setTimeout(()=>toast("🔁 "+ch+" transaksi berulang dicatat"),400)}}
  function recUi(){const l=$("reclist");if(!l)return;const R=S.rec||[];
