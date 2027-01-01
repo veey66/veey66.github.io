@@ -9730,5 +9730,62 @@ body[data-t="u"] #acard{margin-top:0}
 })();
 </script>
 
+<!-- ===== DM PREDICTPRO (self-contained, revert = hapus blok ini) ===== -->
+<style id="dmpredictpro-style">
+#dmpredictprocard .dmpp{display:flex;align-items:center;gap:6px;margin:4px 0}
+#dmpredictprocard .dmpbar{flex:1;height:8px;background:var(--line,#e5e7eb);border-radius:99px;overflow:hidden}
+#dmpredictprocard .dmpbar i{display:block;height:100%;background:var(--acc,#10b981);border-radius:99px}
+#dmpredictprocard .dmpbar i.hot{background:#ef4b2f}
+#dmpredictprocard .dmpteas{color:#a9cbbc;font-size:.85rem;margin:6px 0}
+#dmpredictprocard button{width:auto!important}
+</style>
+<script id="dmpredictpro-script">
+(function(){
+ if(window.__dmpredictpro)return;window.__dmpredictpro=1;
+ function dstate(){try{if(window.S&&window.S.tx)return window.S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
+ function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+ function rp(n){try{return "Rp "+Number(n||0).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
+ function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+
+ function mount(){
+  try{
+   var anchor=document.getElementById("ai"); if(!anchor)return;
+   var card=anchor.closest(".card"); if(!card||document.getElementById("dmpredprocard"))return;
+   var el=document.createElement("div"); el.className="card"; el.id="dmpredprocard";
+   card.parentNode.insertBefore(el,card.nextSibling);
+   el.innerHTML='<h2>💎 Prediksi Akhir Bulan Pro</h2><div id="dmpredprobody"></div>';
+  }catch(e){return}
+  try{
+   var body=document.getElementById("dmpredprobody"); if(!body)return;
+   var S=dstate(); if(!S){body.innerHTML='<div class="dmpteas">Data belum siap.</div>';return}
+   if(!isPro()){body.innerHTML='<div class="dmpteas">🔒 Proyeksi total pengeluaran akhir bulan dari rata-rata 30 hari terakhir + peringatan defisit. Khusus DuitMate Pro.</div>';return}
+   var t=new Date(),pre=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-";
+   var cut=new Date(Date.now()-30*86400000).toISOString().slice(0,10);
+   var t30=(S.tx||[]).filter(function(x){return x.type==="out"&&x.date>=cut&&x.date<=iso(new Date())});
+   var avg=t30.length?t30.reduce(function(a,x){return a+x.amt},0)/30:0;
+   var dim=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();
+   var proj=avg*dim;
+   var mi=(S.tx||[]).filter(function(x){return x.type==="in"&&x.date&&x.date.indexOf(pre)===0}).reduce(function(a,x){return a+x.amt},0);
+   var mo=(S.tx||[]).filter(function(x){return x.type==="out"&&x.date&&x.date.indexOf(pre)===0}).reduce(function(a,x){return a+x.amt},0);
+   var sig=JSON.stringify([Math.round(avg),proj,mi,mo]);
+   if(body.dataset.sig===sig)return; body.dataset.sig=sig;
+   var h='<div class="row"><b>Rata-rata keluar / hari (30 hari)</b><span>'+rp(Math.round(avg))+'</span></div>';
+   h+='<div class="row"><b>Proyeksi total bulan ini</b><span style="font-weight:700">'+rp(Math.round(proj))+'</span></div>';
+   h+='<div class="row"><b>Sudah terpakai bulan ini</b><span>'+rp(mo)+'</span></div>';
+   var warn="";
+   if(mi>0&&proj>mi)warn='⚠️ Peringatan defisit: proyeksi pengeluaran ('+rp(Math.round(proj))+') lebih besar dari pemasukan bulan ini ('+rp(Math.round(mi))+'). Rem pengeluaran ya.';
+   else if(S.budget>0&&proj>S.budget)warn='⚠️ Proyeksi '+rp(Math.round(proj))+' lewat dari anggaran '+rp(S.budget)+'.';
+   if(!t30.length)h+='<div class="sub">Belum ada pengeluaran 30 hari terakhir — catat transaksi dulu.</div>';
+   if(warn)h+='<div class="sub" style="color:#ef4b2f;font-weight:600">'+warn+'</div>';
+   else h+='<div class="sub" style="color:#7ed321">Ritme aman: proyeksi masih dalam batas pemasukan/anggaran.</div>';
+   h+='<div class="sub" style="margin-top:6px">Dihitung dari transaksi asli 30 hari terakhir, tanpa data eksternal.</div>';
+   body.innerHTML=h;
+  }catch(e){}
+ }
+ setInterval(mount,1500);try{mount()}catch(e){}
+})();
+</script>
+
 </body>
 </html>
