@@ -9345,7 +9345,7 @@ body[data-t="u"] #acard{margin-top:0}
  }
  async function openChat(){
    try{
-     var u=await sbUser();var em=u&&u.email;myEmail=em||"";
+     var uu=await SBX.auth.getUser();var em=uu&&uu.data&&uu.data.user&&uu.data.user.email;myEmail=em||"";
      if(!em){toast("Masuk akun cloud dulu di Akun Saya biar bisa chat");return}
      var d=box();if(!d)return;
      d.showModal();open=true;await load();
