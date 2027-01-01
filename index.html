@@ -8993,5 +8993,133 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
 })();
 </script>
 <!-- ===== /DM FEEDBACK REPLY VIEWER ===== -->
+<!-- ===== DM REG (self-contained, revert = hapus blok ini) ===== -->
+<style id="dmreg-style">
+#dmregWrap{position:fixed;inset:0;z-index:99999;display:none;place-items:center;padding:20px;overflow:hidden;background:#e8eef0;color:#14282f;font:16px/1.5 system-ui,sans-serif}
+@media (prefers-color-scheme:dark){#dmregWrap{background:#0f1c21;color:#e6f0f2;--drline:#36505a;--drcard:#172a31b8;--drbtn:#5cc8bd;--drbtnink:#08211f;--drerr:#ffb4ab}}
+#dmregWrap.on{display:grid}
+#dmregWrap *{box-sizing:border-box}
+.dr-aurora{position:absolute;inset:-20%;background:radial-gradient(circle at 25% 30%,#5cc8bd88,transparent 35%),radial-gradient(circle at 75% 65%,#4f7dff77,transparent 38%);animation:drAur 12s ease-in-out infinite alternate}
+@keyframes drAur{from{transform:translate(0,0)}to{transform:translate(6%,-5%)}}
+.dr-card{position:relative;width:100%;max-width:380px;padding:28px 24px;border:1px solid #ffffff55;border-radius:20px;background:var(--drcard,#ffffffb8);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 20px 50px #0003;animation:drIn .8s cubic-bezier(.22,1,.36,1)}
+@keyframes drIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes drShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.dr-title{margin:0 0 8px;font-size:1.6rem}
+.dr-title span{display:inline-block;animation:drL .5s both}
+@keyframes drL{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.dr-sub{font-size:.9rem;opacity:.75;margin-bottom:4px}
+#dmregWrap label{display:block;margin:14px 0 6px;font-weight:600}
+#dmregWrap input{width:100%;padding:12px 14px;font:inherit;color:inherit;background:transparent;border:1.5px solid var(--drline,#b9c8cd);border-radius:10px}
+#dmregWrap input:focus-visible,#dmregWrap button:focus-visible{outline:3px solid var(--drbtn,#0b6e69);outline-offset:2px}
+#dmregWrap button{width:100%;margin-top:18px;padding:13px;font:inherit;font-weight:700;border:0;border-radius:10px;background:var(--drbtn,#0b6e69);color:var(--drbtnink,#fff);cursor:pointer;transition:transform .15s}
+#dmregWrap button:active{transform:scale(.95)}
+#dmregWrap button.dr-link{background:transparent;color:inherit;font-weight:400;font-size:.85rem;margin-top:8px;text-decoration:underline}
+.dr-count{font-size:.85rem;opacity:.7;margin-top:8px}
+.dr-msg{color:inherit;min-height:1.5em;margin:10px 0 0;font-size:.9rem}
+.dr-msg.err{color:var(--drerr,#b3261e)}
+</style>
+
+<script id="dmreg-script">
+(function(){
+ if(window.__dmreg)return; window.__dmreg=1;
+ var ov=null,pend=null;
+ function sb(){return window.dmsb||window.sb||window.SBX}
+ function esc(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+ function build(){
+   ov=document.createElement("div"); ov.id="dmregWrap";
+   ov.innerHTML=''+
+    '<div class="dr-aurora"></div>'+
+    '<div class="dr-card">'+
+     '<h1 class="dr-title">Daftar akun</h1>'+
+     '<div class="dr-sub" id="drSub">Buat akun dulu buat mulai — datamu otomatis ke cloud</div>'+
+     '<div id="drStep1">'+
+      '<label for="drNama">Nama lengkap</label><input id="drNama" type="text" autocomplete="name" placeholder="Nama kamu">'+
+      '<label for="drEmail">Email</label><input id="drEmail" type="email" autocomplete="email" placeholder="nama@email.com">'+
+      '<label for="drSandi">Kata sandi (minimal 8 karakter)</label><input id="drSandi" type="password" autocomplete="new-password" placeholder="••••••••">'+
+      '<div class="dr-count"><span id="drCount">0</span> karakter</div>'+
+      '<button id="drGo">Daftar</button>'+
+     '</div>'+
+     '<div id="drStep2" style="display:none">'+
+      '<div class="dr-sub">Kode 6 digit sudah dikirim ke <b id="drEm2"></b>. Cek inbox/spam Gmail.</div>'+
+      '<label for="drKode">Kode dari Gmail</label><input id="drKode" type="text" inputmode="numeric" maxlength="6" placeholder="123456" style="text-align:center;letter-spacing:8px;font-size:1.3rem">'+
+      '<button id="drVer">Verifikasi & Masuk</button>'+
+      '<button id="drResend" class="dr-link">Kirim ulang kode</button>'+
+     '</div>'+
+     '<p class="dr-msg" id="drMsg" role="status"></p>'+
+    '</div>';
+   document.body.appendChild(ov);
+   $("drSandi").addEventListener("input",function(){$("drCount").textContent=this.value.length});
+   $("drGo").onclick=daftar;
+   $("drVer").onclick=verif;
+   $("drResend").onclick=resend;
+   $("drKode").addEventListener("keydown",function(e){if(e.key==="Enter")verif()});
+   $("drEmail").addEventListener("keydown",function(e){if(e.key==="Enter")$("drSandi").focus()});
+   ov.addEventListener("click",function(e){ if(e.target===ov)shake(); });
+ }
+ function $(id){return document.getElementById(id)}
+ function msg(m,err){$("drMsg").textContent=m||"";$("drMsg").classList.toggle("err",!!err);if(err&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var c=document.querySelector(".dr-card");c.style.animation="drShake .4s";setTimeout(function(){c.style.animation=""},450)}}
+ function shake(){msg("Selesaikan dulu pendaftarannya ya 😊",true)}
+ function daftar(){
+   var nama=$("drNama").value.trim(),em=$("drEmail").value.trim(),pw=$("drSandi").value;
+   if(!nama)return msg("Isi nama lengkap kamu.",true);
+   if(!/^\S+@\S+\.\S+$/.test(em))return msg("Tulis email yang benar, contoh: nama@email.com.",true);
+   if(pw.length<8)return msg("Kata sandi minimal 8 karakter.",true);
+   msg("Mendaftarkan…"); $("drGo").disabled=true;
+   var c=sb(); if(!c){$("drGo").disabled=false;return msg("Cloud belum siap, muat ulang halaman.",true)}
+   c.auth.signUp({email:em,password:pw,options:{data:{full_name:nama}}}).then(function(r){
+     $("drGo").disabled=false;
+     if(r.error){if(/already registered|user already/i.test(r.error.message)){msg("Email sudah terdaftar — pakai tombol Masuk di bawah.",true);showLoginHint()}else msg(r.error.message,true);return}
+     pend={email:em,nama:nama};
+     $("drEm2").textContent=em;
+     $("drStep1").style.display="none"; $("drStep2").style.display="block";
+     $("drKode").focus(); msg("✓ Kode terkirim ke Gmail kamu","");
+   }).catch(function(e){$("drGo").disabled=false;msg(e.message||"Gagal daftar",true)});
+ }
+ function resend(){
+   if(!pend)return; msg("Mengirim ulang…");
+   sb().auth.resend({type:"signup",email:pend.email}).then(function(r){
+     msg(r.error?("Gagal: "+r.error.message):"✓ Kode baru terkirim","");
+   });
+ }
+ function showLoginHint(){
+   var s2=$("drStep2"); s2.style.display="none"; $("drStep1").style.display="block";
+   $("drGo").textContent="Masuk dengan kode Gmail"; $("drGo").onclick=masukOtp;
+ }
+ function masukOtp(){
+   var em=$("drEmail").value.trim();
+   if(!/^\S+@\S+\.\S+$/.test(em))return msg("Isi email yang benar dulu.",true);
+   msg("Mengirim kode…"); $("drGo").disabled=true;
+   sb().auth.signInWithOtp({email:em}).then(function(r){
+     $("drGo").disabled=false;
+     if(r.error)return msg(r.error.message,true);
+     pend={email:em};
+     $("drEm2").textContent=em; $("drStep1").style.display="none"; $("drStep2").style.display="block"; $("drKode").focus(); msg("✓ Kode masuk terkirim","");
+   });
+ }
+ function verif(){
+   var kode=$("drKode").value.trim(); if(!/^\d{4,8}$/.test(kode))return msg("Masukkan kode 6 digit dari Gmail.",true);
+   msg("Memverifikasi…"); $("drVer").disabled=true;
+   sb().auth.verifyOTP({email:pend.email,token:kode,type:pend.nama?"signup":"email"}).then(function(r){
+     $("drVer").disabled=false;
+     if(r.error)return msg(r.error.message,true);
+     try{localStorage.setItem("dm_registered","1")}catch(e){}
+     try{var S=JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null");if(S){S.prf=S.prf||{};if(!S.prf.nama)S.prf.nama=pend.nama;localStorage.setItem("duitmate"+(localStorage.getItem("duitmate_p")||""),JSON.stringify(S));if(window.save)window.save()}}catch(e){}
+     msg("✓ Akun aktif! Memuat aplikasi…");
+     setTimeout(function(){location.reload()},900);
+   });
+ }
+ function boot(){
+   if(!sb())return setTimeout(boot,800);
+   sb().auth.getSession().then(function(r){
+     var has=r&&r.data&&r.data.session;
+     if(!has){if(!ov)build();ov.classList.add("on");ov.style.display="grid"}
+     else{if(ov)ov.style.display="none"}
+   });
+ }
+ boot(); setTimeout(boot,2500);
+})();
+
+</script>
+<!-- ===== /DM REG ===== -->
 </body>
 </html>
