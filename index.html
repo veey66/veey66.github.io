@@ -9493,5 +9493,62 @@ body[data-t="u"] #acard{margin-top:0}
 })();
 </script>
 
+<!-- ===== DM CALPRO (self-contained, revert = hapus blok ini) ===== -->
+<style id="dmcalpro-style">
+#dmcalprocard .dmpp{display:flex;align-items:center;gap:6px;margin:4px 0}
+#dmcalprocard .dmpbar{flex:1;height:8px;background:var(--line,#e5e7eb);border-radius:99px;overflow:hidden}
+#dmcalprocard .dmpbar i{display:block;height:100%;background:var(--acc,#10b981);border-radius:99px}
+#dmcalprocard .dmpbar i.hot{background:#ef4b2f}
+#dmcalprocard .dmpteas{color:#a9cbbc;font-size:.85rem;margin:6px 0}
+#dmcalprocard button{width:auto!important}
+</style>
+<script id="dmcalpro-script">
+(function(){
+ if(window.__dmcalpro)return;window.__dmcalpro=1;
+ function dstate(){try{if(window.S&&window.S.tx)return window.S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
+ function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+ function rp(n){try{return "Rp "+Number(n||0).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
+ function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+
+ function mount(){
+  try{
+   var anchor=document.getElementById("heat"); if(!anchor)return;
+   var card=anchor.closest(".card"); if(!card||document.getElementById("dmcalprocard"))return;
+   var el=document.createElement("div"); el.className="card"; el.id="dmcalprocard";
+   card.parentNode.insertBefore(el,card.nextSibling);
+   el.innerHTML='<h2>💎 Kalender Arus Kas Pro</h2><div id="dmcalprobody"></div>';
+  }catch(e){return}
+  try{
+   var body=document.getElementById("dmcalprobody"); if(!body)return;
+   var S=dstate(); if(!S){body.innerHTML='<div class="dmpteas">Data belum siap.</div>';return}
+   if(!isPro()){body.innerHTML='<div class="dmpteas">🔒 Lihat arus kas harian bulan berjalan: titik hijau = lebih banyak masuk, merah = lebih banyak keluar. Ketuk tanggal untuk rincian. Khusus DuitMate Pro.</div>';return}
+   var t=new Date(),y=t.getFullYear(),m=t.getMonth(),pre=y+"-"+String(m+1).padStart(2,"0")+"-";
+   var dim=new Date(y,m+1,0).getDate();
+   var day={},sigp=[];
+   (S.tx||[]).forEach(function(tx){if(tx.date&&tx.date.indexOf(pre)===0){var dd=parseInt(tx.date.slice(8),10);day[dd]=day[dd]||{i:0,o:0};day[dd][tx.type==="in"?"i":"o"]+=tx.amt}});
+   var sig=JSON.stringify([pre,day,today_()]);
+   if(body.dataset.sig===sig)return; body.dataset.sig=sig;
+   function today_(){return iso(new Date())}
+   var h='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:.72rem">';
+   var first=new Date(y,m,1).getDay();
+   for(var b=0;b<first;b++)h+='<div></div>';
+   for(var d=1;d<=dim;d++){
+     var v=day[d],cls=v?(v.i>v.o?"gd":(v.o>v.i||v.o>0?"rd":"gd")):"",ds=pre+String(d).padStart(2,"0");
+     h+='<div data-dcal="'+ds+'" style="text-align:center;padding:3px 0;border-radius:6px;cursor:pointer;background:'+(cls==="gd"?"rgba(126,211,74,.18)":cls==="rd"?"rgba(239,75,47,.18)":"transparent")+'">'+d+(v?'<div style="font-size:.6rem;color:'+(cls==="gd"?"#7ed321":"#ef4b2f")+'">●</div>':'<div style="font-size:.6rem;opacity:.35">·</div>')+'</div>';
+   }
+   h+='</div><div class="sub" style="margin-top:6px">Hijau = arus kas positif, merah = keluar lebih besar. Ketuk tanggal untuk rincian transaksi hari itu.</div>';
+   body.innerHTML=h;
+   body.onclick=function(e){var c=e.target.closest("[data-dcal]");if(!c)return;
+     var ds=c.getAttribute("data-dcal"),list=(S.tx||[]).filter(function(x){return x.date===ds});
+     var msg=list.length?list.map(function(x){return (x.type==="in"?"➕ ":"➖ ")+x.cat+" "+rp(x.amt)+(x.note?" — "+x.note:"")}).join("\n"):"Tidak ada transaksi tanggal "+ds+".";
+     if(window.ask)window.ask("Transaksi "+ds,null,"",null,{msg:msg});
+   };
+  }catch(e){}
+ }
+ setInterval(mount,1500);try{mount()}catch(e){}
+})();
+</script>
+
 </body>
 </html>
