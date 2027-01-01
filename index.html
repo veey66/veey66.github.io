@@ -9120,7 +9120,7 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
    sb().auth.resend({type:pend.nama?"signup":"email",email:pend.email}).then(function(r){
      if(r.error)return msg("Gagal: "+r.error.message,true);
      msg("✓ Kode baru terkirim ke Gmail","");
-     var b=$("drResend"); b.disabled=true; var t=30;
+     var b=$("drResend"); b.disabled=true; var t=40;
      b.textContent="Kirim ulang ("+t+"s)";
      var iv=setInterval(function(){t--; if(t<=0){clearInterval(iv);b.disabled=false;b.textContent="Kirim ulang kode"}else b.textContent="Kirim ulang ("+t+"s)"},1000);
    });
