@@ -8075,27 +8075,6 @@ strong,b{font-weight:590}
 .tabbtn,.chip{font-weight:510}
 dialog h2{font-size:18px}
 
-/* == Dark Luxury (tab Alat) == */
-html.dlon .card[data-tab="k"]{background:linear-gradient(160deg,#17131f 0%,#0d0a13 100%);border:1px solid rgba(201,169,74,.28);box-shadow:0 10px 28px rgba(10,8,16,.45)}
-html.dlon .card[data-tab="k"] h2{color:#e9d68f;letter-spacing:.03em}
-html.dlon .card[data-tab="k"] .sub{color:#9a93ac}
-html.dlon .card[data-tab="k"] .btn{background:transparent;border:1px solid rgba(201,169,74,.5);color:#e9d68f}
-html.dlon .card[data-tab="k"] .btn:hover{background:rgba(201,169,74,.12)}
-html.dlon .card[data-tab="k"] .btn.pri{background:linear-gradient(135deg,#d4b45c,#8f7420);border:none;color:#17121f}
-html.dlon .card[data-tab="k"] .khead{color:#c9a94a!important}
-html.dlon .card[data-tab="k"] input,.card[data-tab="k"] select,.card[data-tab="k"] textarea{background:#171320;border:1px solid rgba(201,169,74,.3);color:#efe9d8}
-/* Tombol Alat di tab bar: Dark Luxury */
-html.dlon #tabbar button[data-t="k"]{color:#c9a94a}
-html.dlon #tabbar button[data-t="k"] svg{fill:#c9a94a}
-html.dlon #tabbar button[data-t="k"].on,#tabbar button[data-t="k"].pv{color:#e9d68f!important;background:linear-gradient(165deg,rgba(201,169,74,.32),rgba(201,169,74,.10) 55%,rgba(212,180,92,.22))!important;box-shadow:inset 0 1.2px 0 rgba(233,214,143,.35),0 8px 18px -10px #c9a94a!important}
-html.dlon #tabbar button[data-t="k"]:active{transform:scale(.93)}
-/* Slide on/off Dark Luxury */
-.dlxrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 2px}
-.dlxrow .lbl{margin:0}
-.dlxsw{position:relative;width:52px;height:28px;border-radius:999px;background:#2a2438;cursor:pointer;transition:background .3s;flex:0 0 auto;border:1px solid rgba(201,169,74,.35)}
-.dlxsw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#8f8a9c;transition:transform .3s cubic-bezier(.34,1.3,.64,1),background .3s}
-html.dlon .dlxsw{background:linear-gradient(135deg,#d4b45c,#8f7420)}
-html.dlon .dlxsw::after{transform:translateX(24px);background:#17121f}
 </style>
 <script>
 /* == Kit Kelola: 20 alat pemilik (owner-only) — Linear chrome, tanpa emoji == */
@@ -8554,25 +8533,7 @@ var n=0;var iv=setInterval(function(){if(n++>120){clearInterval(iv);return}
 
 
 <script>
-/* Dark Luxury: slide on/off (default ON) */
-(function(){
-function apply(on){document.documentElement.classList.toggle('dlon',on);try{localStorage.setItem('dm_dlx',on?'1':'0')}catch(e){}}
-var on=true;try{on=localStorage.getItem('dm_dlx')!=='0'}catch(e){}
-apply(on);
-function mount(){
- if(document.querySelector('.dlxrow'))return;
- var cards=document.querySelectorAll('.card[data-tab="k"]');
- var target=null;
- for(var i=0;i<cards.length;i++){var h=cards[i].querySelector('h2');if(h&&/alat dan pengaturan/i.test((h.textContent||'')+' '+(cards[i].id||''))){target=cards[i];break}}
- if(!target&&cards.length)target=cards[0];
- if(!target)return false;
- target.insertAdjacentHTML('beforeend','<div class="dlxrow"><span class="lbl">✨ Dark Luxury</span><div class="dlxsw" id="dlxsw" role="switch" aria-checked="'+on+'"></div></div>');
- var sw=document.getElementById('dlxsw');
- sw.onclick=function(){on=!on;apply(on);sw.setAttribute('aria-checked',on)};
- return true;
-}
-setInterval(function(){try{mount()}catch(e){}},1200)
-})();
+/* Dark Luxury dihapus (request Veey, 1 Jan 2027) */
 </script>
 
 
@@ -9234,14 +9195,6 @@ body[data-t="u"] #acard{margin-top:0}
 
 <!-- ===== DM EMERALD (self-contained, revert = hapus blok ini) ===== -->
 <style id="dmemerald">
-html:not(.dlon) #acard{background:#f6f2e7!important;border:1px solid #00000022!important;color:#1c1408!important}
-html:not(.dlon) #acard h3,html:not(.dlon) #acard .em{color:#1c1408!important}
-html:not(.dlon) #acard .dmcrow{background:#0000000a!important}
-html:not(.dlon) #acard .dmcrow b{color:#8f7420!important}
-html:not(.dlon) #acard .dmcrow b.ok{color:#1e7d55!important}
-html:not(.dlon) #dmcstk{color:#8f7420!important}
-html:not(.dlon) #dmcchips .chip{color:#3a2f18;border-color:#00000022}
-html:not(.dlon) #dmcchips .chip.on{background:#d4b45c3d;color:#8f7420}
 #acard{background:linear-gradient(165deg,#0b2c23,#071b15)!important;border:1px solid #d4b45c3d!important;color:#e9f7f1!important}
 #acard h3{color:#e9f7f1!important}
 #acard .em,#acard .exp{color:#7ba294!important}
@@ -9283,8 +9236,6 @@ html:not(.dlon) #dmcchips .chip.on{background:#d4b45c3d;color:#8f7420}
      em.parentNode.insertBefore(stk,em.nextSibling);
      var chips=document.createElement("div");chips.id="dmcchips";
      function mk(txt,on,fn){var b=document.createElement("button");b.className="chip"+(on?" on":"");b.textContent=txt;b.onclick=fn;return b}
-     var dl=document.documentElement.classList.contains("dlon");
-     chips.appendChild(mk("🌙 Dark",dl,function(){try{var on=!document.documentElement.classList.contains("dlon");document.documentElement.classList.toggle("dlon",on);localStorage.setItem("dm_dlx",on?"1":"0");this.classList.toggle("on",on)}catch(e){}}));
      chips.appendChild(mk("☁️ Sinkron",false,function(){try{if(typeof sbPush==="function"){sbPush();toast("☁️ Sinkron ke cloud…")}else toast("Buka Alat → Cloud sync")}catch(e){}}));
      var anchor=c.querySelector(".dmcbtns")||c.querySelector("#acedit");
      anchor.parentNode.insertBefore(chips,anchor);
@@ -9310,6 +9261,7 @@ html:not(.dlon) #dmcchips .chip.on{background:#d4b45c3d;color:#8f7420}
 
 <!-- ===== DM CHAT LIVE (self-contained, revert = hapus blok ini) ===== -->
 <style id="dmchat-live">
+#dcx:not([open]){display:none!important}
 #dcx{border:none;border-radius:18px;padding:0;width:min(92vw,380px);max-height:80vh;display:flex;flex-direction:column;background:linear-gradient(165deg,#0b2c23,#071b15);color:#e9f7f1}
 #dcx::backdrop{background:#000c}
 #dcx .dchd{padding:14px 16px;font-weight:800;color:#d4b45c;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d4b45c33}
