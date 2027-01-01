@@ -10208,5 +10208,63 @@ body.dm-priv .dmpAmt{filter:blur(9px)!important;transition:filter .15s}
 })();
 </script>
 
+<!-- ===== DM YEARPRO (self-contained, revert = hapus blok ini) ===== -->
+<style id="dmyearpro-style">
+#dmyearprocard .dmpteas{color:#a9cbbc;font-size:.85rem;margin:6px 0}
+#dmyearprocard button{width:auto!important}
+</style>
+<script id="dmyearpro-script">
+(function(){
+ if(window.__dmyearpro)return;window.__dmyearpro=1;
+ function dstate(){try{if(typeof S!=="undefined"&&S&&S.tx)return S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
+ function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
+ function rp(n){try{return "Rp "+Number(n||0).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
+ function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+ function yr(){return new Date().getFullYear()}
+ function recap(){
+  var S=dstate();if(!S)return null;
+  var y=yr(),pre=y+"-",inn=0,out=0,by={},day={},cats={};
+  (S.tx||[]).forEach(function(t){
+    if(!t.date||t.date.indexOf(pre)!==0)return;
+    if(t.type==="in")inn+=t.amt;else{out+=t.amt;by[t.cat]=(by[t.cat]||0)+t.amt}
+    day[t.date]=day[t.date]||{i:0,o:0};day[t.date][t.type==="in"?"i":"o"]+=t.amt;
+  });
+  var top=Object.keys(by).sort(function(a,b){return by[b]-by[a]}).slice(0,3);
+  // hari paling boros
+  var worstD="",worstV=0;Object.keys(day).forEach(function(d){if(day[d].o>worstV){worstV=day[d].o;worstD=d}});
+  // streak terpanjang
+  var ds=Object.keys(day).sort(),best=0,run=0,pv=null;
+  ds.forEach(function(d){if(pv&&(new Date(d)-new Date(pv))===864e5)run++;else run=1;best=Math.max(best,run);pv=d});
+  // bulan terbaik/terburuk (selisih masuk-keluar)
+  var mo={};ds.forEach(function(d){var m=d.slice(0,7);mo[m]=mo[m]||{i:0,o:0};mo[m][day[d].i?0:0];mo[m].i+=day[d].i;mo[m].o+=day[d].o});
+  var bm="",bv=-1e18,bw="",bwn=1e18;
+  Object.keys(mo).forEach(function(m){var v=mo[m].i-mo[m].o;if(v>bv){bv=v;bm=m}if(v<bwn){bwn=v;bw=m}});
+  return {inn:inn,out:out,top:top,by:by,worstD:worstD,worstV:worstV,best:best,bm:bm,bv:bv,bw:bw,bwn:bwn,year:y};
+ }
+ function mount(){
+  try{
+   var anchor=document.getElementById("heat"); if(!anchor)return;
+   var card=anchor.closest(".card"); if(!card||document.getElementById("dmyearprocard")){card=null}
+   if(card){var el=document.createElement("div"); el.className="card"; el.id="dmyearprocard";
+   card.parentNode.insertBefore(el,card.nextSibling);
+   el.innerHTML='<h2>💎 Laporan Tahunan Pro</h2><div id="dmyearprobody"></div>';
+   }
+  }catch(e){}
+  try{
+   var body=document.getElementById("dmyearprobody"); if(!body)return;
+   if(!isPro()){if(body.dataset.sig!=="teas"){body.dataset.sig="teas";body.innerHTML='<div class="dmpteas">🔒 Rekap setahun: total masuk/keluar, top 3 kategori, hari paling boros, streak terpanjang, bulan terbaik & terburuk. Khusus DuitMate Pro — aktifkan lewat menu Pro di tab Akun.</div>'}return}
+   if(body.dataset.sig==="on")return;body.dataset.sig="on";
+   body.innerHTML='<button class="btn pri" id="dmygo">Lihat rekap '+yr()+'</button><div class="sub" style="margin-top:6px">Semua dihitung dari transaksi asli tahun berjalan.</div>';
+   document.getElementById("dmygo").onclick=function(){
+     var r=recap();if(!r)return;
+     var m="Total masuk: "+rp(r.inn)+"\nTotal keluar: "+rp(r.out)+"\nSelisih: "+rp(r.inn-r.out)+"\n\nTop 3 kategori keluar:\n"+(r.top.length?r.top.map(function(k,i){return (i+1)+". "+k+" — "+rp(r.by[k])}).join("\n"):"-")+"\n\nHari paling boros: "+(r.worstD?r.worstD+" ("+rp(r.worstV)+")":"-")+"\nStreak catat terpanjang: "+(r.best||0)+" hari\nBulan terbaik: "+(r.bm||"-")+" (sisa "+rp(Math.max(0,r.bv))+")\nBulan terburuk: "+(r.bw||"-")+" (sisa "+rp(r.bwn)+")";
+     if(window.ask)window.ask("Rekap Tahun "+r.year,null,"",function(){},{msg:m});
+   };
+  }catch(e){}
+ }
+ setInterval(mount,1500);try{mount()}catch(e){}
+})();
+</script>
+
 </body>
 </html>
