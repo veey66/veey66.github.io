@@ -9183,5 +9183,55 @@ body[data-t="u"] .card:not(#acard):not(.hidetab){display:none!important}
 body[data-t="u"] #acard{margin-top:0}
 </style>
 <!-- ===== /DM AKUN CARD ONLY ===== -->
+
+<!-- ===== DM ACARD PLUS (self-contained, revert = hapus blok ini) ===== -->
+<script id="dmacardplus">
+(function(){
+ if(window.__dmcardplus)return;window.__dmcardplus=1;
+ var st=document.createElement("style");
+ st.textContent=".dmcrow{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.06);margin-top:6px;font-size:.9rem;text-align:left}.dmcrow b{color:var(--gold,#e9d68f);text-align:right}.dmcrow b.ok{color:#7cc4a8}.dmcbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.dmcfoot{font-size:.72rem;opacity:.55;margin-top:12px;text-align:center}";
+ document.head.appendChild(st);
+ function rp(n){try{return "Rp "+Math.round(n).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
+ function agotime(ts){if(!ts)return null;var d=Date.now()-new Date(ts).getTime();if(d<0)d=0;var m=Math.floor(d/60000);if(m<1)return "baru saja";if(m<60)return m+" menit lalu";var h=Math.floor(m/60);if(h<24)return h+" jam lalu";return Math.floor(h/24)+" hari lalu"}
+ function calc(){
+   try{var tx=(S&&S.tx)||[];var bal=0,mo=0,pref=(new Date().getFullYear()+"-"+String(new Date().getMonth()+1).padStart(2,"0"));
+   tx.forEach(function(t){var a=+t.amt||0;if(t.type==="in")bal+=a;else{bal-=a;if((t.date||"").slice(0,7)===pref)mo+=a}});
+   return{bal:bal,mo:mo}}catch(e){return{bal:0,mo:0}}
+ }
+ function enhance(){
+  try{
+   var c=document.getElementById("acard");if(!c||c.dataset.dmp)return;
+   if(!c.querySelector("#acst"))return;c.dataset.dmp="1";
+   var d=calc();var sync=agotime(S.lastCloud);
+   var rows=document.createElement("div");
+   rows.innerHTML='<div class="dmcrow"><span>💰 Saldo</span><b>'+rp(d.bal)+'</b></div>'+
+    '<div class="dmcrow"><span>📅 Bulan ini</span><b>'+rp(d.mo)+'</b></div>'+
+    '<div class="dmcrow"><span>☁️ Cloud</span>'+(sync?'<b class="ok">Backup '+sync+'</b>':'<b class="ok">Aktif</b>')+'</div>';
+   var anchor=c.querySelector(".dmcbtns")||c.querySelector("#acedit");
+   anchor.parentNode.insertBefore(rows,anchor);
+   // tombol: Edit Profil + Bagikan sejajar, Kelola Langganan di bawah
+   var be=c.querySelector("#acedit"),bs=c.querySelector("#acsub");
+   if(be&&bs&&!c.querySelector("#acshare")){
+     var wrap=document.createElement("div");wrap.className="dmcbtns";
+     be.parentNode.insertBefore(wrap,be);
+     wrap.appendChild(be);
+     var sh=document.createElement("button");sh.id="acshare";sh.className="b2";sh.textContent="📤 Bagikan";
+     sh.onclick=function(){
+       var t2="Kartu akun DuitMate saya 💜\n"+(c.querySelector("#acnm")||{}).textContent+": aktif mencatat keuangan!\n"+rp(d.bal)+" saldo aman · "+(sync?"backup "+sync:"cloud aktif")+"\nCoba juga: https://veey66.github.io";
+       if(navigator.share)navigator.share({text:t2}).catch(function(){});else{try{prompt?0:0}catch(e){}window.open("https://wa.me/?text="+encodeURIComponent(t2),"_blank")}
+     };
+     wrap.appendChild(sh);
+     wrap.appendChild(bs);
+     var f=document.createElement("div");f.className="dmcfoot";f.textContent="duitmate · akun";
+     c.appendChild(f);
+   }
+   // refresh angka tiap 30 dtk (transaksi berubah)
+  }catch(e){}
+ }
+ var n=0;var iv=setInterval(function(){if(++n>100)return clearInterval(iv);try{enhance()}catch(e){}},2000);
+ document.addEventListener("click",function(){setTimeout(enhance,400)},true);
+})();
+</script>
+<!-- ===== /DM ACARD PLUS ===== -->
 </body>
 </html>
