@@ -8955,29 +8955,36 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
 #dmregWrap.on{display:grid}
 #dmregWrap *{box-sizing:border-box}
 .dr-glow{position:absolute;border-radius:50%;filter:blur(80px);opacity:.5;pointer-events:none}
-.dr-glow1{width:420px;height:420px;background:#0ea5e9;top:-8%;right:-10%;animation:drFloat 14s ease-in-out infinite alternate}
-.dr-glow2{width:380px;height:380px;background:#123c5c;bottom:-10%;left:-8%;animation:drFloat 18s ease-in-out infinite alternate-reverse}
+.dr-glow1{width:420px;height:420px;background:#d4b45c66;top:-8%;right:-10%;animation:drFloat 14s ease-in-out infinite alternate}
+.dr-glow2{width:380px;height:380px;background:#0e4a3a;bottom:-10%;left:-8%;animation:drFloat 18s ease-in-out infinite alternate-reverse}
 @keyframes drFloat{from{transform:translate(0,0)}to{transform:translate(-6%,6%)}}
-.dr-card{position:relative;width:100%;max-width:380px;padding:30px 26px;border:1px solid #3b82f644;border-radius:22px;background:rgba(11,26,42,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 30px 80px #000a;animation:drIn .8s cubic-bezier(.22,1,.36,1)}
+.dr-card{position:relative;width:100%;max-width:380px;padding:30px 26px;border:1px solid #ffffff55;border-radius:24px;background:linear-gradient(160deg,rgba(20,60,48,.35),rgba(8,30,24,.55));backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 30px 80px #000c, inset 0 1px 0 #ffffff33;animation:drIn .8s cubic-bezier(.22,1,.36,1)}
 @keyframes drIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
 @keyframes drShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
-.dr-logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:1.2rem;margin-bottom:14px;background:linear-gradient(135deg,#0ea5e9,#3b82f6);color:#fff;box-shadow:0 8px 24px #0ea5e955}
+.dr-logo{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.4rem;margin:0 auto 14px;background:linear-gradient(135deg,#d4b45c,#8f7420);color:#1c1408;box-shadow:0 8px 24px #00000066}
 .dr-title{margin:0 0 8px;font-size:1.7rem}
 .dr-sub{font-size:.9rem;opacity:.75;margin-bottom:4px}
+.dr-ico{position:relative}
+.dr-ico .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:.9rem;opacity:.85;pointer-events:none}
+.dr-ico input{padding-left:40px!important}
+.dr-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:0;padding:6px;font-size:.95rem;cursor:pointer;opacity:.8}
 #dmregWrap label{display:block;margin:16px 0 6px;font-weight:600;font-size:.85rem;letter-spacing:.3px}
-#dmregWrap input{width:100%;padding:13px 15px;font:inherit;color:#e6f0fa;background:#ffffff0d;border:1px solid #3b82f644;border-radius:12px;outline:none;transition:border-color .2s,box-shadow .2s}
-#dmregWrap input:focus{border-color:#0ea5e9;box-shadow:0 0 0 3px #0ea5e933}
-#dmregWrap input::placeholder{color:#6f93b3}
+#dmregWrap input{width:100%;padding:13px 15px;font:inherit;color:#eef7f2;background:rgba(255,255,255,.14);border:1px solid #ffffff66;border-radius:14px;outline:none;transition:border-color .2s,box-shadow .2s}
+#dmregWrap input:focus{border-color:#d4b45c;box-shadow:0 0 0 3px #d4b45c33}
+#dmregWrap input::placeholder{color:#b9d4c6}
 #dmregWrap input:focus-visible,#dmregWrap button:focus-visible{outline:3px solid #0ea5e9;outline-offset:2px}
-#dmregWrap button{width:100%;margin-top:20px;padding:14px;font:inherit;font-weight:700;border:0;border-radius:12px;background:linear-gradient(90deg,#0ea5e9,#3b82f6);color:#fff;cursor:pointer;box-shadow:0 10px 30px #0ea5e955;transition:transform .15s,opacity .2s}
+#dmregWrap button{width:100%;margin-top:20px;padding:14px;font:inherit;font-weight:800;border:0;border-radius:14px;background:linear-gradient(135deg,#d4b45c,#c4a244);color:#221804;cursor:pointer;box-shadow:0 10px 30px #00000066;transition:transform .15s,opacity .2s}
 #dmregWrap button:active{transform:scale(.97)}
 #dmregWrap button:disabled{opacity:.6;cursor:wait}
 #dmregWrap button.dr-link{background:transparent;color:#8fb3d4;font-weight:400;font-size:.85rem;margin-top:8px;box-shadow:none;text-decoration:underline}
 .dr-count{font-size:.8rem;opacity:.6;margin-top:8px}
 .dr-switch{margin-top:16px;font-size:.9rem;color:#8fb3d4;text-align:center}
-.dr-switch a{color:#0ea5e9;font-weight:700;text-decoration:none}
+.dr-switch a{color:#d4b45c;font-weight:700;text-decoration:none}
 .dr-msg{color:inherit;min-height:1.5em;margin:10px 0 0;font-size:.9rem}
 .dr-msg.err{color:#ffb4ab}
+#dmregWrap .dr-title{text-align:center}
+#dmregWrap .dr-sub{text-align:center}
+#dmregWrap .dr-grp{color:#d4b45c}
 .dr-foot{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:.72rem;color:#8fb3d4;opacity:.7}
 </style>
 
@@ -8997,14 +9004,14 @@ function msg(m,err){$("drMsg").textContent=m||"";$("drMsg").classList.toggle("er
      '<div class="dr-logo">D</div>'+
      '<h1 class="dr-title" id="drTitle">Daftar akun</h1>'+
      '<div class="dr-sub" id="drSub">Buat akun dulu buat mulai — datamu otomatis ke cloud</div>'+
-     '<div class="dr-grp">Profil kamu</div><div id="drNamaRow"><label for="drNama">Nama lengkap</label><input id="drNama" type="text" autocomplete="name" placeholder="Nama kamu"></div>'+
-     '<div class="dr-grp">Akun</div><label for="drEmail">Email</label><input id="drEmail" type="email" autocomplete="email" placeholder="nama@email.com"><div class="dr-ferr" id="drEmErr"></div>'+
-     '<div id="drSandiRow"><label for="drSandi" id="drSandiLbl">Kata sandi (minimal 8 karakter)</label><input id="drSandi" type="password" autocomplete="current-password" placeholder="••••••••"><div class="dr-ferr" id="drPwErr"></div></div>'+
+     '<div class="dr-grp">Profil kamu</div><div id="drNamaRow"><label for="drNama">Nama lengkap</label><div class="dr-ico"><span class="ic">🧑</span><input id="drNama" type="text" autocomplete="name" placeholder="Nama kamu"></div></div>'+
+     '<div class="dr-grp">Akun</div><label for="drEmail">Email</label><div class="dr-ico"><span class="ic">✉️</span><input id="drEmail" type="email" autocomplete="email" placeholder="Email kamu"><div class="dr-ferr" id="drEmErr"></div></div>'+
+     '<div id="drSandiRow"><label for="drSandi" id="drSandiLbl">Kata sandi (minimal 8 karakter)</label><div class="dr-ico"><span class="ic">🔒</span><input id="drSandi" type="password" autocomplete="current-password" placeholder="••••••••"><button type="button" class="dr-eye" id="drEye">👁</button><div class="dr-ferr" id="drPwErr"></div></div></div>'+
      '<div class="dr-count" id="drCountRow"><span id="drCount">0</span> karakter</div>'+
      '<button id="drGo">Daftar</button>'+
      '<div id="drStep2" style="display:none">'+
       '<div class="dr-sub">Kode sudah dikirim ke <b id="drEm2"></b>. Cek Gmail kamu.</div>'+
-      '<label for="drKode">Kode dari Gmail</label><input id="drKode" type="text" inputmode="numeric" maxlength="8" placeholder="123456" style="text-align:center;letter-spacing:8px;font-size:1.3rem">'+
+      '<label for="drKode">Kode dari Gmail</label><div class="dr-ico"><span class="ic">🔑</span><input id="drKode" type="text" inputmode="numeric" maxlength="8" placeholder="123456" style="text-align:center;letter-spacing:8px;font-size:1.3rem"></div>'+
       '<button id="drVer">Verifikasi & Masuk</button>'+
       '<button id="drResend" class="dr-link">Kirim ulang kode</button>'+
      '</div>'+
@@ -9020,6 +9027,7 @@ function msg(m,err){$("drMsg").textContent=m||"";$("drMsg").classList.toggle("er
    $("drToggle").onclick=function(e){e.preventDefault();mode()};
    var f=$("drForgot"); if(f)f.onclick=function(e){e.preventDefault();forgot()}; 
    $("drKode").addEventListener("keydown",function(e){if(e.key==="Enter")verif()});
+   var eye=$("drEye");if(eye)eye.onclick=function(){var p=$("drSandi");p.type=p.type==="password"?"text":"password";eye.textContent=p.type==="password"?"👁":"🙈"};
    $("drSandi").addEventListener("keydown",function(e){if(e.key==="Enter")go()});
    ov.addEventListener("click",function(e){ if(e.target===ov)msg("Selesaikan dulu ya 😊",true) });
  }
@@ -9028,7 +9036,7 @@ function msg(m,err){$("drMsg").textContent=m||"";$("drMsg").classList.toggle("er
  var modeLogin=false;
  function setMode(login){
    modeLogin=login;
-   $("drTitle").textContent=login?"Masuk":"Daftar akun";
+   $("drTitle").textContent=login?"Selamat Datang Kembali":"Buat Akun Baru";
    $("drSub").textContent=login?"Masuk dengan email & kata sandi akunmu":"Buat akun dulu buat mulai — datamu otomatis ke cloud";
    $("drNamaRow").style.display=login?"none":"block";
    $("drCountRow").style.display=login?"none":"block";
