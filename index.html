@@ -9612,5 +9612,61 @@ body[data-t="u"] #acard{margin-top:0}
 })();
 </script>
 
+<!-- ===== DM EXPORTPRO (self-contained, revert = hapus blok ini) ===== -->
+<style id="dmexportpro-style">
+#dmexportprocard .dmpp{display:flex;align-items:center;gap:6px;margin:4px 0}
+#dmexportprocard .dmpbar{flex:1;height:8px;background:var(--line,#e5e7eb);border-radius:99px;overflow:hidden}
+#dmexportprocard .dmpbar i{display:block;height:100%;background:var(--acc,#10b981);border-radius:99px}
+#dmexportprocard .dmpbar i.hot{background:#ef4b2f}
+#dmexportprocard .dmpteas{color:#a9cbbc;font-size:.85rem;margin:6px 0}
+#dmexportprocard button{width:auto!important}
+</style>
+<script id="dmexportpro-script">
+(function(){
+ if(window.__dmexportpro)return;window.__dmexportpro=1;
+ function dstate(){try{if(window.S&&window.S.tx)return window.S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
+ function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+ function rp(n){try{return "Rp "+Number(n||0).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
+ function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+
+ try{document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest('[data-x="bk"]');if(b){try{localStorage.setItem("dm_lastbk_pro",new Date().toISOString())}catch(er){}}},true)}catch(e){}
+ function mount(){
+  try{
+   var sg=document.querySelector('[data-x="dl"]'); if(!sg)return;
+   var card=sg.closest(".card"); if(!card||document.getElementById("dmexportprocard"))return;
+   var el=document.createElement("div"); el.className="card"; el.id="dmexportprocard";
+   card.parentNode.insertBefore(el,card.nextSibling);
+   el.innerHTML='<h2>💎 Ekspor & Backup Pro</h2><div id="dmexportprobody"></div>';
+  }catch(e){return}
+  try{
+   var body=document.getElementById("dmexportprobody"); if(!body)return;
+   var S=dstate(); if(!S){body.innerHTML='<div class="dmpteas">Data belum siap.</div>';return}
+   if(!isPro()){body.innerHTML='<div class="dmpteas">🔒 Ekspor CSV lengkap (termasuk dompet) + pengingat backup mingguan. Khusus DuitMate Pro.</div>';return}
+   var n=(S.tx||[]).length,last=null;try{last=localStorage.getItem("dm_lastbk_pro")}catch(e){}
+   var daysAgo=last?Math.floor((Date.now()-new Date(last).getTime())/86400000):null;
+   var sig=JSON.stringify([n,daysAgo]);
+   if(body.dataset.sig===sig)return; body.dataset.sig=sig;
+   var h='<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn pri" id="dmcsvpro">⬇ Ekspor CSV (semua transaksi)</button></div>';
+   h+='<div class="sub" style="margin-top:6px">'+n+' transaksi diekspor, termasuk kolom dompet.</div>';
+   h+='<div class="sub" style="margin-top:4px">Backup terakhir: '+(daysAgo==null?"belum pernah":daysAgo+" hari yang lalu")+'</div>';
+   if(daysAgo==null||daysAgo>=7)h+='<div class="sub" style="color:#f5a623;font-weight:600">🔔 Sudah lebih dari 7 hari tanpa backup — klik tombol "Backup" di atas sebelum data hilang.</div>';
+   body.innerHTML=h;
+   document.getElementById("dmcsvpro").onclick=function(){
+     try{
+       var rows=(S.tx||[]).slice().sort(function(a,b){return (a.date||"").localeCompare(b.date||"")}).map(function(x){
+         var q=function(s){return '"'+String(s==null?"":s).replace(/"/g,'""')+'"'};
+         return [x.date,x.type==="in"?"masuk":"keluar",q(x.cat),q(x.note),q(x.w||""),x.amt].join(",");
+       }).join("\n");
+       var blob=new Blob(["tanggal,jenis,kategori,catatan,dompet,jumlah\n"+rows],{type:"text/csv"});
+       var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="duitmate-export.csv";document.body.appendChild(a);a.click();a.remove();
+     }catch(e){}
+   };
+  }catch(e){}
+ }
+ setInterval(mount,1500);try{mount()}catch(e){}
+})();
+</script>
+
 </body>
 </html>
