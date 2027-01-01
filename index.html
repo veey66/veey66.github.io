@@ -9207,6 +9207,7 @@ body[data-t="u"] #acard{margin-top:0}
  function enhance(){
   try{
    var c=document.getElementById("acard");if(!c||c.dataset.dmp)return;
+   var shd=c.querySelector(".sethd");if(shd)shd.style.display="none";
    if(!c.querySelector("#acst"))return;c.dataset.dmp="1";
    var d=calc();var sync=agotime(S.lastCloud);
    var rows=document.createElement("div");
