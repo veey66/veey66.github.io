@@ -1763,7 +1763,9 @@ w.document.close()};
    Notification.requestPermission().then(p=>{if(p==="granted"){try{localStorage.setItem(NK,"1")}catch(er){}toast("Pengingat tagihan & batas harian aktif");nCheck()}else toast("Izin notifikasi ditolak. Aktifkan lewat pengaturan situs di browser.")})}
   else if(a==="cloud")(async()=>{if(!sb)return toast("Pustaka cloud belum termuat — cek koneksi lalu muat ulang");
    const u=await sbUser();
-   if(u){ask("☁️ Cloud sync (masuk: "+u.email+")","Ketik 1 = simpan sekarang · 2 = pulihkan dari cloud · 3 = keluar","",async v=>{
+   if(u){
+     let _pro=false;try{_pro=document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){}
+     if(!_pro){const pb=document.querySelector('[data-x="pro"]');if(pb)pb.click();return}ask("☁️ Cloud sync (masuk: "+u.email+")","Ketik 1 = simpan sekarang · 2 = pulihkan dari cloud · 3 = keluar","",async v=>{
      if(v==="1"){toast("☁️ Menyimpan…");const e=await sbPush();if(!e)toast("✓ Tersimpan ke cloud")}
      else if(v==="2"){ask("Pulihkan dari cloud","Ketik YA untuk konfirmasi","",y=>{if(String(y).trim().toUpperCase()==="YA")sbPull();else toast("Dibatalkan")},{msg:"Data lokal akan DIGANTI dengan data terakhir di cloud. Backup lokal dulu kalau ragu."})}
      else if(v==="3"){await sb.auth.signOut();sbU=null;localStorage.setItem("dm_cloud","0");toast("Keluar dari cloud");profUI()}})}
