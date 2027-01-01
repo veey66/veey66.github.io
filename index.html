@@ -9061,7 +9061,8 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
    $("drGo").onclick=go;
    $("drVer").onclick=verif;
    $("drResend").onclick=resend;
-   $("drToggle").onclick=function(e){e.preventDefault();mode()}; 
+   $("drToggle").onclick=function(e){e.preventDefault();mode()};
+   var f=$("drForgot"); if(f)f.onclick=function(e){e.preventDefault();forgot()}; 
    $("drKode").addEventListener("keydown",function(e){if(e.key==="Enter")verif()});
    $("drSandi").addEventListener("keydown",function(e){if(e.key==="Enter")go()});
    ov.addEventListener("click",function(e){ if(e.target===ov)msg("Selesaikan dulu ya 😊",true) });
@@ -9076,8 +9077,9 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
    $("drCountRow").style.display=login?"none":"block";
    $("drSandiLbl").textContent=login?"Kata sandi":"Kata sandi (minimal 8 karakter)";
    $("drGo").textContent=login?"Masuk":"Daftar";
-   $("drSwitch").innerHTML=login?'Belum punya akun? <a href="#" id="drToggle">Daftar</a>':'Sudah punya akun? <a href="#" id="drToggle">Masuk</a>';
+   $("drSwitch").innerHTML=login?'Belum punya akun? <a href="#" id="drToggle">Daftar</a> · <a href="#" id="drForgot">Lupa sandi?</a>':'Sudah punya akun? <a href="#" id="drToggle">Masuk</a>';
    $("drToggle").onclick=function(e){e.preventDefault();mode()};
+   var f=$("drForgot"); if(f)f.onclick=function(e){e.preventDefault();forgot()};
    msg("");
  }
  function mode(){ setMode(!modeLogin); }
@@ -9126,12 +9128,35 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
      var iv=setInterval(function(){t--; if(t<=0){clearInterval(iv);b.disabled=false;b.textContent="Kirim ulang kode"}else b.textContent="Kirim ulang ("+t+"s)"},1000);
    });
  }
+ var resetMode=false;
+ function forgot(){
+   var em=$("drEmail").value.trim();
+   if(!/^\S+@\S+\.\S+$/.test(em))return msg("Isi email yang benar dulu di kolom Email.",true);
+   msg("Mengirim kode reset…");
+   sb().auth.resetPasswordForEmail(em).then(function(r){
+     if(r.error)return msg(r.error.message,true);
+     resetMode=true; pend={email:em};
+     $("drEm2").textContent=em; $("drStep2").style.display="block"; $("drKode").focus();
+     msg("✓ Kode reset dikirim ke Gmail","");
+   });
+ }
  function verif(){
    var kode=$("drKode").value.trim(); if(!/^\d{4,8}$/.test(kode))return msg("Masukkan kode dari Gmail.",true);
    msg("Memverifikasi…"); $("drVer").disabled=true;
    sb().auth.verifyOtp({email:pend.email,token:kode,type:pend.nama?"signup":"email"}).then(function(r){
      $("drVer").disabled=false;
      if(r.error)return msg(r.error.message,true);
+     if(resetMode){
+       var np=prompt("Sandi baru (minimal 8 karakter):");
+       if(!np||np.length<8){resetMode=false;return msg("Sandi baru minimal 8 karakter — kode bisa dipakai ulang, coba lagi.",true)}
+       sb().auth.updateUser({password:np}).then(function(u){
+         if(u.error)return msg("Gagal ganti sandi: "+u.error.message,true);
+         try{localStorage.setItem("dm_registered","1")}catch(e){}
+         msg("✓ Sandi diganti! Memuat aplikasi…");
+         setTimeout(function(){location.reload()},900);
+       });
+       return;
+     }
      try{localStorage.setItem("dm_registered","1")}catch(e){}
      try{var S=JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null");if(S){S.prf=S.prf||{};if(!S.prf.nama)S.prf.nama=pend.nama;localStorage.setItem("duitmate"+(localStorage.getItem("duitmate_p")||""),JSON.stringify(S));if(window.save)window.save()}}catch(e){}
      msg("✓ Akun aktif! Memuat aplikasi…");
