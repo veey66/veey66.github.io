@@ -9434,5 +9434,64 @@ body[data-t="u"] #acard{margin-top:0}
 })();
 </script>
 
+<!-- ===== DM GOALPRO (self-contained, revert = hapus blok ini) ===== -->
+<style id="dmgoalpro-style">
+#dmgoalprocard .dmpp{display:flex;align-items:center;gap:6px;margin:4px 0}
+#dmgoalprocard .dmpbar{flex:1;height:8px;background:var(--line,#e5e7eb);border-radius:99px;overflow:hidden}
+#dmgoalprocard .dmpbar i{display:block;height:100%;background:var(--acc,#10b981);border-radius:99px}
+#dmgoalprocard .dmpbar i.hot{background:#ef4b2f}
+#dmgoalprocard .dmpteas{color:#a9cbbc;font-size:.85rem;margin:6px 0}
+#dmgoalprocard button{width:auto!important}
+</style>
+<script id="dmgoalpro-script">
+(function(){
+ if(window.__dmgoalpro)return;window.__dmgoalpro=1;
+ function dstate(){try{if(window.S&&window.S.tx)return window.S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
+ function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+ function rp(n){try{return "Rp "+Number(n||0).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
+ function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+
+ function mount(){
+  try{
+   var anchor=document.getElementById("goal"); if(!anchor)return;
+   var card=anchor.closest(".card"); if(!card||document.getElementById("dmgoalprocard"))return;
+   var el=document.createElement("div"); el.className="card"; el.id="dmgoalprocard";
+   card.parentNode.insertBefore(el,card.nextSibling);
+   el.innerHTML='<h2>💎 Target Tabungan Pro</h2><div id="dmgoalprobody"></div>';
+  }catch(e){return}
+  try{
+   var body=document.getElementById("dmgoalprobody"); if(!body)return;
+   var S=dstate(); if(!S){body.innerHTML='<div class="dmpteas">Data belum siap.</div>';return}
+   if(!isPro()){body.innerHTML='<div class="dmpteas">🔒 Sisihkan otomatis ke transaksi tabungan + notifikasi hampir capai. Khusus DuitMate Pro — aktifkan lewat menu Pro di tab Akun.</div>';return}
+   var g=(S.goals&&S.goals[0])||S.goal; if(!g){body.innerHTML='<div class="dmpteas">Buat target dulu di kartu Target tabungan.</div>';return}
+   var p=g.target>0?Math.min(100,g.saved/g.target*100):0,sig=JSON.stringify([g.name,g.saved,g.target]);
+   if(body.dataset.sig===sig)return; body.dataset.sig=sig;
+   var h='<div class="row"><b>'+esc(g.name)+'</b><span>'+rp(g.saved)+" / "+rp(g.target)+'</span></div><div class="dmpbar"><i style="width:'+p.toFixed(0)+'%"></i></div>';
+   if(p>=90&&p<100)h+='<div class="sub" style="color:#f5a623;font-weight:600">🔔 Hampir tercapai! Sudah '+Math.round(p)+'% — tinggal '+rp(g.target-g.saved)+' lagi.</div>';
+   if(p>=100)h+='<div class="sub">🎉 Target tercapai, selamat!</div>';
+   h+='<div style="display:flex;gap:6px;margin-top:8px"><button class="btn pri" id="dmgsisih">Sisihkan sekarang</button></div>';
+   h+='<div class="sub" style="margin-top:6px">Sisihan dicatat sebagai transaksi keluar kategori Tabungan.</div>';
+   body.innerHTML=h;
+   document.getElementById("dmgsisih").onclick=function(){
+     if(window.ask)window.ask("Sisihkan ke "+(g.name||"target"),"Nominal (Rp), mis. 100rb","",function(v){
+       try{
+         var n=0; try{n=parseInt(String(v).replace(/[^\d]/g,""))||0}catch(e){}
+         if(!(n>0))return;
+         var S2=dstate(); var gg=(S2.goals&&S2.goals[0])||S2.goal; if(!gg)return;
+         gg.saved=(gg.saved||0)+n;
+         S2.tx.push({id:Math.random().toString(36).slice(2),type:"out",amt:n,cat:"Tabungan",note:"Sisihan "+(gg.name||"target"),date:iso(new Date()),w:(S2.wallets||["Tunai"])[0]});
+         try{save()}catch(e){}
+         try{render()}catch(e){}
+         body.dataset.sig="";
+       }catch(e){}
+     });
+   };
+  }catch(e){}
+ }
+ setInterval(mount,1500);try{mount()}catch(e){}
+})();
+</script>
+
 </body>
 </html>
