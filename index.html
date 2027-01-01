@@ -471,7 +471,7 @@ function render(){
  const by={};out.forEach(t=>by[t.cat]=(by[t.cat]||0)+t.amt);
  const ent=Object.entries(by).sort((a,b)=>b[1]-a[1]);let off=25,sv="";
  sv+=`<circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--line)" stroke-width="6"/>`;
- ent.forEach(([k,v])=>{const p=v/O*100;sv+=`<circle cx="21" cy="21" r="15.9" fill="none" stroke="${(CATS[k]||{}).c||\"#8a8f80\"}" stroke-width="6" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${off}"/>`;off-=p});
+ ent.forEach(([k,v])=>{const p=v/O*100;sv+=`<circle cx="21" cy="21" r="15.9" fill="none" stroke="${(CATS[k]||{}).c||'#8a8f80'}" stroke-width="6" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${off}"/>`;off-=p});
  sv+=`<text x="21" y="20" text-anchor="middle" font-size="3" fill="var(--mut)">TOTAL</text><text x="21" y="25" text-anchor="middle" font-size="4" font-weight="700" fill="var(--ink)">${O>=1e6?(O/1e6).toFixed(1).replace(".",",")+"jt":Math.round(O/1000)+"rb"}</text>`;
  $("donut").innerHTML=sv;
  $("legend").innerHTML=ent.length?ent.map(([k,v])=>`<div class="lg"><b style="background:${CATS[k].c}"></b><span>${k} ${Math.round(v/O*100)}%</span><em style="font-style:normal;color:var(--mut)">${rp(v)}</em></div>`).join(""):'<div class="empty">Belum ada pengeluaran</div>';
