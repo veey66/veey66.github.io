@@ -10266,5 +10266,52 @@ body.dm-priv .dmpAmt{filter:blur(9px)!important;transition:filter .15s}
 })();
 </script>
 
+<!-- ===== DM STREAKPRO (self-contained, revert = hapus blok ini) ===== -->
+<style id="dmstreakpro-style">
+#dmstreakprobadges{display:flex;gap:10px;margin-top:8px;font-size:1.4rem;align-items:center}
+#dmstreakprobadges .dmsb{opacity:.25;filter:grayscale(1)}
+#dmstreakprobadges .dmsb.on{opacity:1;filter:none}
+#dmstreakprobadges .dmsblbl{font-size:.7rem;text-align:center;color:#a9cbbc}
+</style>
+<script id="dmstreakpro-script">
+(function(){
+ if(window.__dmstreakpro)return;window.__dmstreakpro=1;
+ function dstate(){try{if(typeof S!=="undefined"&&S&&S.tx)return S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
+ function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
+ function ach(){try{return JSON.parse(localStorage.getItem("dm_streak_ach")||"{}")}catch(e){return {}}}
+ var MS2=[[7,"🥉","7 hari"],[30,"🥈","30 hari"],[100,"🥇","100 hari"]];
+ function streakNow(){
+  var S=dstate();if(!S)return 0;
+  var days={};(S.tx||[]).forEach(function(t){if(t.date)days[t.date]=1});
+  var d=new Date(),n=0;
+  if(!days[d.toISOString().slice(0,10)])d.setDate(d.getDate()-1);
+  while(days[d.toISOString().slice(0,10)]){n++;d.setDate(d.getDate()-1)}
+  return n;
+ }
+ function mount(){
+  try{
+   var st=document.getElementById("streak");if(!st)return;
+   var card=st.closest(".card");if(!card)return;
+   if(document.getElementById("dmstreakprobadges")&&card.dataset.dmst===String(streakNow()))return;
+   card.dataset.dmst=String(streakNow());
+   var old=document.getElementById("dmstreakprobadges");if(old)old.remove();
+   if(!isPro()){
+     var t1=document.createElement("div");t1.className="sub";t1.id="dmstreakprobadges";
+     t1.innerHTML='<span class="dmpteas" style="color:#a9cbbc;font-size:.85rem">🔒 Medali streak 7/30/100 hari khusus DuitMate Pro.</span>';
+     card.appendChild(t1);return;
+   }
+   var cur=streakNow(),A=ach(),newly=[];
+   MS2.forEach(function(m){if(cur>=m[0]&&!A["s"+m[0]]){A["s"+m[0]]=1;newly.push(m)}});
+   if(newly.length){localStorage.setItem("dm_streak_ach",JSON.stringify(A));
+     setTimeout(function(){if(window.toast)toast("🏅 Medali streak "+newly.map(function(m){return m[0]}).join(", ")+" hari terbuka!")},800);}
+   var w=document.createElement("div");w.id="dmstreakprobadges";
+   w.innerHTML=MS2.map(function(m){return '<div style="text-align:center"><div class="dmsb'+(cur>=m[0]?" on":"")+'">'+m[1]+'</div><div class="dmsblbl">'+m[2]+'</div></div>'}).join("");
+   card.appendChild(w);
+  }catch(e){}
+ }
+ setInterval(mount,2000);try{mount()}catch(e){}
+})();
+</script>
+
 </body>
 </html>
