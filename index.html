@@ -9992,5 +9992,62 @@ body[data-t="u"] #acard{margin-top:0}
 })();
 </script>
 
+<!-- ===== DM CMPMONTH (self-contained, revert = hapus blok ini) ===== -->
+<style id="dmcmonthpro-style">
+#dmcmonthcard .dmpteas{color:#a9cbbc;font-size:.85rem;margin:6px 0}
+#dmcmonthcard button{width:auto!important}
+#dmcmonthcard .dmcbar{flex:1;height:6px;background:var(--line,#e5e7eb);border-radius:99px;overflow:hidden;margin-left:6px}
+#dmcmonthcard .dmcbar i{display:block;height:100%;border-radius:99px}
+</style>
+<script id="dmcmonthpro-script">
+(function(){
+ if(window.__dmcmonthpro)return;window.__dmcmonthpro=1;
+ function dstate(){try{if(typeof S!=="undefined"&&S&&S.tx)return S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
+ function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+ function rp(n){try{return "Rp "+Math.abs(Math.round(n||0)).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
+ function ymOff(k){var d=new Date();d.setMonth(d.getMonth()+k);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+ function mount(){
+  try{
+   var anchor=document.getElementById("heat"); if(!anchor)return;
+   var card=anchor.closest(".card"); if(!card||document.getElementById("dmcmonthcard")){card=null}
+   if(card){var el=document.createElement("div"); el.className="card"; el.id="dmcmonthcard";
+   card.parentNode.insertBefore(el,card.nextSibling);
+   el.innerHTML='<h2>💎 Bulan Ini vs Bulan Lalu Pro</h2><div id="dmcmonthbody"></div>';
+   }
+  }catch(e){}
+  try{
+   var body=document.getElementById("dmcmonthbody"); if(!body)return;
+   var S=dstate(); if(!S){body.innerHTML='<div class="dmpteas">Data belum siap.</div>';return}
+   if(!isPro()){body.innerHTML='<div class="dmpteas">🔒 Bandingkan pengeluaran per kategori dengan bulan lalu: selisih rupiah + persen, naik merah / turun hijau. Khusus DuitMate Pro — aktifkan lewat menu Pro di tab Akun.</div>';return}
+   var cur=ymOff(0),prev=ymOff(-1),c={},p={},mx=1;
+   (S.tx||[]).forEach(function(t){
+     if(t.type!=="out"||!t.date)return;
+     if(t.date.indexOf(cur)===0)c[t.cat]=(c[t.cat]||0)+t.amt;
+     else if(t.date.indexOf(prev)===0)p[t.cat]=(p[t.cat]||0)+t.amt;
+   });
+   var keys={};Object.keys(c).forEach(function(k){keys[k]=1});Object.keys(p).forEach(function(k){keys[k]=1});
+   Object.keys(keys).forEach(function(k){mx=Math.max(mx,c[k]||0,p[k]||0)});
+   var sig=JSON.stringify([cur,keys,c,p]);if(body.dataset.sig===sig)return;body.dataset.sig=sig;
+   var names=Object.keys(keys).sort(function(a,b){return (c[b]||0)+(p[b]||0)-((c[a]||0)+(p[a]||0))});
+   var h='<div class="sub">Pengeluaran '+cur+' vs '+prev+'</div>';
+   if(!names.length)h+='<div class="sub">Belum ada pengeluaran dua bulan ini — catat transaksi dulu.</div>';
+   names.forEach(function(k){
+     var a=c[k]||0,b=p[k]||0,d=a-b,pc=b>0?Math.round(d/b*100):(a>0?100:0);
+     var col=d>0?"#ef4b2f":(d<0?"#2fae5f":"#a9cbbc");
+     var lbl=d===0?"sama":(d>0?"naik "+pc+"%":"turun "+Math.abs(pc)+"%");
+     var w=Math.round(Math.max(a,b)/mx*100);
+     h+='<div class="row" style="margin-top:6px"><b>'+esc(k)+'</b><span style="color:'+col+'">'+(d>0?"+":"")+rp(d)+' ('+lbl+')</span></div>';
+     h+='<div style="display:flex;align-items:center;font-size:.75rem"><span style="width:34px">'+cur.slice(5)+'</span><div class="dmcbar"><i style="width:'+Math.round(a/mx*100)+'%;background:#10b981"></i></div><span style="margin-left:6px">'+rp(a)+'</span></div>';
+     h+='<div style="display:flex;align-items:center;font-size:.75rem"><span style="width:34px">'+prev.slice(5)+'</span><div class="dmcbar"><i style="width:'+Math.round(b/mx*100)+'%;background:#8a94a6"></i></div><span style="margin-left:6px">'+rp(b)+'</span></div>';
+   });
+   h+='<div class="sub" style="margin-top:6px">Merah = boros dibanding bulan lalu, hijau = lebih hemat. Hanya dari data transaksi asli.</div>';
+   body.innerHTML=h;
+  }catch(e){}
+ }
+ setInterval(mount,1500);try{mount()}catch(e){}
+})();
+</script>
+
 </body>
 </html>
