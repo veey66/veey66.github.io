@@ -9235,5 +9235,73 @@ body[data-t="u"] #acard{margin-top:0}
 })();
 </script>
 <!-- ===== /DM ACARD PLUS ===== -->
+
+<!-- ===== DM EMERALD (self-contained, revert = hapus blok ini) ===== -->
+<style id="dmemerald">
+#acard{background:linear-gradient(165deg,#0b2c23,#071b15)!important;border:1px solid #d4b45c3d!important;color:#e9f7f1!important}
+#acard h3{color:#e9f7f1!important}
+#acard .em,#acard .exp{color:#7ba294!important}
+#acard .bdg.pro{background:linear-gradient(135deg,#d4b45c,#b8913c)!important;color:#1c1408!important;font-weight:800}
+#acard .dmcrow{background:#ffffff0d!important}
+#acard .dmcrow b{color:#d4b45c!important}
+#acard .dmcrow b.ok{color:#5fd3a5!important}
+#acard .b1{background:linear-gradient(135deg,#d4b45c,#c4a244)!important;color:#221804!important;font-weight:800}
+#acard .b2{border-color:#d4b45c55!important;color:#e9f7f1!important}
+#dmcstk{margin-top:8px;font-size:.85rem;color:#d4b45c;font-weight:700}
+#dmcchips{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+#dmcchips .chip{padding:7px 14px;border-radius:20px;border:1px solid #d4b45c55;font-size:.78rem;color:#e9f7f1;cursor:pointer;background:transparent;font-family:inherit}
+#dmcchips .chip.on{background:#d4b45c2e;color:#d4b45c;font-weight:700}
+#pd.emerald{background:linear-gradient(165deg,#0b2c23,#071b15)!important;border:1px solid #d4b45c55!important;color:#e9f7f1!important}
+#pd.emerald h2{color:#d4b45c!important}
+#pd.emerald label,#pd.emerald .ps,#pd.emerald .pm{color:#bfd9cd!important}
+#pd.emerald input,#pd.emerald textarea{background:#ffffff0d!important;color:#e9f7f1!important;border:1px solid #d4b45c44!important}
+#pd.emerald button{background:linear-gradient(135deg,#d4b45c,#c4a244)!important;color:#221804!important;font-weight:800;border:0!important}
+</style>
+<script id="dmemerald-script">
+(function(){
+ if(window.__dmemerald)return;window.__dmemerald=1;
+ function streak(){
+   try{
+     var days={};(S&&S.tx||[]).forEach(function(t){if(t.date)days[t.date]=1});
+     var d=new Date(),n=0;
+     if(!days[d.toISOString().slice(0,10)])d.setDate(d.getDate()-1);
+     while(days[d.toISOString().slice(0,10)]){n++;d.setDate(d.getDate()-1)}
+     return n;
+   }catch(e){return 0}
+ }
+ function enhance(){
+   try{
+     var c=document.getElementById("acard");if(!c||c.dataset.dmem)return;
+     var em=c.querySelector("#acem");if(!em)return;c.dataset.dmem="1";
+     var n=streak();
+     var stk=document.createElement("div");stk.id="dmcstk";
+     stk.textContent=n>0?("🔥 "+n+" hari streak catat"):"🔥 Mulai streak hari ini!";
+     em.parentNode.insertBefore(stk,em.nextSibling);
+     var chips=document.createElement("div");chips.id="dmcchips";
+     function mk(txt,on,fn){var b=document.createElement("button");b.className="chip"+(on?" on":"");b.textContent=txt;b.onclick=fn;return b}
+     var dl=document.documentElement.classList.contains("dlon");
+     chips.appendChild(mk("🌙 Dark",dl,function(){try{var on=!document.documentElement.classList.contains("dlon");document.documentElement.classList.toggle("dlon",on);localStorage.setItem("dm_dlx",on?"1":"0");this.classList.toggle("on",on)}catch(e){}}));
+     chips.appendChild(mk("☁️ Sinkron",false,function(){try{if(typeof sbPush==="function"){sbPush();toast("☁️ Sinkron ke cloud…")}else toast("Buka Alat → Cloud sync")}catch(e){}}));
+     var anchor=c.querySelector(".dmcbtns")||c.querySelector("#acedit");
+     anchor.parentNode.insertBefore(chips,anchor);
+   }catch(e){}
+ }
+ var n=0,iv=setInterval(function(){if(++n>100)return clearInterval(iv);try{enhance()}catch(e){}},2000);
+ // dialog masukan & balasan pakai tema emerald
+ try{
+   var _ask=window.ask;
+   if(typeof _ask==="function"&&!window.__askEmPatched){
+     window.__askEmPatched=1;
+     window.ask=function(t,l,d,cb,o){
+       o=o||{};o._em=/Bantuan|Masukan|Balasan|Terima kasih|balasan masukan/i.test(t||"");
+       var r=_ask(t,l,d,cb,o);
+       try{var pd=document.getElementById("pd");if(pd)pd.classList.toggle("emerald",!!o._em)}catch(e){}
+       return r;
+     };
+   }
+ }catch(e){}
+})();
+</script>
+<!-- ===== /DM EMERALD ===== -->
 </body>
 </html>
