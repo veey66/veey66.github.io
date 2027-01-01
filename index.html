@@ -9348,6 +9348,7 @@ body[data-t="u"] #acard{margin-top:0}
      var uu=await (window.dmsb||window.sb).auth.getUser();var em=uu&&uu.data&&uu.data.user&&uu.data.user.email;myEmail=em||"";
      if(!em){toast("Masuk akun cloud dulu di Akun Saya biar bisa chat");return}
      var d=box();if(!d)return;
+     document.querySelectorAll("dialog[open]").forEach(function(o){try{o.close()}catch(e){}});
      d.showModal();open=true;await load();
      clearInterval(timer);timer=setInterval(function(){if(open)load()},5000);
    }catch(e){}
