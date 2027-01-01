@@ -9794,5 +9794,108 @@ body[data-t="u"] #acard{margin-top:0}
 })();
 </script>
 
+<!-- ===== DM RECURPRO (self-contained, revert = hapus blok ini) ===== -->
+<style id="dmrecurpro-style">
+#dmrecurprocard .dmpteas{color:#a9cbbc;font-size:.85rem;margin:6px 0}
+#dmrecurprocard button{width:auto!important}
+#dmrecurprocard .dmpend{background:rgba(245,166,35,.14);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:.85rem}
+</style>
+<script id="dmrecurpro-script">
+(function(){
+ if(window.__dmrecurpro)return;window.__dmrecurpro=1;
+ function dstate(){try{if(typeof S!=="undefined"&&S&&S.tx)return S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
+ function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+ function rp(n){try{return "Rp "+Number(n||0).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
+ function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+ function ym(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+ function wk(){var d=new Date(),o=new Date(d.getFullYear(),0,1);return d.getFullYear()+"-W"+Math.ceil(((d-o)/86400000+o.getDay()+1)/7)}
+ // pending rules: monthly uses r.last(ym), weekly uses r.wlast(Wkey)
+ function due(r){
+  var t=new Date();
+  if(r.mode==="weekly"){if(r.wlast===wk())return false;return true}
+  var dy=Math.min(r.day||1,new Date(t.getFullYear(),t.getMonth()+1,0).getDate());
+  if(r.last===ym())return false;
+  return t.getDate()>=dy;
+ }
+ function dateFor(r){
+  var t=new Date();
+  if(r.mode==="weekly"){var x=new Date(t);return iso(x)}
+  var dy=Math.min(r.day||1,new Date(t.getFullYear(),t.getMonth()+1,0).getDate());
+  return ym()+"-"+String(dy).padStart(2,"0");
+ }
+ function list(){var S=dstate();return ((S&&S.rec)||[])}
+ function pending(){return list().filter(due)}
+ function makeTx(r){
+  var S=dstate();if(!S)return 0;
+  S.tx=S.tx||[];
+  S.tx.push({id:Math.random().toString(36).slice(2),type:r.type||"out",amt:r.amt,cat:r.cat||"Lainnya",note:r.name,date:dateFor(r),w:(S.wallets||["Tunai"])[0]});
+  if(r.mode==="weekly")r.wlast=wk(); else r.last=ym();
+  return 1;
+ }
+ function commit(){try{if(typeof save==="function")save()}catch(e){}try{if(typeof render==="function")render()}catch(e){}try{localStorage.setItem(PKk(),JSON.stringify(dstate()))}catch(e){}}
+ function PKk(){try{return "duitmate"+(localStorage.getItem("duitmate_p")||"")}catch(e){return "duitmate"}}
+ function confirmPending(){
+  var p=pending();if(!p.length||!window.ask)return;
+  var msg="Transaksi berulang yang belum dicatat:\n"+p.map(function(r){return "• "+r.name+" "+rp(r.amt)+" ("+(r.mode==="weekly"?"mingguan":"tgl "+(r.day||1))+")"}).join("\n")+"\n\nTekan OK untuk mencatat semuanya sekarang, atau Tutup untuk nanti.";
+  window.ask("Ada "+p.length+" transaksi berulang belum dicatat",null,"",function(){
+    var n=0;pending().forEach(function(r){n+=makeTx(r)?1:0});
+    if(n){commit();if(window.toast)toast("✅ "+n+" transaksi berulang dicatat")}
+  },{msg:msg});
+ }
+ // override the app's silent recAuto: Pro = confirm first; non-Pro = jangan auto-tulis
+ try{
+  if(typeof recAuto==="function"&&!window.__dmrecAutoOrig){
+   window.__dmrecAutoOrig=recAuto;
+   recAuto=function(){if(!isPro())return;confirmPending()};
+  }
+ }catch(e){}
+ function mount(){
+  try{
+   var anchor=document.getElementById("heat"); if(!anchor)return;
+   var card=anchor.closest(".card"); if(!card||document.getElementById("dmrecurprocard")){card=null}
+   if(card){var el=document.createElement("div"); el.className="card"; el.id="dmrecurprocard";
+   card.parentNode.insertBefore(el,card.nextSibling);
+   el.innerHTML='<h2>💎 Transaksi Berulang Pro</h2><div id="dmrecurprobody"></div>';
+   }
+  }catch(e){}
+  try{
+   var body=document.getElementById("dmrecurprobody"); if(!body)return;
+   var S=dstate(); if(!S){body.innerHTML='<div class="dmpteas">Data belum siap.</div>';return}
+   if(!isPro()){body.innerHTML='<div class="dmpteas">🔒 Atur transaksi rutin (sewa, langganan, gaji) yang dicatat otomatis setelah kamu konfirmasi — tidak pernah ditulis diam-diam. Khusus DuitMate Pro — aktifkan lewat menu Pro di tab Akun.</div>';return}
+   var rules=list(),pend=pending();
+   var h='<div class="sub">'+rules.length+' aturan · '+pend.length+' belum dicatat bulan/minggu ini</div>';
+   rules.forEach(function(r){
+     h+='<div class="row" style="margin-top:6px"><b>'+esc(r.name)+'</b><span>'+rp(r.amt)+(r.type==="in"?" ⬆":" ⬇")+' · '+(r.mode==="weekly"?"mingguan":"tgl "+(r.day||1))+' <button class="x" data-dmrdel="'+esc(r.id||r.name)+'" title="Hapus">✕</button></span></div>';
+   });
+   if(pend.length)h+='<div class="dmpend">⏰ '+pend.length+' transaksi belum dicatat.<br><button class="btn pri" id="dmrcok" style="margin-top:6px">Catat semua</button></div>';
+   h+='<div style="margin-top:8px"><button class="btn" id="dmrcnew">+ Aturan baru</button></div>';
+   h+='<div class="sub" style="margin-top:6px">Dikonfirmasi dulu sebelum dicatat sebagai transaksi asli. Data di perangkat ini.</div>';
+   var sig=JSON.stringify([rules.map(function(r){return r.id||r.name}),pend.length,ym()]);
+   if(body.dataset.sig===sig)return; body.dataset.sig=sig;
+   body.innerHTML=h;
+   body.onclick=function(e){
+     var d=e.target.closest("[data-dmrdel]");
+     if(d){var k=d.getAttribute("data-dmrdel");var S2=dstate();S2.rec=(S2.rec||[]).filter(function(z){return (z.id||z.name)!==k});commit();body.dataset.sig="";return}
+     if(e.target.id==="dmrcok"){confirmPending();return}
+     if(e.target.id==="dmrcnew"&&window.ask){
+       window.ask("Aturan berulang","Nama (mis. Sewa)", "",function(n,m,d){
+         var v=0;try{v=parseInt(String(m).replace(/[^\d]/g,""))||0}catch(e){}
+         var dy=parseInt(String(d),10)||0,inc=/^\s*\+/.test(m);
+         if(!(n.trim()&&v>0&&dy>=1&&dy<=28))return window.toast&&toast("Isi nama, nominal, dan tanggal 1-28");
+         var S3=dstate();S3.rec=S3.rec||[];
+         S3.rec.push({id:Math.random().toString(36).slice(2),name:n.trim(),amt:v,day:dy,type:inc?"in":"out",cat:inc?"Gaji":"Lainnya",last:"",mode:"monthly"});
+         commit();body.dataset.sig="";
+       },{l2:"Nominal (Rp)",l3:"Tanggal tiap bulan (1-28)"});
+     }
+   };
+  }catch(e){}
+ }
+ setInterval(mount,1500);try{mount()}catch(e){}
+ // konfirmasi saat app dibuka dan ada yang belum dicatat
+ setTimeout(function(){try{if(isPro()&&pending().length)confirmPending()}catch(e){}},2500);
+})();
+</script>
+
 </body>
 </html>
