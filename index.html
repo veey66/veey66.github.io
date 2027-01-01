@@ -9069,6 +9069,7 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
    c.auth.signUp({email:em,password:pw,options:{data:{full_name:nama}}}).then(function(r){
      $("drGo").disabled=false;
      if(r.error){if(/already registered|user already/i.test(r.error.message)){msg("Email sudah terdaftar — pakai tombol Masuk di bawah.",true);showLoginHint()}else msg(r.error.message,true);return}
+     if(r.data&&r.data.session){try{localStorage.setItem("dm_registered","1")}catch(e){}msg("✓ Akun aktif! Memuat aplikasi…");return setTimeout(function(){location.reload()},900)}
      pend={email:em,nama:nama};
      $("drEm2").textContent=em;
      $("drStep1").style.display="none"; $("drStep2").style.display="block";
