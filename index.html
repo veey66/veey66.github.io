@@ -9041,8 +9041,8 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
      '<div class="dr-logo">D</div>'+
      '<h1 class="dr-title" id="drTitle">Daftar akun</h1>'+
      '<div class="dr-sub" id="drSub">Buat akun dulu buat mulai — datamu otomatis ke cloud</div>'+
-     '<div id="drNamaRow"><label for="drNama">Nama lengkap</label><input id="drNama" type="text" autocomplete="name" placeholder="Nama kamu"></div>'+
-     '<label for="drEmail">Email</label><input id="drEmail" type="email" autocomplete="email" placeholder="nama@email.com">'+
+     '<div class="dr-grp">Profil kamu</div><div id="drNamaRow"><label for="drNama">Nama lengkap</label><input id="drNama" type="text" autocomplete="name" placeholder="Nama kamu"></div>'+
+     '<div class="dr-grp">Akun</div><label for="drEmail">Email</label><input id="drEmail" type="email" autocomplete="email" placeholder="nama@email.com">'+
      '<div id="drSandiRow"><label for="drSandi" id="drSandiLbl">Kata sandi (minimal 8 karakter)</label><input id="drSandi" type="password" autocomplete="current-password" placeholder="••••••••"></div>'+
      '<div class="dr-count" id="drCountRow"><span id="drCount">0</span> karakter</div>'+
      '<button id="drGo">Daftar</button>'+
@@ -9385,5 +9385,43 @@ html:not(.dlon) #dmcchips .chip.on{background:#d4b45c3d;color:#8f7420}
 })();
 </script>
 <!-- ===== /DM CHAT LIVE ===== -->
+
+<!-- ===== DM UX RULES (self-contained, revert = hapus blok ini) ===== -->
+<style id="dmuxrules">
+/* 01 — error spesifik di field */
+.dr-ferr{display:none;color:#ff7a5c;font-size:.8rem;margin-top:6px;font-weight:600}
+.dr-ferr.on{display:block}
+#drNama.dr-bad,#drEmail.dr-bad,#drSandi.dr-bad{border-color:#ff7a5c!important}
+/* 03 — kelompokin per topik */
+.dr-grp{font-size:.68rem;font-weight:800;letter-spacing:.14em;color:#d4b45c;text-transform:uppercase;margin:14px 0 6px;text-align:left;opacity:.9}
+.dr-grp:first-of-type{margin-top:4px}
+/* 04 — jangan maksa: jalan keluar */
+#drSkip{margin-top:12px;font-size:.8rem;color:#9dbfab;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+/* 05 — kontras cukup */
+#acard .em,#acard .exp{color:#a9cbbc!important}
+#acard .dmcfoot{opacity:.8!important}
+#dmcchips .chip{color:#dcefe5}
+#drSub,.dr-sub{color:#c5ded2!important}
+</style>
+<script id="dmuxrules-script">
+(function(){
+ if(window.__dmux)return;window.__dmux=1;
+ // 04 — tombol "Lihat-lihat dulu" di overlay pendaftaran (boleh lewati, muncul lagi lain waktu)
+ var n=0,iv=setInterval(function(){
+   if(++n>60)return clearInterval(iv);
+   try{
+     var ov=document.getElementById("dmregWrap");
+     if(ov&&!document.getElementById("drSkip")){
+       var sw=document.getElementById("drSwitch");
+       var a=document.createElement("a");a.id="drSkip";a.href="#";a.textContent="Lihat-lihat dulu →";
+       a.onclick=function(e){e.preventDefault();ov.remove();toast("Boleh keliling dulu 😄 Fitur cloud & chat minta login, daftar kapan aja")};
+       (sw||ov.querySelector(".dr-card")).insertAdjacentElement(sw?"afterend":"beforeend",sw||null?sw:a);
+       if(sw)sw.insertAdjacentElement("afterend",a);
+     }
+   }catch(e){}
+ },1500);
+})();
+</script>
+<!-- ===== /DM UX RULES ===== -->
 </body>
 </html>
