@@ -9100,7 +9100,7 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
  function verif(){
    var kode=$("drKode").value.trim(); if(!/^\d{4,8}$/.test(kode))return msg("Masukkan kode 6 digit dari Gmail.",true);
    msg("Memverifikasi…"); $("drVer").disabled=true;
-   sb().auth.verifyOTP({email:pend.email,token:kode,type:pend.nama?"signup":"email"}).then(function(r){
+   sb().auth.verifyOtp({email:pend.email,token:kode,type:pend.nama?"signup":"email"}).then(function(r){
      $("drVer").disabled=false;
      if(r.error)return msg(r.error.message,true);
      try{localStorage.setItem("dm_registered","1")}catch(e){}
