@@ -9668,5 +9668,67 @@ body[data-t="u"] #acard{margin-top:0}
 })();
 </script>
 
+<!-- ===== DM PDFPRO (self-contained, revert = hapus blok ini) ===== -->
+<style id="dmpdfpro-style">
+#dmpdfprocard .dmpp{display:flex;align-items:center;gap:6px;margin:4px 0}
+#dmpdfprocard .dmpbar{flex:1;height:8px;background:var(--line,#e5e7eb);border-radius:99px;overflow:hidden}
+#dmpdfprocard .dmpbar i{display:block;height:100%;background:var(--acc,#10b981);border-radius:99px}
+#dmpdfprocard .dmpbar i.hot{background:#ef4b2f}
+#dmpdfprocard .dmpteas{color:#a9cbbc;font-size:.85rem;margin:6px 0}
+#dmpdfprocard button{width:auto!important}
+</style>
+<script id="dmpdfpro-script">
+(function(){
+ if(window.__dmpdfpro)return;window.__dmpdfpro=1;
+ function dstate(){try{if(window.S&&window.S.tx)return window.S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
+ function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+ function rp(n){try{return "Rp "+Number(n||0).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
+ function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+
+ function mount(){
+  try{
+   var sg=document.querySelector('[data-x="dl"]'); if(!sg)return;
+   var card=sg.closest(".card"); if(!card||document.getElementById("dmpdfprocard"))return;
+   var el=document.createElement("div"); el.className="card"; el.id="dmpdfprocard";
+   card.parentNode.insertBefore(el,card.nextSibling);
+   el.innerHTML='<h2>💎 PDF Bulanan Pro</h2><div id="dmpdfprobody"></div>';
+  }catch(e){return}
+  try{
+   var body=document.getElementById("dmpdfprobody"); if(!body)return;
+   var S=dstate(); if(!S){body.innerHTML='<div class="dmpteas">Data belum siap.</div>';return}
+   if(!isPro()){body.innerHTML='<div class="dmpteas">🔒 Rekap bulan berjalan (total masuk/keluar, per kategori, status target & anggaran) jadi PDF lewat dialog cetak. Khusus DuitMate Pro.</div>';return}
+   if(document.getElementById("dmpdfbtn"))return;
+   body.innerHTML='<button class="btn pri" id="dmpdfbtn">🖨 Rekap bulan ini (PDF)</button><div class="sub" style="margin-top:6px">Dibuka di jendela cetak — pilih "Save as PDF" untuk menyimpan.</div>';
+   document.getElementById("dmpdfbtn").onclick=function(){try{pdfUI()}catch(e){}};
+ }catch(e){}
+ }
+ function pdfUI(){
+   var S=dstate(); if(!S)return;
+   var t=new Date(),y=t.getFullYear(),m=t.getMonth(),pre=y+"-"+String(m+1).padStart(2,"0")+"-";
+   var tn=(t.getMonth()+1)+" "+y;
+   var tx=(S.tx||[]).filter(function(x){return x.date&&x.date.indexOf(pre)===0});
+   var ti=tx.filter(function(x){return x.type==="in"}).reduce(function(a,x){return a+x.amt},0);
+   var to=tx.filter(function(x){return x.type==="out"}).reduce(function(a,x){return a+x.amt},0);
+   var by={};tx.forEach(function(x){if(x.type==="out")by[x.cat]=(by[x.cat]||0)+x.amt});
+   var cat=Object.keys(by).sort(function(a,b){return by[b]-by[a]}).map(function(k){return "<tr><td>"+esc(k)+"</td><td style='text-align:right'>"+rp(by[k])+"</td><td style='text-align:right'>"+rp(S.cb&&S.cb[k]>0?S.cb[k]:0)+"</td><td style='text-align:right'>"+(S.cb&&S.cb[k]>0?(by[k]>=S.cb[k]?"LEWAT":"aman"):"-")+"</td></tr>"}).join("");
+   var g=(S.goals&&S.goals[0])||S.goal;
+   var gst=g?"<p>Target <b>"+esc(g.name)+"</b>: "+rp(g.saved||0)+" / "+rp(g.target||0)+(g.target>0?" ("+Math.round((g.saved||0)/g.target*100)+"%)":"")+"</p>":"";
+   var w=window.open("","_blank");
+   if(!w)return;
+   w.document.write("<html><head><title>Rekap "+tn+" - DuitMate</title><style>body{font-family:Arial,sans-serif;margin:24px;color:#111}h1{font-size:18px}table{width:100%;border-collapse:collapse;margin:8px 0}td,th{border:1px solid #bbb;padding:6px;font-size:13px}</style></head><body>");
+   w.document.write("<h1>Rekap Bulanan DuitMate — "+esc(tn)+"</h1>");
+   w.document.write("<p>Total masuk: <b>"+rp(ti)+"</b><br>Total keluar: <b>"+rp(to)+"</b><br>Selisih: <b>"+rp(ti-to)+"</b><br>Jumlah transaksi: "+tx.length+"</p>");
+   w.document.write("<h2>Pengeluaran per kategori</h2><table><tr><th>Kategori</th><th>Keluar</th><th>Anggaran</th><th>Status</th></tr>"+cat+"</table>");
+   w.document.write("<h2>Target & anggaran</h2>"+gst);
+   w.document.write("<p style='color:#666;font-size:11px'>Dibuat otomatis oleh DuitMate Pro pada "+new Date().toLocaleString("id-ID")+"</p>");
+   w.document.write("</body></html>");
+   w.document.close();
+   try{w.focus();w.print()}catch(e){}
+ }
+ setInterval(mount,1500);try{mount()}catch(e){}
+})();
+</script>
+
 </body>
 </html>
