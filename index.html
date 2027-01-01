@@ -8851,7 +8851,7 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
  var PRO_TXT=[/cocokkan saldo/i,/analisa dari ai/i,/cek skor finansial/i,/leaderboard/i,/buat topik baru/i,/masukin kode teman/i,/patungan/i,/mode fokus/i,/target tabungan/i,/prediksi akhir bulan/i,/simulasi/i,/gabung pakai kode/i,/buat grup/i];
  function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
  function isProBtn(el){
-   var x=el.closest("[data-x]"); if(x&&PRO_X.indexOf(x.dataset.x)>=0)return true;
+   var x=el.closest("[data-x]"); if(x&&x.dataset.x==="cloud")return false; if(x&&PRO_X.indexOf(x.dataset.x)>=0)return true;
    var t=(el.textContent||"").trim();
    for(var i=0;i<PRO_TXT.length;i++){if(PRO_TXT[i].test(t))return true}
    return false;
