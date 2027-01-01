@@ -8953,5 +8953,45 @@ dialog, .swal2-popup{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-f
 })();
 </script>
 <!-- ===== /DM OPS ===== -->
+
+<!-- ===== DM FEEDBACK REPLY VIEWER (self-contained, revert = hapus blok ini) ===== -->
+<script id="dmfbr-script">
+(function(){
+ if(window.__dmfbr)return; window.__dmfbr=1;
+ var pushed=false;
+ function rpEsc(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+ function add(){
+   if(pushed)return;
+   var card=document.getElementById("fbcard"); if(!card)return;
+   if(document.getElementById("dmfbrBtn")){pushed=true;return}
+   var b=document.createElement("button"); b.className="btn"; b.id="dmfbrBtn"; b.textContent="📬 Cek balasan masukan";
+   b.onclick=show; card.appendChild(b); pushed=true;
+ }
+ function show(){
+   try{
+     var sb=window.dmsb||window.sb||window.SBX;
+     if(!sb)return toast("Pustaka cloud belum termuat");
+     toast("Mengecek balasan...");
+     sb.auth.getUser().then(function(r){
+       var em=r&&r.data&&r.data.user&&r.data.user.email;
+       if(!em){toast("Masuk akun cloud dulu di Akun Saya biar balasan bisa dilihat");return}
+       sb.from("dm_feedback").select("msg,reply,status,created_at").eq("email",em.toLowerCase()).order("created_at",{ascending:false}).limit(10).then(function(rr){
+         if(rr.error)return toast("Gagal: "+rr.error.message);
+         var rows=(rr.data||[]).filter(function(x){return x.reply});
+         if(!rows.length)return toast("Belum ada balasan untuk masukanmu 🙏");
+         var txt=rows.map(function(x,i){
+           var d=new Date(x.created_at).toLocaleDateString("id-ID");
+           return (i+1)+". ["+d+"] \""+String(x.msg).slice(0,60)+"\"\n→ "+String(x.reply).slice(0,200);
+         }).join("\n\n");
+         if(window.ask)ask("📬 Balasan masukanmu",null,"",function(){},{msg:txt});
+         else toast(txt.slice(0,120));
+       });
+     });
+   }catch(e){toast("Gagal: "+e.message)}
+ }
+ add(); setInterval(function(){try{add()}catch(e){}},1500);
+})();
+</script>
+<!-- ===== /DM FEEDBACK REPLY VIEWER ===== -->
 </body>
 </html>
