@@ -9168,7 +9168,7 @@ body[data-t="u"] #acard{margin-top:0}
  function rp(n){try{return "Rp "+Math.round(n).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
  function agotime(ts){if(!ts)return null;var d=Date.now()-new Date(ts).getTime();if(d<0)d=0;var m=Math.floor(d/60000);if(m<1)return "baru saja";if(m<60)return m+" menit lalu";var h=Math.floor(m/60);if(h<24)return h+" jam lalu";return Math.floor(h/24)+" hari lalu"}
  function rpShort(n){try{var v=Math.round(n);if(Math.abs(v)>=1e6)return "Rp"+(v/1e6).toFixed(1).replace(".",",")+"jt";if(Math.abs(v)>=1e3)return "Rp"+Math.round(v/1e3)+"rb";return "Rp"+v}catch(e){return "Rp0"}}
- function streakN(){try{var days={};(S&&S.tx||[]).forEach(function(t){if(t.date)days[t.date]=1});var d=new Date(),n=0;if(!days[d.toISOString().slice(0,10)])d.setDate(d.getDate()-1);while(days[d.toISOString().slice(0,10)]){n++;d.setDate(d.getDate()-1)}return n}catch(e){return 0}}
+ function streakN(){try{var days={};(S&&S.tx||[]).forEach(function(t){if(t.date)days[t.date]=1});var d=new Date(),n=0;function li(z){return z.getFullYear()+"-"+String(z.getMonth()+1).padStart(2,"0")+"-"+String(z.getDate()).padStart(2,"0")}if(!days[li(d)])d.setDate(d.getDate()-1);while(days[li(d)]){n++;d.setDate(d.getDate()-1)}return n}catch(e){return 0}}
  function calc(){
    try{var tx=(S&&S.tx)||[];var bal=0,mo=0,pref=(new Date().getFullYear()+"-"+String(new Date().getMonth()+1).padStart(2,"0"));
    tx.forEach(function(t){var a=+t.amt||0;if(t.type==="in")bal+=a;else{bal-=a;if((t.date||"").slice(0,7)===pref)mo+=a}});
