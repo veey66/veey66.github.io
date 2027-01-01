@@ -10313,5 +10313,75 @@ body.dm-priv .dmpAmt{filter:blur(9px)!important;transition:filter .15s}
 })();
 </script>
 
+<!-- ===== DM QUICKPRO (self-contained, revert = hapus blok ini) ===== -->
+<style id="dmquickpro-style">
+#dmqfab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:19px;padding:0;z-index:31;background:rgba(245,166,35,.2);border:1px solid rgba(245,166,35,.5);cursor:pointer}
+#dmdq{color:var(--ink)}
+#dmdq:not([open]){display:none!important}
+#dmdq label{display:block;margin:8px 0}
+#dmdq select,#dmdq input{width:100%;padding:8px;border:1px solid var(--line,#e5e7eb);border-radius:10px;background:var(--bg,#fff);color:var(--ink,#111)}
+#dmdq button{width:auto!important}
+</style>
+<script id="dmquickpro-script">
+(function(){
+ if(window.__dmquickpro)return;window.__dmquickpro=1;
+ function dstate(){try{if(typeof S!=="undefined"&&S&&S.tx)return S;return JSON.parse(localStorage.getItem("duitmate"+(localStorage.getItem("duitmate_p")||""))||"null")}catch(e){return null}}
+ function isPro(){try{return document.body.classList.contains("dm-pro")||localStorage.getItem("dm_pro")==="1"}catch(e){return false}}
+ function rp(n){try{return "Rp "+Number(n||0).toLocaleString("id-ID")}catch(e){return "Rp "+n}}
+ function parseAmt(s){try{return Math.round(parseFloat(String(s).replace(/[^\d]/g,""))||0)}catch(e){return 0}}
+ function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+ function cats(){var S=dstate(),out=[];try{if(typeof CATS==="object")out=Object.keys(CATS)}catch(e){}
+  if(!out.length)out=["Makanan","Transportasi","Utilitas","Minuman","Kesehatan","Belanja","Hiburan","Lainnya"];return out}
+ function ensure(){
+  try{
+   if(!document.getElementById("dmqfab")){
+     var b=document.createElement("button");b.id="dmqfab";b.title="Catat cepat";b.textContent="⚡";
+     b.onclick=function(){openDlg()};document.body.appendChild(b);
+   }
+   if(!document.getElementById("dmdq")){
+     var d=document.createElement("dialog");d.id="dmdq";
+     d.innerHTML='<form method="dialog" id="dmqf"><h2>⚡ Catat cepat</h2>'+
+      '<label>Jenis<select id="dmqT"><option value="out">Pengeluaran</option><option value="in">Pemasukan</option></select></label>'+
+      '<label>Nominal (Rp)<input id="dmqA" type="number" min="1"></label>'+
+      '<label>Kategori<select id="dmqC"></select></label>'+
+      '<div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end"><button type="button" class="btn" id="dmqX">Tutup</button><button type="button" class="btn pri" id="dmqS">Simpan</button></div></form>';
+     document.body.appendChild(d);
+     d.querySelector("#dmqX").onclick=function(){d.close()};
+     d.querySelector("#dmqS").onclick=function(){
+       try{
+         if(!isPro()){d.close();if(window.ask)window.ask("Catat cepat",null,"",null,{msg:"🔒 Catat cepat khusus DuitMate Pro — aktifkan lewat menu Pro di tab Akun."});return}
+         var a=parseAmt(document.getElementById("dmqA").value);
+         if(!(a>0)){if(window.toast)toast("Isi nominal dulu");return}
+         var S=dstate();if(!S)return;S.tx=S.tx||[];
+         S.tx.push({id:Math.random().toString(36).slice(2),type:document.getElementById("dmqT").value,amt:a,cat:document.getElementById("dmqC").value,note:"Catat cepat",date:iso(new Date()),w:(S.wallets||["Tunai"])[0]});
+         try{save()}catch(e){}try{render()}catch(e){}
+         try{localStorage.setItem(PKq(),JSON.stringify(S))}catch(e){}
+         d.close();
+         if(window.toast)toast("Tercatat "+rp(a));
+       }catch(e){}
+     };
+   }
+  }catch(e){}
+ }
+ function PKq(){try{return "duitmate"+(localStorage.getItem("duitmate_p")||"")}catch(e){return "duitmate"}}
+ function openDlg(){
+  try{
+   if(!isPro()){if(window.ask)window.ask("Catat cepat",null,"",null,{msg:"🔒 Catat cepat khusus DuitMate Pro — aktifkan lewat menu Pro di tab Akun."});return}
+   var d=document.getElementById("dmdq");if(!d)return;
+   document.querySelectorAll("dialog[open]").forEach(function(o){o.close()});
+   var c=document.getElementById("dmqC"),cs=cats(),cv=c.value;
+   c.innerHTML=cs.map(function(k){return "<option>"+k+"</option>"}).join("");
+   if(cs.indexOf(cv)>=0)c.value=cv;
+   document.getElementById("dmqA").value="";
+   d.showModal();
+   document.getElementById("dmqA").focus();
+  }catch(e){}
+ }
+ window.dmQuickAdd=openDlg;
+ setInterval(ensure,1500);try{ensure()}catch(e){}
+ if(location.hash==="#quick")setTimeout(function(){try{openDlg()}catch(e){}},1800);
+})();
+</script>
+
 </body>
 </html>

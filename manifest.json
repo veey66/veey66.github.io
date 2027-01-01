@@ -20,6 +20,11 @@
  ],
  "shortcuts": [
   {
+   "name": "⚡ Catat cepat",
+   "short_name": "Catat cepat",
+   "url": "/#quick"
+  },
+  {
    "name": "📝 Catat transaksi",
    "short_name": "Catat",
    "url": "/#add"
