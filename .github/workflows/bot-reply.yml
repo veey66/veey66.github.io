@@ -1,0 +1,20 @@
+name: Bot reply DuitMate
+permissions:
+  contents: write
+on:
+  schedule:
+    - cron: "*/5 * * * *" # tiap 5 menit
+  workflow_dispatch:
+
+jobs:
+  reply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Teruskan balasan bot Telegram -> chat DuitMate
+        env:
+          SB_URL: https://kpijxagnouapywulhknr.supabase.co
+          SB_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: python3 .github/scripts/tg_reply.py
