@@ -1581,9 +1581,9 @@ w.document.close()};
   setInterval(()=>{try{hintUI()}catch(e){}},4000);
   function fbUI(){try{if(typeof S==="undefined"||!S)return;
    if(!document.getElementById("fbcard")){const an=document.querySelector('[data-x="ocr"]')||(function(){var g=document.querySelector('.grid.cols');g=g?g.querySelector('.grid'):null;return g?(g.lastElementChild||g):null})();const card=an?an.closest(".card"):null;if(!card)return;card.insertAdjacentHTML("afterend",'<div class="card" data-tab="k" id="fbcard"><h2>Masukan & lapor bug</h2><div class="sub" style="margin-bottom:8px">Ada fitur aneh, bug, atau ide? Kirim langsung ke pemilik DuitMate dari sini.</div><button class="btn" data-fb="go">Kirim masukan</button> <a class="btn" href="/changelog.html" target="_blank">Apa yang baru</a></div>')}
-   const c=document.getElementById("fbcard");c.querySelector('[data-fb="go"]').onclick=async()=>{const u=await sbUser();if(!u)return toast("Login Cloud Sync dulu supaya masukanmu bisa dibalas");
+   const c=document.getElementById("fbcard");c.querySelector('[data-fb="go"]').onclick=async()=>{let u=null;try{u=await sbUser()}catch(e){}const em=(u&&u.email||"anon").toLowerCase();
     ask("💬 Masukan untuk DuitMate","Tulis di sini (maks 300 huruf)","",async m=>{m=(m||"").trim().slice(0,300);if(!m)return;
-     const r=await sb.rpc("fb_send",{p_email:(u.email||"").toLowerCase(),p_msg:m});if(r.error)toast("Gagal kirim: "+r.error.message);else{toast("Terkirim! Makasih 🙏");try{dmAutoReply((u&&u.email)||"anon")}catch(e){}}})};
+     const r=await sb.rpc("fb_send",{p_email:em,p_msg:m});if(r.error)toast("Gagal kirim: "+r.error.message);else{toast("Terkirim! Makasih 🙏");try{dmAutoReply(em)}catch(e){}}})};
   }catch(e){}}
   setInterval(()=>{try{fbUI()}catch(e){}},4000);
   /* 📲 smart install prompt (setelah 3 hari pakai) */
