@@ -44,6 +44,21 @@ async function saveState(state) {
 
 const BUG_RE = /error|eror|bug|gagal|rusak|salah|crash|tidak bisa/i;
 
+// ===== mode saweria: cuma notif order pending baru =====
+async function saweriaOnly(state, msgs) {
+  try {
+    const od = await sb("GET", "/rest/v1/dm_orders?status=eq.pending&order=created_at.desc&limit=20");
+    const known = new Set(state.order_codes);
+    const newOd = od.filter((r) => !known.has(r.code));
+    if (newOd.length) {
+      const lines = newOd.slice(0, 10).map((r) =>
+        `• ${r.code} | ${r.email ?? "?"} | Rp${r.amount ?? "?"} | ${String(r.created_at).slice(5, 16).replace("T", " ")}`);
+      msgs.push("💳 Order pending (Siapin Pro-nya!):\n" + lines.join("\n") + "\nKonfirmasi via bot: /ok <kode>");
+      state.order_codes = [...state.order_codes, ...newOd.map((r) => r.code)].slice(-200);
+    }
+  } catch (e) { console.log("saweria err", e); }
+}
+
 // ===== cek rutin (tiap 15 menit) =====
 async function routine(state, msgs) {
   // 1. Chat user baru
@@ -234,7 +249,7 @@ Deno.serve(async (req) => {
 
   if (mode === "report") await report(state, msgs);
   else if (mode === "weekly") await weekly(msgs);
-  else await routine(state, msgs);
+  else await routine(state, msgs); // bot tetap dapat semua notifikasi
 
   if (msgs.length) {
     for (const m of msgs) {
