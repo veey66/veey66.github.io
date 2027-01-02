@@ -6,6 +6,7 @@ from datetime import timedelta
 
 URL = os.environ["SB_URL"]; KEY = os.environ["SB_KEY"].strip()
 TG = os.environ["TG_BOT_TOKEN"].strip(); CID = os.environ["TG_CHAT_ID"].strip()
+AIX = os.environ.get("AIX_APIKEY", "").strip()
 OFF_FILE = ".github/tg_offset.txt"
 H = {"apikey": KEY, "Authorization": f"Bearer {KEY}", "Content-Type": "application/json"}
 
@@ -40,6 +41,25 @@ updates = [u for u in up.get("result", [])
 
 if not updates:
     raise SystemExit(0)  # tidak ada pesan baru -> diam
+
+def ai_chat(user_text):
+    """Tanya AI (neoxr/deepseek) untuk pesan biasa. Fallback: pesan bantuan statis."""
+    if not AIX:
+        return "🤖 Mode AI belum aktif (secret AIX_APIKEY belum dipasang). Perintah tersedia: /orders, /ok <kode>, /pro <email> <hari>, /reply <pesan>"
+    from urllib.parse import quote
+    q = ("Kamu asisten admin DuitMate (aplikasi keuangan PWA milik pemilik ini) di Telegram. "
+         "Jawab santai, singkat (maks 3 kalimat), bahasa Indonesia, pakai emoji secukupnya. "
+         "Fitur DuitMate: catat transaksi, anggaran, tagihan, hutang-piutang, patungan, rekap, "
+         "Pro via QRIS (7hr Rp5rb/30hr Rp15rb/90hr Rp35rb), feedback & chat ke pemilik. "
+         "Kamu TIDAK bisa eksekusi apa pun; untuk aksi bilang pakai perintah /orders, /ok, /pro. "
+         "Pesan pemilik: " + user_text[:1000])
+    try:
+        with urllib.request.urlopen(f"https://api.neoxr.eu/api/deepseek?q={quote(q)}&apikey={AIX}", timeout=45) as res:
+            d = json.loads(res.read().decode())
+            return d["data"]["message"] if d.get("status") else "🤖 AI lagi error, coba lagi nanti."
+    except Exception as e:
+        return f"🤖 AI lagi error ({str(e)[:60]}). Perintah tetap jalan: /orders, /ok, /pro, /reply."
+
 
 for u in updates:
     text = u["message"]["text"].strip()[:500]
@@ -117,14 +137,25 @@ for u in updates:
         tg("sendMessage", {"chat_id": CID, "text": f"💎 {email} -> Pro aktif sampai {exp[:10]} (+{hari} hari)"})
         continue
 
-    last = sb("GET", "/rest/v1/dm_chat?sender=eq.user&order=created_at.desc&limit=1&select=email")
-    if not last:
-        tg("sendMessage", {"chat_id": CID, "text": "⚠️ Tidak ada thread chat untuk dibalas."})
+    # Perintah: /reply <pesan> = teruskan sebagai balasan pemilik ke thread chat terbaru
+    if text.lower().startswith("/reply"):
+        isi = text[6:].strip()
+        if not isi:
+            tg("sendMessage", {"chat_id": CID, "text": "⚠️ Format: /reply <pesan>\nContoh: /reply Halo makasih udah chat!"})
+            continue
+        last = sb("GET", "/rest/v1/dm_chat?sender=eq.user&order=created_at.desc&limit=1&select=email")
+        if not last:
+            tg("sendMessage", {"chat_id": CID, "text": "⚠️ Tidak ada thread chat untuk dibalas."})
+            continue
+        email = last[0]["email"]
+        sb("POST", "/rest/v1/dm_chat", {"email": email, "sender": "owner", "msg": isi[:500], "handled": True})
+        sb("PATCH", f"/rest/v1/dm_chat?email=eq.{email}&sender=eq.user&handled=eq.false", {"handled": True})
+        tg("sendMessage", {"chat_id": CID, "text": f"✅ Terkirim ke {email}: {isi[:80]}"})
         continue
-    email = last[0]["email"]
-    sb("POST", "/rest/v1/dm_chat", {"email": email, "sender": "owner", "msg": text, "handled": True})
-    sb("PATCH", f"/rest/v1/dm_chat?email=eq.{email}&sender=eq.user&handled=eq.false", {"handled": True})
-    tg("sendMessage", {"chat_id": CID, "text": f"✅ Terkirim ke {email}: {text[:80]}"})
+
+    # Pesan biasa -> AI yang jawab
+    reply = ai_chat(text)
+    tg("sendMessage", {"chat_id": CID, "text": reply})
 
 new_off = max(u["update_id"] for u in updates) + 1
 with open(OFF_FILE, "w") as f:

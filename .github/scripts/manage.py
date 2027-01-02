@@ -26,8 +26,24 @@ def req(method, path, body=None, headers=None):
 
 def auto_reply(msg):
     m = (msg or "").lower()
-    T = "- Tim DuitMate"
-    if re.search(r"error|eror|bug|gagal|rusak|salah|crash|tidak bisa", m):
+    T = "— Tim DuitMate"
+    is_bug = bool(re.search(r"error|eror|bug|gagal|rusak|salah|crash|tidak bisa", m))
+    # Coba AI dulu untuk balasan yang lebih manusiawi
+    aix = os.environ.get("AIX_APIKEY", "").strip()
+    if aix:
+        try:
+            from urllib.parse import quote
+            kind = "pelaporan bug/error - minta detail langkah dan device (HP/PC, APK/Chrome), status tetap ditangani" if is_bug else "masukan/sapaan biasa - jawab sesuai isinya dengan hangat"
+            q = (f"Tulis balasan singkat (maks 2 kalimat, santai, bahasa Indonesia + emoji) untuk feedback "
+                 f"aplikasi keuangan DuitMate. Jenis: {kind}. Akhiri dengan '- Tim DuitMate'. "
+                 f"Isi feedback: {msg[:200]}")
+            with urllib.request.urlopen(f"https://api.neoxr.eu/api/deepseek?q={quote(q)}&apikey={aix}", timeout=45) as res:
+                d = json.loads(res.read().decode())
+                if d.get("status") and d["data"].get("message"):
+                    return d["data"]["message"].strip()[:280], ("new" if is_bug else "done")
+        except Exception as e:
+            print("  (AI gagal, pakai template:", str(e)[:60], ")")
+    if is_bug:
         return ("Terima kasih laporannya! Bisa tulis detailnya: langkah yang kamu lakukan "
                 "+ jenis device (HP/PC, APK/Chrome)? Langsung kucek " + T, "new")
     if re.search(r"halo|hai|hello|pengguna baru|gabung|daftar", m):

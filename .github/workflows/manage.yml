@@ -39,5 +39,6 @@ jobs:
           AKSI: ${{ github.event.inputs.aksi || 'balas-feedback' }}
           EMAIL: ${{ github.event.inputs.email }}
           PESAN: ${{ github.event.inputs.pesan }}
+          AIX_APIKEY: ${{ secrets.AIX_APIKEY }}
           HARI: ${{ github.event.inputs.hari }}
         run: python3 .github/scripts/manage.py
