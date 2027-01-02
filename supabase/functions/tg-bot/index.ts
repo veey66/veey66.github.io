@@ -195,8 +195,30 @@ Deno.serve(async (req: Request) => {
       return new Response("ok");
     }
 
+    // Perintah: /broadcast <pesan> -> pengumuman ke semua user (dm_broadcast)
+    if (lower.startsWith("/broadcast")) {
+      const isi = text.slice(10).trim();
+      if (!isi) { await reply("⚠️ Format: /broadcast <pesan>\nContoh: /broadcast Update baru! Sekarang ada rekap mingguan 📊"); return new Response("ok"); }
+      await sb("POST", "/rest/v1/dm_broadcast", { msg: isi });
+      await reply(`📢 Broadcast terkirim ke app!\n"${isi.slice(0, 120)}"`);
+      return new Response("ok");
+    }
+
+    // Perintah: /backup -> backup database sekarang
+    if (lower.startsWith("/backup")) {
+      try {
+        const r = await fetch(SB_URL + "/functions/v1/notify?mode=backup", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(60000),
+        });
+        await reply(r.ok ? "🗄️ Backup dimulai — file JSON bakal nyampe sebentar ⏳" : "⚠️ Backup gagal: " + await r.text());
+      } catch (e) { await reply("⚠️ Backup gagal: " + String(e).slice(0, 100)); }
+      return new Response("ok");
+    }
+
     if (lower.startsWith("/")) {
-      await reply("🤖 Perintah tersedia: /orders, /ok <kode>, /pro <email> <hari>, /reply <pesan>");
+      await reply("🤖 Perintah tersedia: /orders, /ok <kode>, /pro <email> <hari>, /reply <pesan>, /ingat <hari> <pesan>, /reminders, /broadcast <pesan>, /backup");
       return new Response("ok");
     }
 

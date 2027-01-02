@@ -44,18 +44,35 @@ async function saveState(state) {
 
 const BUG_RE = /error|eror|bug|gagal|rusak|salah|crash|tidak bisa/i;
 
+// ===== auto-balas order baru + tugas umum =====
+async function newOrderNotify(state, msgs, od, label) {
+  const known = new Set(state.order_codes);
+  const newOd = od.filter((r) => !known.has(r.code));
+  if (newOd.length) {
+    const lines = newOd.slice(0, 10).map((r) =>
+      `• ${r.code} | ${r.email ?? "?"} | Rp${r.amount ?? "?"} | ${String(r.created_at).slice(5, 16).replace("T", " ")}`);
+    msgs.push(label + ":\n" + lines.join("\n") + "\nKonfirmasi via bot: /ok <kode>");
+    state.order_codes = [...state.order_codes, ...newOd.map((r) => r.code)].slice(-200);
+    // 6. Auto-balas: bot chat user langsung
+    for (const r of newOd) {
+      if (r.email) {
+        try {
+          await sb("POST", "/rest/v1/dm_chat", {
+            email: r.email, sender: "owner",
+            msg: `Terima kasih pesanannya! 🙏 Order ${r.code} (Rp${r.amount}) kami terima. Pro kamu akan aktif otomatis setelah pembayaran dikonfirmasi admin. — Tim DuitMate`,
+            handled: true,
+          });
+        } catch (e) { console.log("autobales err", e); }
+      }
+    }
+  }
+}
+
 // ===== mode saweria: cuma notif order pending baru =====
 async function saweriaOnly(state, msgs) {
   try {
     const od = await sb("GET", "/rest/v1/dm_orders?status=eq.pending&order=created_at.desc&limit=20");
-    const known = new Set(state.order_codes);
-    const newOd = od.filter((r) => !known.has(r.code));
-    if (newOd.length) {
-      const lines = newOd.slice(0, 10).map((r) =>
-        `• ${r.code} | ${r.email ?? "?"} | Rp${r.amount ?? "?"} | ${String(r.created_at).slice(5, 16).replace("T", " ")}`);
-      msgs.push("💳 Order pending (Siapin Pro-nya!):\n" + lines.join("\n") + "\nKonfirmasi via bot: /ok <kode>");
-      state.order_codes = [...state.order_codes, ...newOd.map((r) => r.code)].slice(-200);
-    }
+    await newOrderNotify(state, msgs, od, "💳 Order pending (Siapin Pro-nya!)");
   } catch (e) { console.log("saweria err", e); }
 }
 
@@ -85,18 +102,24 @@ async function routine(state, msgs) {
     }
   } catch (e) { console.log("feedback err", e); }
 
-  // 3. Order pending baru
+  // 3. Order pending baru + auto-balas ke user
   try {
     const od = await sb("GET", "/rest/v1/dm_orders?status=eq.pending&order=created_at.desc&limit=20");
-    const known = new Set(state.order_codes);
-    const newOd = od.filter((r) => !known.has(r.code));
-    if (newOd.length) {
-      const lines = newOd.slice(0, 10).map((r) =>
-        `• ${r.code} | ${r.email ?? "?"} | Rp${r.amount ?? "?"} | ${String(r.created_at).slice(5, 16).replace("T", " ")}`);
-      msgs.push("💳 Order pending (Siapin Pro-nya!):\n" + lines.join("\n") + "\nKonfirmasi via bot: /ok <kode>");
-      state.order_codes = [...state.order_codes, ...newOd.map((r) => r.code)].slice(-200);
-    }
+    await newOrderNotify(state, msgs, od, "💳 Order pending (Siapin Pro-nya!)");
   } catch (e) { console.log("order err", e); }
+
+  // 3b. Alarm income drop: 7 hari tanpa order paid
+  try {
+    const d7 = new Date(Date.now() - 7 * 86400000).toISOString();
+    const paid = await sb("GET", `/rest/v1/dm_orders?status=eq.paid&created_at=gte.${d7}&select=id`);
+    if (paid.length === 0 && !state.income_drop) {
+      msgs.push("📉 ALARM: 7 hari terakhir nggak ada order PAID sama sekali!\nSaatnya nge-promo — share app ke grup WA/medsos, atau bikin konten baru. Semangat! 💪");
+      state.income_drop = true;
+    } else if (paid.length > 0 && state.income_drop) {
+      msgs.push("🎉 Income balik normal — ada order paid dalam 7 hari terakhir!");
+      state.income_drop = false;
+    }
+  } catch (e) { console.log("drop err", e); }
 
   // 4. User Pro hampir habis (<2 hari)
   try {
@@ -201,11 +224,21 @@ async function report(state, msgs) {
     const grow = visPrev.length ? Math.round(((vis.length - visPrev.length) / visPrev.length) * 100) : null;
     const bugs = fb.filter((r) => BUG_RE.test(r.msg ?? "")).length;
     const spike = vis.length > visPrev.length * 2 && vis.length >= 20;
+    // jam paling ramai (7 hari terakhir, waktu WIB)
+    let busy = "";
+    try {
+      const d7 = new Date(now - 7 * 86400000).toISOString();
+      const v7 = await sb("GET", `/rest/v1/dm_visits?created_at=gte.${d7}&select=created_at`);
+      const hist = new Array(24).fill(0);
+      for (const v of v7) hist[(new Date(v.created_at).getUTCHours() + 8) % 24]++;
+      const h = hist.indexOf(Math.max(...hist));
+      if (Math.max(...hist) > 0) busy = `\n🌙 Jam paling ramai (7 hari): ${String(h).padStart(2, "0")}:00 WIB — pasang konten sebelum jam itu!`;
+    } catch (e) { console.log("busy err", e); }
     msgs.push(
       "📊 LAPORAN HARIAN DuitMate\n" +
       `👥 Kunjungan 24 jam: ${vis.length}` + (grow !== null ? ` (${grow >= 0 ? "+" : ""}${grow}% dari kemarin)` : "") + (spike ? " 🔥 RAMAI!" : "") + "\n" +
       `💬 Chat baru: ${ch.length}\n📬 Feedback baru: ${fb.length}${bugs ? ` (${bugs} bug! 🐛)` : ""}\n` +
-      `💳 Order pending: ${od.length}\n💎 User Pro aktif: ${pro.length}\n\n` +
+      `💳 Order pending: ${od.length}\n💎 User Pro aktif: ${pro.length}` + busy + "\n\n" +
       "Semangat ngelola! 🚀"
     );
   } catch (e) { console.log("report err", e); }
@@ -230,6 +263,51 @@ async function weekly(msgs) {
   } catch (e) { console.log("weekly err", e); }
 }
 
+// ===== backup database (kirim file JSON ke bot) =====
+async function backup(msgs) {
+  try {
+    const tables = ["dm_feedback", "dm_chat", "dm_orders", "pro_users", "dm_broadcast", "dm_reminders", "notify_state"];
+    const dump = { backup_at: new Date().toISOString(), tables: {} };
+    for (const t of tables) {
+      try { dump.tables[t] = await sb("GET", `/rest/v1/${t}?limit=5000`); }
+      catch (e) { dump.tables[t] = { error: String(e).slice(0, 80) }; }
+    }
+    const fname = "duitmate-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    const fd = new FormData();
+    fd.append("chat_id", String(OWNER));
+    fd.append("caption", "🗄️ Backup database DuitMate (otomatis)");
+    fd.append("document", new Blob([JSON.stringify(dump)], { type: "application/json" }), fname);
+    const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendDocument`, { method: "POST", body: fd });
+    if (r.ok) msgs.__sent_document = true;
+    else console.log("backup tg err", await r.text());
+  } catch (e) { console.log("backup err", e); }
+}
+
+// ===== laporan bulanan (tanggal 1) =====
+async function monthly(msgs) {
+  const now = Date.now();
+  const d30 = new Date(now - 30 * 86400000).toISOString();
+  const d60 = new Date(now - 60 * 86400000).toISOString();
+  try {
+    const vis = await sb("GET", `/rest/v1/dm_visits?created_at=gte.${d30}&select=id`);
+    const visPrev = await sb("GET", `/rest/v1/dm_visits?created_at=gte.${d60}&created_at=lt.${d30}&select=id`);
+    const od = await sb("GET", `/rest/v1/dm_orders?created_at=gte.${d30}&status=eq.paid&select=id,amount`);
+    const odPrev = await sb("GET", `/rest/v1/dm_orders?created_at=gte.${d60}&created_at=lt.${d30}&status=eq.paid&select=id,amount`);
+    const inc = od.reduce((a, r) => a + (parseInt(r.amount) || 0), 0);
+    const incPrev = odPrev.reduce((a, r) => a + (parseInt(r.amount) || 0), 0);
+    const pro = await sb("GET", "/rest/v1/pro_users?select=email");
+    const grow = visPrev.length ? Math.round(((vis.length - visPrev.length) / visPrev.length) * 100) : null;
+    msgs.push(
+      "📅 LAPORAN BULANAN DuitMate (30 hari)\n" +
+      `👥 Kunjungan: ${vis.length}` + (grow !== null ? ` (${grow >= 0 ? "+" : ""}${grow}% dari bulan lalu)` : "") + "\n" +
+      `💰 Income: Rp${inc.toLocaleString("id-ID")} (bulan lalu: Rp${incPrev.toLocaleString("id-ID")})\n` +
+      `💳 Order paid: ${od.length} (bulan lalu: ${odPrev.length})\n` +
+      `💎 Total user Pro: ${pro.length}\n\n` +
+      (inc > incPrev ? "📈 Naik terus, pertahankan! 💪" : "📉 Turun dikit — coba konten baru atau promo! 🔥")
+    );
+  } catch (e) { console.log("monthly err", e); }
+}
+
 Deno.serve(async (req) => {
   const url = new URL(req.url);
   if (url.searchParams.get("debug") === "1") {
@@ -249,7 +327,14 @@ Deno.serve(async (req) => {
 
   if (mode === "report") await report(state, msgs);
   else if (mode === "weekly") await weekly(msgs);
+  else if (mode === "monthly") await monthly(msgs);
+  else if (mode === "backup") await backup(msgs);
   else await routine(state, msgs); // bot tetap dapat semua notifikasi
+
+  if (msgs.__sent_document) {
+    await saveState(state);
+    return new Response("backup sent");
+  }
 
   if (msgs.length) {
     for (const m of msgs) {
