@@ -154,6 +154,17 @@ async function execAksi(req) {
       const exp = new Date(base.getTime() + days * 86400000).toISOString().slice(0, 19) + "Z";
       await sb("PATCH", `/rest/v1/dm_orders?code=eq.${o.code}`, { status: "paid" });
       await sb("POST", "/rest/v1/pro_users", { email, plan: "pro", expires_at: exp }, { Prefer: "resolution=merge-duplicates" });
+      // selamat kalau ini order paid pertama user
+      try {
+        const paidAll = await sb("GET", `/rest/v1/dm_orders?email=eq.${email}&status=eq.paid&select=id`);
+        if (paidAll.length === 1) {
+          await sb("POST", "/rest/v1/dm_chat", {
+            email, sender: "owner",
+            msg: "🎉 SELAMAT! Ini pembayaran pertamamu — kamu resmi jadi user Pro DuitMate! Terima kasih sudah percaya 🙏 Kalau ada masukan, tulis di menu Feedback ya — kami baca semua. Nikmati fitur Pro! — Tim DuitMate",
+            handled: true,
+          });
+        }
+      } catch (_e) { }
       return `order ${o.code} (Rp${o.amount}) dibayar, Pro ${email} aktif s.d. ${exp}`;
     }
     if (a === "pro") {
@@ -255,6 +266,35 @@ Deno.serve(async (req) => {
       const desc = await aiVision(b64, String(m.caption ?? "").slice(0, 300));
       await tg("sendMessage", { chat_id: m.chat.id, text: ("👀 " + (desc ?? "AI gagal baca gambar, coba kirim ulang.")).slice(0, 4000) });
       return new Response("ok");
+    }
+
+    // Voice note -> transkripsi (whisper) -> diproses kayak teks
+    if (m.voice || m.audio) {
+      const ph = m.voice ?? m.audio;
+      if ((ph.file_size ?? 0) > 10_000_000) {
+        await tg("sendMessage", { chat_id: m.chat.id, text: "⚠️ Audio terlalu besar (maks 10MB)." });
+        return new Response("ok");
+      }
+      const f = await tg("getFile", { file_id: ph.file_id });
+      const bin = await fetch(`https://api.telegram.org/file/bot${TG_TOKEN}/${f.file_path}`, { signal: AbortSignal.timeout(30000) });
+      const buf = new Uint8Array(await bin.arrayBuffer());
+      const fd = new FormData();
+      fd.append("file", new Blob([buf]), "voice.ogg");
+      fd.append("model", "whisper-1");
+      let txt = "";
+      try {
+        const tr = await fetch("https://tech-ai.sbs/api/v1/audio/transcriptions", {
+          method: "POST", headers: { Authorization: `Bearer ${AIX}` }, body: fd, signal: AbortSignal.timeout(90000),
+        });
+        const d = await tr.json();
+        txt = d?.text ?? "";
+      } catch (e) { console.log("stt err", e); }
+      if (!txt) {
+        await tg("sendMessage", { chat_id: m.chat.id, text: "🎙️ Gagal transkrip suara (layanan STT lagi ngadat). Ketik aja ya, atau coba lagi nanti." });
+        return new Response("ok");
+      }
+      await tg("sendMessage", { chat_id: m.chat.id, text: `🎤 "${txt.slice(0, 200)}"` });
+      m.text = txt;
     }
 
     if (!m.text) return new Response("ok");
@@ -382,8 +422,72 @@ Deno.serve(async (req) => {
       return new Response("ok");
     }
 
+    // Perintah: /cari <email> -> profil lengkap user
+    if (lower.startsWith("/cari")) {
+      const email = text.slice(5).trim().toLowerCase();
+      if (!email) { await reply("⚠️ Format: /cari <email>"); return new Response("ok"); }
+      const pro = await sb("GET", `/rest/v1/pro_users?email=eq.${email}`);
+      const od = await sb("GET", `/rest/v1/dm_orders?email=eq.${email}&order=created_at.desc&limit=10`);
+      const ch = await sb("GET", `/rest/v1/dm_chat?email=eq.${email}&order=created_at.desc&limit=5`);
+      if (!pro.length && !od.length && !ch.length) { await reply(`⚠️ User ${email} tidak ditemukan.`); return new Response("ok"); }
+      let s = `🔍 PROFIL ${email}\n`;
+      if (pro.length) {
+        const exp = new Date(pro[0].expires_at);
+        const sisa = Math.max(0, Math.ceil((exp - new Date()) / 86400000));
+        s += `💎 Pro: AKTIF s.d. ${pro[0].expires_at.slice(0, 10)} (${sisa} hari lagi)\n`;
+      } else s += "💎 Pro: tidak aktif\n";
+      s += `💳 Order (${od.length}): ` + (od.length ? od.map((o) => `${o.code} Rp${o.amount} ${o.status}`).join(" · ") : "-") + "\n";
+      if (ch.length) s += `💬 Chat terakhir:\n` + ch.map((c) => `• [${c.sender}] ${String(c.msg).slice(0, 50)}`).join("\n");
+      await reply(s.slice(0, 4000));
+      return new Response("ok");
+    }
+
+    // Perintah: /hapus <kode> -> batalin order pending
+    if (lower.startsWith("/hapus ")) {
+      const kode = text.split(/\s+/)[1].trim().toUpperCase();
+      const od = await sb("GET", `/rest/v1/dm_orders?code=eq.${kode}`);
+      if (!od.length) { await reply(`⚠️ Order ${kode} tidak ditemukan.`); return new Response("ok"); }
+      if (od[0].status !== "pending") { await reply(`⚠️ Order ${kode} statusnya ${od[0].status} — cuma pending yang bisa dibatalin.`); return new Response("ok"); }
+      await sb("PATCH", `/rest/v1/dm_orders?code=eq.${kode}`, { status: "cancelled" });
+      await reply(`🗑️ Order ${kode} DIBATALKAN.`);
+      return new Response("ok");
+    }
+
+    // Perintah: /cabut <email> -> cabut Pro
+    if (lower.startsWith("/cabut ")) {
+      const email = text.slice(7).trim().toLowerCase();
+      const r = await sb("DELETE", `/rest/v1/pro_users?email=eq.${email}`);
+      await reply(`⛔ Pro ${email} dicabut (kalau sebelumnya aktif).`);
+      return new Response("ok");
+    }
+
+    // Perintah: /top -> 5 user paling aktif 7 hari
+    if (lower === "/top" || lower.startsWith("/top ")) {
+      const d7 = new Date(Date.now() - 7 * 86400000).toISOString();
+      const ch = await sb("GET", `/rest/v1/dm_chat?created_at=gte.${d7}&select=email,sender`);
+      const od = await sb("GET", `/rest/v1/dm_orders?created_at=gte.${d7}&select=email`);
+      const cnt = {};
+      for (const c of ch) if (c.sender === "user") cnt[c.email] = (cnt[c.email] ?? 0) + 2;
+      for (const o of od) cnt[o.email] = (cnt[o.email] ?? 0) + 3;
+      const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      await reply(top.length ? "📈 TOP user 7 hari:\n" + top.map(([e, n], i) => `${i + 1}. ${e} (skor ${n})`).join("\n") : "📉 Belum ada aktivitas user 7 hari terakhir.");
+      return new Response("ok");
+    }
+
+    // Perintah: /jam -> jam paling ramai
+    if (lower === "/jam") {
+      const d7 = new Date(Date.now() - 7 * 86400000).toISOString();
+      const v = await sb("GET", `/rest/v1/dm_visits?created_at=gte.${d7}&select=created_at`);
+      if (!v.length) { await reply("📉 Belum ada data kunjungan."); return new Response("ok"); }
+      const hist = new Array(24).fill(0);
+      for (const x of v) hist[(new Date(x.created_at).getUTCHours() + 8) % 24]++;
+      const h = hist.indexOf(Math.max(...hist));
+      await reply(`🌙 Jam paling ramai (7 hari): *${String(h).padStart(2, "0")}:00 WIB* (${hist[h]} kunjungan)\nPasang konten/promo sebelum jam itu!`);
+      return new Response("ok");
+    }
+
     if (lower.startsWith("/")) {
-      await reply("🤖 Perintah tersedia: /orders, /ok <kode>, /pro <email> <hari>, /reply <pesan>, /ingat <hari> <pesan>, /reminders, /broadcast <pesan>, /backup, /run <cmd>");
+      await reply("🤖 Perintah: /orders /ok /pro /cari /hapus /cabut /reply /broadcast /backup /ingat /reminders /top /jam /run — atau ngobrol suka-suka (bisa kirim foto 🤖 Perintah tersedia: /orders, /ok <kode>, /pro <email> <hari>, /reply <pesan>, /ingat <hari> <pesan>, /reminders, /broadcast <pesan>, /backup, /run <cmd> voice juga)");
       return new Response("ok");
     }
 
@@ -394,10 +498,16 @@ Deno.serve(async (req) => {
       "Konteks pemilik: pegang DuitMate (app keuangan PWA: transaksi, anggaran, tagihan, hutang-piutang, " +
       "Pro QRIS 7hr Rp5rb/30hr Rp15rb/90hr Rp35rb, feedback & chat user) — kalau ditanya soal itu, jawab paham. " +
       "Kamu TIDAK bisa eksekusi perintah/server; untuk aksi DuitMate arahkan ke perintah /orders, /ok, /pro, /reply, /broadcast, /backup, /ingat.";
-    // AGENT loop: AI boleh minta aksi (maks 3 putaran)
+    // AGENT loop: AI boleh minta aksi (maks 3 putaran) + memori chat
     let final = null;
+    let hist = [];
+    try {
+      const rows = await sb("GET", "/rest/v1/dm_ai_hist?order=created_at.desc&limit=6");
+      hist = rows.reverse().map((r) => ({ role: r.role === "bot" ? "assistant" : "user", content: String(r.content).slice(0, 600) }));
+    } catch (_e) { /* tabel belum ada */ }
     let convo = [
       { role: "system", content: AGENT_TOOLS },
+      ...hist,
       { role: "user", content: text.slice(0, 1200) },
     ];
     for (let i = 0; i < 3; i++) {
@@ -411,6 +521,10 @@ Deno.serve(async (req) => {
       convo = [...convo, { role: "assistant", content: mm[0] }, { role: "user", content: "Hasil aksi: " + hasil }];
     }
     const r = final ?? await ai(instr, text);
+    try {
+      await sb("POST", "/rest/v1/dm_ai_hist", { role: "user", content: text.slice(0, 600) });
+      await sb("POST", "/rest/v1/dm_ai_hist", { role: "bot", content: String(r ?? "").slice(0, 600) });
+    } catch (_e) { /* memori opsional */ }
     await reply(r ?? "🤖 AI lagi error, coba lagi nanti. Perintah tetap jalan: /orders, /ok, /pro, /reply.");
     return new Response("ok");
   } catch (_e) {
