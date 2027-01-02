@@ -526,7 +526,7 @@ Deno.serve(async (req) => {
       const hasil = await execAksi(req2);
       convo = [...convo, { role: "assistant", content: mm[0] }, { role: "user", content: "Hasil aksi: " + hasil }];
     }
-    const r = final ?? await ai(instr, text);
+    const r = final ?? await ai(instr, convo.slice(1).map((c) => (c.role === "user" ? "Pemilik: " : "Kamu: ") + c.content).join("\n") + "\n\nLanjuti percakapan ini secara natural, jawab pesan terakhir.");
     try {
       await sb("POST", "/rest/v1/dm_ai_hist", { role: "user", content: text.slice(0, 600) });
       await sb("POST", "/rest/v1/dm_ai_hist", { role: "bot", content: String(r ?? "").slice(0, 600) });
