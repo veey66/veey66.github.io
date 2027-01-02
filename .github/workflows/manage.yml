@@ -25,7 +25,7 @@ on:
         required: false
         default: "30"
   schedule:
-    - cron: "*/5 * * * *" # tiap 5 menit - balas feedback cepat
+    - cron: "* * * * *" # tiap 1 menit - balas feedback cepat
 
 jobs:
   run:
