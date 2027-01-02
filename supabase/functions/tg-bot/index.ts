@@ -101,6 +101,101 @@ async function aiVision(imgB64: string, caption: string) {
   return d?.choices?.[0]?.message?.content ? stripFooter(d.choices[0].message.content) : null;
 }
 
+// ===== AGENT: AI bisa minta eksekusi aksi =====
+const AGENT_TOOLS = `Kamu AI AGENT pribadi pemilik DuitMate. Selain menjawab, kamu BISA eksekusi aksi.
+Kalau perlu aksi, balas HANYA dengan JSON satu baris (tanpa teks lain):
+{"aksi":"...","args":{...}}
+Aksi tersedia:
+- {"aksi":"cek_orders"} : lihat order pending
+- {"aksi":"ok","args":{"kode":"DMP-XXXX"}} : konfirmasi bayar order -> Pro aktif (5rb=7hr,15rb=30hr,35rb=90hr)
+- {"aksi":"pro","args":{"email":"x@gmail.com","hari":30}} : aktifkan Pro
+- {"aksi":"cek_feedback"} : lihat feedback baru
+- {"aksi":"broadcast","args":{"pesan":"..."}} : pengumuman ke semua user app
+- {"aksi":"backup"} : backup database
+- {"aksi":"ingat","args":{"hari":3,"pesan":"..."}} : pengingat N hari lagi
+- {"aksi":"reminders"} : daftar pengingat
+- {"aksi":"run","args":{"cmd":"ls"}} : jalankan perintah di server (hasil ±1 menit via Telegram)
+Setelah aksi dieksekusi kamu dapat hasilnya, lalu laporkan ke pemilik santai (Indonesia, singkat).
+Kalau nggak perlu aksi, jawab normal.`;
+
+async function aiMsgs(convo) {
+  if (!AIX) return null;
+  try {
+    const r = await fetch("https://tech-ai.sbs/api/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${AIX}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "cf:llama-3.3-70b", messages: convo }),
+      signal: AbortSignal.timeout(40000),
+    });
+    const d = await r.json();
+    const msg = d?.choices?.[0]?.message?.content?.trim();
+    return msg && !d?.error ? stripFooter(msg) : null;
+  } catch (e) { console.log("aiMsgs err", e); return null; }
+}
+
+async function execAksi(req) {
+  try {
+    const a = req.aksi, g = req.args ?? {};
+    if (a === "cek_orders") {
+      const od = await sb("GET", "/rest/v1/dm_orders?status=eq.pending&order=created_at.desc&limit=10");
+      return od.length ? od.map((r) => `${r.code}|${r.email}|Rp${r.amount}`).join("\n") : "tidak ada order pending";
+    }
+    if (a === "ok") {
+      const od = await sb("GET", `/rest/v1/dm_orders?code=eq.${String(g.kode).toUpperCase()}`);
+      if (!od.length) return "order tidak ditemukan";
+      const o = od[0];
+      if (o.status !== "pending") return `status order ${o.status}, bukan pending`;
+      const amount = parseInt(o.amount ?? "0") || 0;
+      const days = amount <= 15000 ? 30 : (amount <= 35000 ? 90 : 7);
+      const email = String(o.email ?? "").toLowerCase().trim();
+      const cur = await sb("GET", `/rest/v1/pro_users?email=eq.${email}`);
+      const base = cur?.[0]?.expires_at && new Date(cur[0].expires_at) > new Date() ? new Date(cur[0].expires_at) : new Date();
+      const exp = new Date(base.getTime() + days * 86400000).toISOString().slice(0, 19) + "Z";
+      await sb("PATCH", `/rest/v1/dm_orders?code=eq.${o.code}`, { status: "paid" });
+      await sb("POST", "/rest/v1/pro_users", { email, plan: "pro", expires_at: exp }, { Prefer: "resolution=merge-duplicates" });
+      return `order ${o.code} (Rp${o.amount}) dibayar, Pro ${email} aktif s.d. ${exp}`;
+    }
+    if (a === "pro") {
+      const days = parseInt(g.hari) || 30;
+      const email = String(g.email).toLowerCase().trim();
+      const cur = await sb("GET", `/rest/v1/pro_users?email=eq.${email}`);
+      const base = cur?.[0]?.expires_at && new Date(cur[0].expires_at) > new Date() ? new Date(cur[0].expires_at) : new Date();
+      const exp = new Date(base.getTime() + days * 86400000).toISOString().slice(0, 19) + "Z";
+      await sb("POST", "/rest/v1/pro_users", { email, plan: "pro", expires_at: exp }, { Prefer: "resolution=merge-duplicates" });
+      return `Pro ${email} aktif s.d. ${exp}`;
+    }
+    if (a === "cek_feedback") {
+      const fb = await sb("GET", "/rest/v1/dm_feedback?status=eq.new&order=created_at.desc&limit=10");
+      return fb.length ? fb.map((r) => `${r.email}: ${String(r.msg).slice(0, 60)}`).join("\n") : "tidak ada feedback baru";
+    }
+    if (a === "broadcast") {
+      await sb("POST", "/rest/v1/dm_broadcast", { msg: String(g.pesan).slice(0, 300) });
+      return "broadcast terkirim ke app";
+    }
+    if (a === "backup") {
+      const r = await fetch(SB_URL + "/functions/v1/notify?mode=backup", { method: "POST", headers: { Authorization: `Bearer ${SB_KEY}` }, signal: AbortSignal.timeout(60000) });
+      return r.ok ? "backup dikirim ke Telegram" : "backup gagal";
+    }
+    if (a === "ingat") {
+      const due = new Date(Date.now() + (parseInt(g.hari) || 1) * 86400000).toISOString();
+      await sb("POST", "/rest/v1/dm_reminders", { text: String(g.pesan).slice(0, 200), due_at: due });
+      return `pengingat dibuat untuk ${due.slice(0, 10)}`;
+    }
+    if (a === "reminders") {
+      const rem = await sb("GET", "/rest/v1/dm_reminders?done=eq.false&order=due_at.asc&limit=20");
+      return rem.length ? rem.map((r) => `${String(r.due_at).slice(0, 10)}: ${r.text}`).join("\n") : "tidak ada pengingat aktif";
+    }
+    if (a === "run") {
+      const cmd = String(g.cmd).slice(0, 300);
+      const BLOCK = ["rm -rf /", "mkfs", "dd if=", "shutdown", "reboot"];
+      if (BLOCK.some((b) => cmd.toLowerCase().includes(b))) return "perintah diblokir (berbahaya)";
+      await sb("POST", "/rest/v1/dm_jobs", { cmd });
+      return `perintah "${cmd}" dikirim ke server, hasil ±1 menit via Telegram`;
+    }
+    return `aksi "${a}" tidak dikenal`;
+  } catch (e) { return "error eksekusi: " + String(e).slice(0, 120); }
+}
+
 Deno.serve(async (req) => {
   try {
     // mode diagnosa: ?debug=1
@@ -279,7 +374,23 @@ Deno.serve(async (req) => {
       "Konteks pemilik: pegang DuitMate (app keuangan PWA: transaksi, anggaran, tagihan, hutang-piutang, " +
       "Pro QRIS 7hr Rp5rb/30hr Rp15rb/90hr Rp35rb, feedback & chat user) — kalau ditanya soal itu, jawab paham. " +
       "Kamu TIDAK bisa eksekusi perintah/server; untuk aksi DuitMate arahkan ke perintah /orders, /ok, /pro, /reply, /broadcast, /backup, /ingat.";
-    const r = await ai(instr, text);
+    // AGENT loop: AI boleh minta aksi (maks 3 putaran)
+    let final = null;
+    let convo = [
+      { role: "system", content: AGENT_TOOLS },
+      { role: "user", content: text.slice(0, 1200) },
+    ];
+    for (let i = 0; i < 3; i++) {
+      const out = await aiMsgs(convo);
+      if (!out) break;
+      const mm = out.match(/\{[^{}]*"aksi"[^{}]*\}/);
+      if (!mm) { final = out; break; }
+      let req2 = null;
+      try { req2 = JSON.parse(mm[0]); } catch (_e) { final = out; break; }
+      const hasil = await execAksi(req2);
+      convo = [...convo, { role: "assistant", content: mm[0] }, { role: "user", content: "Hasil aksi: " + hasil }];
+    }
+    const r = final ?? await ai(instr, text);
     await reply(r ?? "🤖 AI lagi error, coba lagi nanti. Perintah tetap jalan: /orders, /ok, /pro, /reply.");
     return new Response("ok");
   } catch (_e) {
