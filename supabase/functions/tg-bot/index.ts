@@ -217,8 +217,17 @@ Deno.serve(async (req: Request) => {
       return new Response("ok");
     }
 
+    // Perintah: /run <cmd> -> eksekusi di server via jembatan (dm_jobs)
+    if (lower.startsWith("/run")) {
+      const cmd = text.slice(4).trim();
+      if (!cmd) { await reply("⚠️ Format: /run <perintah shell>\nContoh: /run ls -la\nContoh: /run df -h"); return new Response("ok"); }
+      await sb("POST", "/rest/v1/dm_jobs", { cmd });
+      await reply("🖥️ Dikirim ke server — hasil nyampe ±1 menit ⏳");
+      return new Response("ok");
+    }
+
     if (lower.startsWith("/")) {
-      await reply("🤖 Perintah tersedia: /orders, /ok <kode>, /pro <email> <hari>, /reply <pesan>, /ingat <hari> <pesan>, /reminders, /broadcast <pesan>, /backup");
+      await reply("🤖 Perintah tersedia: /orders, /ok <kode>, /pro <email> <hari>, /reply <pesan>, /ingat <hari> <pesan>, /reminders, /broadcast <pesan>, /backup, /run <cmd>");
       return new Response("ok");
     }
 
