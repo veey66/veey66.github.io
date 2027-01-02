@@ -501,12 +501,18 @@ Deno.serve(async (req) => {
     // AGENT loop: AI boleh minta aksi (maks 3 putaran) + memori chat
     let final = null;
     let hist = [];
+    let repeatCount = 0;
     try {
-      const rows = await sb("GET", "/rest/v1/dm_ai_hist?order=created_at.desc&limit=6");
+      const rows = await sb("GET", "/rest/v1/dm_ai_hist?order=created_at.desc&limit=20");
+      repeatCount = rows.filter((r) => r.role === "user" && String(r.content).trim().toLowerCase() === text.slice(0, 600).trim().toLowerCase()).length;
       hist = rows.reverse().map((r) => ({ role: r.role === "bot" ? "assistant" : "user", content: String(r.content).slice(0, 600) }));
     } catch (_e) { /* tabel belum ada */ }
+    let sysPrompt = AGENT_TOOLS;
+    if (repeatCount >= 2) {
+      sysPrompt += `\n\nPENTING: Pemilik sudah nanya hal yang PERSIS sama ${repeatCount + 1} kali! Kasih reaksi males/kesel yang lucu dulu (misal "😅 loh, ini yang ketiga kali nanya..." atau "😑 nanya mulu, tapi oke deh"), TAPI jawabannya tetap benar dan lengkap. Jangan sungkan minta dia berhenti nanya hal yang sama kalau udah >3 kali.`;
+    }
     let convo = [
-      { role: "system", content: AGENT_TOOLS },
+      { role: "system", content: sysPrompt },
       ...hist,
       { role: "user", content: text.slice(0, 1200) },
     ];
