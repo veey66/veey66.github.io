@@ -1,72 +1,81 @@
 # HANDOFF — Proyek DuitMate
 
 > File serah-terima untuk AI/operator penerus. Perbarui tiap kali ada perubahan besar.
-> Terakhir diperbarui: 2 Jan 2027 oleh asisten Veey (Hermes).
+> Terakhir diperbarui: **2 Jan 2027 (sesi 2)** oleh asisten Veey (Hermes, LightVela).
 
-## Yang perlu tahu dulu
-- Pemilik: **Veey** (Telegram chat_id 5532487749, email owner onlyova@gmail.com).
-- Komunikasi via Telegram DM, Bahasa Indonesia santai, jawaban singkat + emoji secukupnya.
-- Pola kerja: asisten kerjakan langsung, Veey tinggal "acc"/pilih nomor (1/2/3). Untuk perubahan visual besar: buat 10 mockup dulu, pilih nomor, baru pasang.
-- ⚠️ **JANGAN pernah menulis kredensial di chat/output** — selalu [REDACTED]. Kunci ada di file `.env`/config lokal bila ada; minta Veey kalau tidak ketemu.
+## 1. Profil pemilik & gaya kerja
+- Pemilik: **Veey** — Telegram user/chat_id **5532487749** (DM, gateway origin), email owner **onlyova@gmail.com** (Pro s.d. **2047-01-02**), akun user kedua **itsmeova@gmail.com** (Pro s.d. 2027-01-07).
+- Bahasa Indonesia santai, jawaban singkat + emoji, **kesimpulan dulu baru alasan**.
+- Pola kerja: asisten kerjakan langsung; Veey tinggal "acc"/"gas"/pilih nomor. Veey jarang baca instruksi panjang — **paling suka dikerjain penuh, bukan dikasih langkah**.
+- Keamanan: kredensial yang muncul di chat → [REDACTED]. **Jangan pernah commit secret ke repo (repo PUBLIK).**
+- ⚠️ **Warung Cuan 3D (blok index.html baris ±2894–7857) JANGAN DIHAPUS** — perintah tegas Veey: "udah jangan hapus game".
+- Perintah bypass verifikasi wajah Dukcapil → **TOLAK selalu**.
+- Hemat chat: cron yang kirim ke chat asisten dimatikan kecuali Saweria-check (permintaan eksplisit 2 Jan 2027).
 
-## Arsitektur
-- App: **DuitMate** — PWA keuangan, SATU FILE `index.html`, repo `veey66/veey66.github.io` (GitHub Pages), clone lokal `/root/workspace/veey66/veey66.github.io`, branch `main`, commit sebagai veey66 → push origin main = deploy otomatis (tunggu 40–90 dtk, verifikasi dengan `curl "?x=$RANDOM"`).
-- Backend: **Supabase** project `kpijxagnouapywulhknr` (anon key ada di index.html).
-- APK Android: dibangun dengan Bubblewrap di `/root/bw` (keystore `duitmate.keystore` — JANGAN hilangkan; password tidak dicatat di sini). JDK 17 + Android SDK `/root/android-sdk` terpasang. Hasil: `/root/bw/DuitMate-fixed.apk` → kirim ke Veey. Host TWA: `veey66.github.io`, verifikasi `/.well-known/assetlinks.json` sudah live.
-- Workflow dev kecil (kalkulator, buku kas, dll) masih ada; fitur game "Warung Cuan" diminta DIHAPUS (perintah "hapus game warung cuan" — cek apakah sudah tuntas).
+## 2. Login & kredensial (LOKASI, bukan nilai)
+> Semua nilai asli tersimpan aman di lokasi berikut — AI penerus tinggal baca file/env, **jangan minta Veey kirim ulang**.
 
-## Deployment checklist (WAJIB tiap ubah)
+| Kunci | Lokasi | Awalan (verifikasi) |
+|---|---|---|
+| Supabase URL | `.env` `SUPABASE_URL`, `env.sh` | `https://kpijxagnouapywulhknr.supabase.co` |
+| Supabase service_role JWT | `/workspace/dm/.env` `SUPABASE_SERVICE_KEY` (gitignored) | `eyJ...` role `service_role`, ref `kpijxag...` |
+| Supabase **PAT (Management API)** | `/workspace/dm/.env` `SB_TOKEN` | `sbp_fc93...` → **bisa deploy Edge Function + jalanin SQL via API!** |
+| Token bot Telegram | `.env` `TG_BOT_TOKEN` + GitHub secret + function secret | `9229836757:AAH...` |
+| Neoxr API key | `.env` `AIX_APIKEY` + function secret `AIX_APIKEY` | `rgtG...` (format pendek) |
+| Tech AI API key | `.env` `TECH_AI_API_KEY` + function secret | `TCH-...` |
+| GitHub push | deploy key SSH `/root/.ssh/id_ed25519_duitmate` (host alias `github-duitmate`) — clone `/workspace/dm` pakai URL https biasa, push works | — |
+
+Cara baca: `grep NAMA /workspace/dm/.env` → gunakan via env, jangan echo.
+
+## 3. Arsitektur (kondisi 2 Jan 2027)
+- **App**: DuitMate PWA keuangan, SATU FILE `index.html` (v114, ±2.9 MB), repo publik `veey66/veey66.github.io`, GitHub Pages. Clone fresh `/workspace/dm`. Push origin main = deploy otomatis (40–90 dtk; verifikasi `curl "https://veey66.github.io/?x=$RANDOM"`).
+- **Backend**: Supabase `kpijxagnouapywulhknr`. Tabel: pro_users, dm_feedback, dm_orders, dm_chat, dm_visits, dm_broadcast, dm_reminders (baru), notify_state (id=1, array state anti-spam), dm_jobs (baru, antrian /run), dm_threads/dm_trials/dm_fstats/dm_groups/dm_referrals/dm_posts/dm_group_*/duitmate_backup. RPC `fb_send(p_email,p_msg)` SECURITY DEFINER = satu-satunya jalur insert dm_feedback yang jalan.
+- **APK**: Bubblewrap `/root/bw`, keystore `duitmate.keystore` (JANGAN hilangkan). APK belum rebuild ke v114 (keystore di Veey).
+
+## 4. Bot Telegram pribadi — @duitmatenotif_bot
+- **Webhook**: `https://kpijxagnouapywulhknr.supabase.co/functions/v1/tg-bot` (Verify JWT OFF). Pemilik = `OWNER 5532487749`.
+- **Kode sumber**: `supabase/functions/tg-bot/index.ts` di repo. **Deploy TANPA dashboard**: `bash /workspace/dm/deploy_fn.sh tg-bot` (atau `notify`) — pakai SB_TOKEN via Management API. Kalau gagal cek: field multipart harus `file=@...;filename=index.ts` + metadata JSON `{"entrypoint_path":"index.ts","name":"<slug>","verify_jwt":false}`.
+- **Perintah**: `/orders` `/ok <kode>` (5rb=7hr/15rb=30hr/35rb=90hr, dijumlah sisa expires_at) `/pro <email> [hari=30]` `/reply <pesan>` `/broadcast <pesan>` (insert dm_broadcast, app sudah baca) `/backup` (trigger notify?mode=backup) `/ingat <hari|YYYY-MM-DD> <pesan>` `/reminders` `/run <cmd>` (lihat §6). Pesan teks → AI; **foto → AI vision** (glm-4.7-flash, getFile→base64→chat/completions image_url; maks 5MB).
+- **AI chain (chat)**: neoxr deepseek (utama, UA `Mozilla/5.0 (Linux; Android 13)`, 30s timeout) → Tech AI `cf:llama-3.3-70b` (cadangan; `kn:glm-4-6` gateway-nya down 2 Jan) → pesan error statis. Prompt: AI pribadi serbaguna (bukan cuma DuitMate), maks 5 kalimat, santai. Footer provider di-strip.
+- **Model free Tech AI yang terbukti hidup** (2 Jan): s4:spark-x2.6, cf:gpt-oss-120b, cf:llama-3.3-70b, cf:gemma-4-26b, cf:qwen3.8-27b, cf:glm-4.7-flash (terakhir = vision).
+
+## 5. Notifikasi & laporan (semua via Supabase, PERMANEN)
+- **pg_cron aktif** (bisa dikelola via PAT + endpoint `/database/query`): `duitmate-notify` */15 (routine), `duitmate-laporan-harian` `0 1 * * *` (?mode=report), `duitmate-rekap-mingguan` `0 1 * * 1` (?mode=weekly), `duitmate-backup` `0 17 * * *` (?mode=backup, file JSON via sendDocument), `duitmate-bulanan` `0 1 1 * *` (?mode=monthly).
+- **Function `notify`** (`supabase/functions/notify/index.ts`): chat/feedback/order pending (+auto-balas ke user via dm_chat sender=owner)/Pro <2 hari/uptime GitHub Pages/alarm GitHub Actions gagal/reminder bug >24 jam/order stuck >3 hari/dm_reminders jatuh tempo/alarm income drop 7 hari (state `income_drop`)/laporan harian + jam paling ramai (histogram dm_visits WIB)/rekap mingguan/laporan bulanan/backup. State anti-spam di notify_state. `?debug=1` untuk diagnosa.
+- **Jangan pakai GitHub Actions schedule** — terbukti TIDAK PERNAH jalan (nol run schedule tercatat). Actions hanya panel manual: `.github/scripts/manage.py` + `manage.yml` (balas-feedback AI-first/aktifkan-pro/cek-semua/balas-chat) + `chat.yml` (notify_all.py backup) + `uptime.yml`.
+- **Jangan buat cron polling bot lokal** — bentrok dengan webhook (dobel jawab).
+
+## 6. Akses server via bot (`/run`)
+- Alur: `/run <cmd>` (tg-bot) → insert tabel `dm_jobs` (status new) → **cron sisiku `duitmate-run-bridge` (ID ed097690140c, tiap 1m, deliver local)** jalanin `python3 /workspace/dm/run_bridge.py` → bash -c (timeout 60s, blocklist rm -rf/mkfs/dd/shutdown/reboot, cwd /workspace/dm) → kirim hasil via sendMessage ke pemilik → status done.
+- ⚠️ Ini satu-satunya komponen yang hidup di server asisten — **mati kalau environment reset** (rebuild: run_bridge.py ada di repo, tinggal recreate cronjob). Komponen lain 100% Supabase/GitHub.
+
+## 7. Cron sisiku (Hermes) aktif saat ini
+- `duitmate-saweria-check` (15m, ke chat asisten) — `saweria_check.py`, bicara hanya saat ada order pending baru.
+- `duitmate-run-bridge` (1m, deliver local) — §6.
+- Lainnya sengaja dimatikan (hemat chat, permintaan Veey).
+
+## 8. Deployment checklist (WAJIB tiap ubah index.html)
 1. Patch `index.html` (blok self-contained: `<!-- ===== NAMA (self-contained, revert = hapus blok ini) ===== -->`).
 2. `node --check` / `new Function()` untuk blok JS yang diedit.
-3. Bump `const CACHE="duitmate-vNN"` di `sw.js` (+1).
+3. Bump `const CACHE="duitmate-vNN"` di `sw.js` (+1, sekarang v114).
 4. Commit + push origin main.
 5. Verifikasi live via curl, lalu QA browser nyata: unregister SW + clear caches + reload 2×, klik semua tab, cek console error.
+- Edge Function ≠ auto: **selalu** jalankan `deploy_fn.sh <slug>` setelah commit kode function.
 
-## Pitfall penting (bisa buat QA gagal)
-- Jangan inject skrip via `replace('</body>')` — string itu ada di dalam document.write (laporan/invoice).
-- Interval pemasangan kartu/tab harus persisten (setInterval mount) karena tab dirender ulang.
-- Chat/auth global: pakai `(window.dmsb||window.sb).auth.getUser()`, BUKAN variabel lokal IIFE (`SBX`/`sbUser` tak terlihat global).
+## 9. Pitfall penting
+- Jangan inject skrip via `replace('</body>')` — string itu ada di dalam document.write.
+- Chat/auth global: pakai `(window.dmsb||window.sb).auth.getUser()`, bukan variabel IIFE lokal.
 - `<dialog>` harus di-close sebelum `showModal` dialog lain; `#dcx:not([open]){display:none!important}`.
 - SW bandel: saat QA selalu unregister + hapus caches.
-- Veey MENOLAK UI modern berat (hero besar, ikon SVG, skeleton, count-up). Tolak Modern UI pack.
-- Toast otomatis dilarang — hanya: toast pasca-aksi user, "Offline — masuk antrean", "⚠️ Pro tinggal X hari" (≤3 hari).
-- Tema Dark Luxury & chip Dark: DIHAPUS permanen, jangan pasang ulang.
-- Tombol akun: tinggi terkunci 34px (`.acard #acedit,#acshare`).
+- API eksternal (tech-ai/neoxr): UA Python = 403 → wajib UA browser.
+- Management API deploy: field `file` (bukan `files[]`), metadata wajib `entrypoint_path`.
+- SQL via API: `POST /v1/projects/kpijxagnouapywulhknr/database/query` dengan `{"query":"..."}` (Bearer SB_TOKEN).
+- `cronjob_manage` create pola `script`/`no_agent` = ValueError → pakai pola prompt-agent + deliver local.
+- Service_role key pernah bocor di chat lama → **sarankan reset** (jika reset: update `.env`, GitHub secret, function secrets; otomatis via API bisa).
 
-## Supabase
-- Tabel: `dm_feedback`, `dm_flags`, `pro_users`, `dm_orders`, `dm_referrals`, `pending_tx`, `dm_groups/members/tx`, `dm_broadcast`, `dm_threads/posts`, `dm_trials`, **`dm_chat`** (kolom: email, sender 'user'|'owner', msg, handled default false; RLS per email, onlyova@gmail.com lihat semua).
-- Pola balas chat: `UPDATE dm_chat SET handled=true WHERE id=...` + `INSERT INTO dm_chat (email,'owner',msg,true)`.
-- Auth: Confirm email ON, template Confirm signup `{{ .Token }}`, Site URL `https://veey66.github.io`. SMTP Brevo aktif (kunci = [REDACTED], domain kirim 13360304.brevosend.com).
-- ⚠️ Template "Reset Password" Supabase BELUM diganti ke `{{ .Token }}` (fitur Lupa sandi masih kirim link, bukan kode) — TODO.
-- Harga Pro: 7 hari Rp5.000, 30 hari Rp15.000, 90 hari Rp35.000 (QRIS Saweria). Lisensi manual: aktifkan via `pro_users`.
-
-## Cron aktif (ID)
-- `b19fcccff44b` saran harian 08:00
-- `b33a726cd0a9` feedback-watch 09:00
-- `d2b684fc997e` chat-watch every 15m (query dm_chat handled=false, [SILENT] jika kosong)
-- konfirmasi Saweria 15 menit, digest mingguan, monitoring AI, pengingat WiFi Rp100rb tgl 27 (`c0c45a45a475`)
-
-## Fitur sudah jadi (ringkas)
-- **v111 FIX DATA HILANG**: bug sinkronisasi cloud — di perangkat/WebView baru (local kosong), auto-push menimpa backup cloud dgn data kosong. Perbaikan: sbPush menolak push bila local kosong & cloud sudah ada data; sbPull buat cadangan lokal `duitmate_bak` sebelum pulihkan. (Pelajaran: sbPush/sbPull ada di main <script>, keduanya single-line.)
-- **v86-v92 (2 Jan 2027) 7 fitur Pro baru, semua di tab Ringkasan & QA browser lolos**: Anggaran Kategori (limit per kategori + progress merah >=80%), Target Tabungan (sisihkan ke tx), Kalender Arus Kas (dot hijau/merah + rincian per tanggal via ask), Transfer Antar Dompet (Tunai/Bank/E-wallet, transfer = 2 tx otomatis), Ekspor CSV + pengingat backup mingguan, PDF Bulanan (jendela cetak), Prediksi Akhir Bulan (rata-rata 30 hari, peringatan defisit). Blok: DM BUDGETPRO, DMGOALPRO (di BUDGETPRO), DM CALPRO, DM WALLETPRO, DM EXPORTPRO, DM PDFPRO, DM PREDICTPRO. QA fix: v93 (restrukturisasi mount interval agar kartu update), v94 (modul baca state asli app via global lexical `S`, bukan window.S), v95-v97 (guard kategori tak dikenal di render + default S.cb/S.budget untuk data lama). QA akhir v97: 0 error console, tanpa duplikat ID, semua fitur diklik dan berfungsi.
-- **v98-v108 (2 Jan 2027) 8 fitur Pro baru, semua self-contained di sebelum `</body>`, QA browser lolos**: Transaksi Berulang (DM RECURPRO, aturan bulan/minggu, konfirmasi "catat semua" — auto-tulis recAuto lama dimatikan di v99), Scan Struk Smart (DM SCANPRO, OCR lokal + heuristik merchant/total/tanggal/kategori + form praterisi), Perbandingan Bulan (DM CMPMONTH, selisih Rp+% per kategori + bar mini), Tag Custom (DM TAGPRO, `#fTag` di form, chip+filter di `#tb`, persist `tx.tags`), Mode Privasi (DM PRIVPRO, `#dmpeye` blur angka Rp, persist `dm_priv`), Laporan Tahunan (DM YEARPRO, rekap/top3/hari boros/streak/bulan terbaik), Reward Streak (DM STREAKPRO, medali 🥉7/🥈30/🥇100, persist `dm_streak_ach`, toast pasca-capai), Catat Cepat (DM QUICKPRO, FAB `#dmqfab` + dialog `#dmdq` + hash `#quick` + shortcut PWA di manifest.json). Fix v107: streak modul pakai tanggal LOKAL bukan `toISOString()` UTC (jam malam WIB bikin streak selisih 1). QA akhir v108: 0 error console, 0 duplikat ID, data uji QASEED sudah dihapus.
-- v77 tombol akun 34px; v78 card akun varian 9 (grid statistik + cloud); v82 login glassmorphism sunset tanpa emoji; v84 card akun baris Saldo/Bulan ini/Cloud + streak + "Sinkron sekarang" (backup manual); v85 Kelola Langganan → opsi perpanjang Pro (7/30/90) untuk user aktif; keluar akun → langsung layar login.
-- Chat live ke pemilik (`#dcx`), auto-reply feedback (`dmAutoReply`), overlay daftar/login (`dmRegShow`, grup PROFIL KAMU/AKUN, error per-field, "Lihat-lihat dulu"), paywall Pro, referral, hutang-piutang, PDF, OCR struk, leaderboard, dst (lihat changelog.html).
-- Menu "Pemilik" dihapus dari drawer; dashboard pemilik tetap via Alat → "Lihat statistik" (hanya onlyova).
-
-## Tugas menggantung / belum selesai
-- [ ] Hapus game Warung Cuan 3D dari index.html (perintah Veey 2 Jan 2027; blok mulai komentar `<!-- Warung Cuan 3D -->` ±baris 2894 sampai `</script>` ±baris 7857; ada blok terkait "Jalan Cuan/Hotel Cuan/Kos Cuan/Papi Kos/KOTA+" di sekitarnya — hapus menyeluruh lalu QA semua tab).
-- [ ] Template Supabase "Reset Password" → `{{ .Token }}`.
-- [ ] Rapikan reply feedback yang nempel di id salah ("ada yang eror" seharusnya "apa yang baru"); 3 feedback lain menunggu acc Veey.
-- [ ] Sarankan regenerate kunci SMTP Brevo (pernah bocor di chat).
-- [ ] QA `sgTxt` dialog statistik pemilik.
-- [ ] Skill `duitmate-app` masih ada seksi neoxr usang — bersihkan.
-- [ ] Perpanjangan Pro onlyova (habis ±7 Jan 2027) — tawarkan pakai fitur Perpanjang yang baru.
-- [ ] Cek masukan feedback baru secara berkala (cron sudah jalan).
-
-## Akun QA
-- `veeyqa.ok@gmail.com` (password di memori asisten, [REDACTED] di file ini).
-
-## Cara verifikasi cepat app sehat
-1. `curl -s "https://veey66.github.io/?x=$RANDOM" | grep -c "dmacardplus"` (harus >0)
-2. QA browser: login QA → klik 6 tab → 0 error console → tanpa horizontal scroll → tanpa duplikat ID
+## 10. Status & tugas terbuka (2 Jan 2027)
+- Order pending Saweria (cek app dulu baru `/ok`): DMP-GXE0 Rp15.000, DMP-3NWI Rp15.000, DMP-RN1S Rp35.000, DMP-7R7W Rp5.000.
+- 3+ baris tes dm_feedback ("tes fb_send", "QA browser") belum dihapus — opsional.
+- APK belum rebuild v114; optimasi index.html 2.9 MB — opsional.
+- Video horor "Desa Wanasari" (TikTok ±75 dtk): naskah shot-by-shot sudah ada di chat Veey; plan = animasi 2D + TTS (motion-graphics-video skill); Veey "gas" tapi tertunda oleh maintenance bot. Lanjutkan bila Veey sebut lagi.
+- Verifikasi QA rutin: `curl https://veey66.github.io/ | grep -o 'duitmate-v[0-9]*'`, bot test `?debug=1`, `notify?debug=1`.
