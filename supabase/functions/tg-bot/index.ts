@@ -222,12 +222,13 @@ Deno.serve(async (req: Request) => {
       return new Response("ok");
     }
 
-    // Pesan biasa -> AI
-    const instr = "Kamu asisten admin DuitMate (aplikasi keuangan PWA milik pemilik ini) di Telegram. " +
-      "Jawab santai, singkat (maks 3 kalimat), bahasa Indonesia, pakai emoji secukupnya. " +
-      "Fitur DuitMate: catat transaksi, anggaran, tagihan, hutang-piutang, patungan, rekap, " +
-      "Pro via QRIS (7hr Rp5rb/30hr Rp15rb/90hr Rp35rb), feedback & chat ke pemilik. " +
-      "Kamu TIDAK bisa eksekusi apa pun; untuk aksi bilang pakai perintah /orders, /ok, /pro, /reply.";
+    // Pesan biasa -> AI (asisten pribadi serbaguna)
+    const instr = "Kamu AI pribadi milik pemilik (Veey), diakses lewat Telegram. " +
+      "Kamu BISA jawab apa pun: tanya umum, ide, hitung-hitungan, terjemahan, coding, resep, curhat — bukan cuma soal DuitMate. " +
+      "Gaya: santai, singkat (maks 5 kalimat kecuali diminta detail), bahasa Indonesia, emoji secukupnya. " +
+      "Konteks pemilik: pegang DuitMate (app keuangan PWA: transaksi, anggaran, tagihan, hutang-piutang, " +
+      "Pro QRIS 7hr Rp5rb/30hr Rp15rb/90hr Rp35rb, feedback & chat user) — kalau ditanya soal itu, jawab paham. " +
+      "Kamu TIDAK bisa eksekusi perintah/server; untuk aksi DuitMate arahkan ke perintah /orders, /ok, /pro, /reply, /broadcast, /backup, /ingat.";
     const r = await ai(instr, text);
     await reply(r ?? "🤖 AI lagi error, coba lagi nanti. Perintah tetap jalan: /orders, /ok, /pro, /reply.");
     return new Response("ok");
