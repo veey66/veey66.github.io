@@ -37,7 +37,7 @@ def auto_reply(msg):
              f"maks 2 kalimat, bahasa Indonesia + emoji, akhiri '- Tim DuitMate'. Jenis feedback: {kind}.")
     try:
         if tkey:
-            body = json.dumps({"model": "kn:glm-4-6", "messages": [
+            body = json.dumps({"model": "cf:llama-3.3-70b", "messages": [
                 {"role": "system", "content": sys_p},
                 {"role": "user", "content": msg[:300]}]}).encode()
             r = urllib.request.Request("https://tech-ai.sbs/api/v1/chat/completions", data=body,
