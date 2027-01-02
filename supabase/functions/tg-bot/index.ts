@@ -37,7 +37,20 @@ function stripFooter(t: string) {
 }
 
 async function ai(instr, user) {
-  // 1. Tech AI
+  // 1. Neoxr (deepseek) — utama, paling stabil
+  const AIX2 = Deno.env.get("AIX_APIKEY") ?? "";
+  if (AIX2) {
+    try {
+      const q = instr + "\n\nPesan: " + user.slice(0, 800);
+      const r = await fetch(`https://api.neoxr.eu/api/deepseek?q=${encodeURIComponent(q)}&apikey=${AIX2}`, {
+        headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 13)" },
+        signal: AbortSignal.timeout(30000),
+      });
+      const d = await r.json();
+      if (d?.status && d?.data?.message) return d.data.message;
+    } catch (e) { console.log("neoxr err", e); }
+  }
+  // 2. Tech AI — cadangan
   if (AIX) {
     try {
       const r = await fetch("https://tech-ai.sbs/api/v1/chat/completions", {
@@ -53,19 +66,6 @@ async function ai(instr, user) {
       const msg = d?.choices?.[0]?.message?.content?.trim();
       if (msg && !d?.error) return stripFooter(msg);
     } catch (e) { console.log("tech-ai err", e); }
-  }
-  // 2. Fallback neoxr (deepseek)
-  const AIX2 = Deno.env.get("AIX_APIKEY") ?? "";
-  if (AIX2) {
-    try {
-      const q = instr + "\n\nPesan: " + user.slice(0, 800);
-      const r = await fetch(`https://api.neoxr.eu/api/deepseek?q=${encodeURIComponent(q)}&apikey=${AIX2}`, {
-        headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 13)" },
-        signal: AbortSignal.timeout(30000),
-      });
-      const d = await r.json();
-      if (d?.status && d?.data?.message) return d.data.message;
-    } catch (e) { console.log("neoxr err", e); }
   }
   return null;
 }
