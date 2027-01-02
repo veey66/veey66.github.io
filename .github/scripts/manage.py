@@ -44,6 +44,16 @@ def auto_reply(msg):
     return ("Makasih banyak masukannya! 🙏 Akan ditimbang untuk pengembangan berikutnya " + T, "done")
 
 
+if AKSI == "balas-chat":
+    if not EMAIL or not os.environ.get("PESAN", "").strip():
+        raise SystemExit("Isi input 'email' dan 'pesan' dulu!")
+    pesan = os.environ["PESAN"].strip()[:500]
+    req("POST", "/rest/v1/dm_chat",
+        {"email": EMAIL, "sender": "owner", "msg": pesan, "handled": True})
+    req("PATCH", f"/rest/v1/dm_chat?email=eq.{EMAIL}&sender=eq.user&handled=eq.false",
+        {"handled": True})
+    print(f"OK balasan terkirim ke {EMAIL}: {pesan[:80]}")
+
 if AKSI in ("balas-feedback", "cek-semua"):
     fb = req("GET", "/rest/v1/dm_feedback?status=eq.new&order=created_at.asc")
     print(f"Feedback baru: {len(fb)}")

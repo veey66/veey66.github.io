@@ -9,10 +9,15 @@ on:
         type: choice
         options:
           - balas-feedback
+          - balas-chat
           - aktifkan-pro
           - cek-semua
       email:
-        description: "Email (khusus aktifkan-pro)"
+        description: "Email (khusus aktifkan-pro / balas-chat)"
+        required: false
+        default: ""
+      pesan:
+        description: "Isi balasan (khusus balas-chat)"
         required: false
         default: ""
       hari:
@@ -33,5 +38,6 @@ jobs:
           SB_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           AKSI: ${{ github.event.inputs.aksi || 'balas-feedback' }}
           EMAIL: ${{ github.event.inputs.email }}
+          PESAN: ${{ github.event.inputs.pesan }}
           HARI: ${{ github.event.inputs.hari }}
         run: python3 .github/scripts/manage.py
