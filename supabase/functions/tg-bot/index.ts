@@ -57,7 +57,7 @@ async function ai(instr, user) {
         method: "POST",
         headers: { Authorization: `Bearer ${AIX}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "kn:glm-4-6",
+          model: "cf:llama-3.3-70b",
           messages: [{ role: "system", content: instr }, { role: "user", content: user.slice(0, 1500) }],
         }),
         signal: AbortSignal.timeout(30000),
