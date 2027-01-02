@@ -36,23 +36,38 @@ function stripFooter(t: string) {
     .join("\n").trim();
 }
 
-async function ai(instr: string, user: string): Promise<string | null> {
-  if (!AIX) return null;
-  try {
-    const r = await fetch("https://tech-ai.sbs/api/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${AIX}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "kn:glm-4-6",
-        messages: [{ role: "system", content: instr }, { role: "user", content: user.slice(0, 1500) }],
-      }),
-    });
-    const d = await r.json();
-    const msg = d?.choices?.[0]?.message?.content?.trim();
-    return msg ? stripFooter(msg) : null;
-  } catch (_e) {
-    return null;
+async function ai(instr, user) {
+  // 1. Tech AI
+  if (AIX) {
+    try {
+      const r = await fetch("https://tech-ai.sbs/api/v1/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${AIX}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "kn:glm-4-6",
+          messages: [{ role: "system", content: instr }, { role: "user", content: user.slice(0, 1500) }],
+        }),
+        signal: AbortSignal.timeout(30000),
+      });
+      const d = await r.json();
+      const msg = d?.choices?.[0]?.message?.content?.trim();
+      if (msg && !d?.error) return stripFooter(msg);
+    } catch (e) { console.log("tech-ai err", e); }
   }
+  // 2. Fallback neoxr (deepseek)
+  const AIX2 = Deno.env.get("AIX_APIKEY") ?? "";
+  if (AIX2) {
+    try {
+      const q = instr + "\n\nPesan: " + user.slice(0, 800);
+      const r = await fetch(`https://api.neoxr.eu/api/deepseek?q=${encodeURIComponent(q)}&apikey=${AIX2}`, {
+        headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 13)" },
+        signal: AbortSignal.timeout(30000),
+      });
+      const d = await r.json();
+      if (d?.status && d?.data?.message) return d.data.message;
+    } catch (e) { console.log("neoxr err", e); }
+  }
+  return null;
 }
 
 function nextExpiry(days: number, current?: string) {
