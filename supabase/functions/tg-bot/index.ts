@@ -110,6 +110,7 @@ Aksi tersedia:
 - {"aksi":"ok","args":{"kode":"DMP-XXXX"}} : konfirmasi bayar order -> Pro aktif (5rb=7hr,15rb=30hr,35rb=90hr)
 - {"aksi":"pro","args":{"email":"x@gmail.com","hari":30}} : aktifkan Pro
 - {"aksi":"cek_feedback"} : lihat feedback baru
+- {"aksi":"statistik"} : statistik app (kunjungan, income, user pro, feedback)
 - {"aksi":"broadcast","args":{"pesan":"..."}} : pengumuman ke semua user app
 - {"aksi":"backup"} : backup database
 - {"aksi":"ingat","args":{"hari":3,"pesan":"..."}} : pengingat N hari lagi
@@ -163,6 +164,19 @@ async function execAksi(req) {
       const exp = new Date(base.getTime() + days * 86400000).toISOString().slice(0, 19) + "Z";
       await sb("POST", "/rest/v1/pro_users", { email, plan: "pro", expires_at: exp }, { Prefer: "resolution=merge-duplicates" });
       return `Pro ${email} aktif s.d. ${exp}`;
+    }
+    if (a === "statistik") {
+      const now = new Date().toISOString();
+      const d1 = new Date(Date.now() - 86400000).toISOString();
+      const d7 = new Date(Date.now() - 7 * 86400000).toISOString();
+      const vis1 = await sb("GET", `/rest/v1/dm_visits?created_at=gte.${d1}&select=id`);
+      const vis7 = await sb("GET", `/rest/v1/dm_visits?created_at=gte.${d7}&select=id`);
+      const paid = await sb("GET", "/rest/v1/dm_orders?status=eq.paid&select=amount");
+      const od = await sb("GET", "/rest/v1/dm_orders?status=eq.pending&select=code,amount");
+      const pro = await sb("GET", "/rest/v1/pro_users?select=email,expires_at");
+      const fb = await sb("GET", "/rest/v1/dm_feedback?status=eq.new&select=id");
+      const inc = paid.reduce((s, r) => s + (parseInt(r.amount) || 0), 0);
+      return `kunjungan 24 jam: ${vis1.length}, 7 hari: ${vis7.length}; order paid: ${paid.length} (Rp${inc.toLocaleString("id-ID")}); order pending: ${od.length} (${od.map((o) => o.code + " Rp" + o.amount).join(", ")}); pro aktif: ${pro.filter((p) => p.expires_at > now).length}/${pro.length}; feedback baru: ${fb.length}`;
     }
     if (a === "cek_feedback") {
       const fb = await sb("GET", "/rest/v1/dm_feedback?status=eq.new&order=created_at.desc&limit=10");
