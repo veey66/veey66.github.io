@@ -1,0 +1,24 @@
+name: Uptime check
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Site hidup?
+        run: |
+          BODY=$(curl -sL --max-time 30 "https://veey66.github.io/?x=$RANDOM")
+          echo "$BODY" | grep -q "DuitMate" || { echo "❌ Site DOWN / konten salah"; exit 1; }
+          echo "✅ Site hidup"
+      - name: sw.js ada?
+        run: |
+          SW=$(curl -sL --max-time 30 "https://veey66.github.io/sw.js?x=$RANDOM")
+          echo "$SW" | grep -q "duitmate-v" || { echo "❌ sw.js rusak"; exit 1; }
+          echo "$SW" | grep -o "duitmate-v[0-9]*" | head -1
+      - name: manifest ada?
+        run: |
+          CODE=$(curl -sL -o /dev/null -w "%{http_code}" --max-time 30 "https://veey66.github.io/manifest.json?x=$RANDOM")
+          [ "$CODE" = "200" ] || { echo "❌ manifest.json HTTP $CODE"; exit 1; }
+          echo "✅ manifest OK"
