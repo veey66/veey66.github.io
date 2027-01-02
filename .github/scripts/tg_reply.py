@@ -7,7 +7,8 @@ from datetime import timedelta
 URL = os.environ["SB_URL"]; KEY = os.environ["SB_KEY"].strip()
 TG = os.environ["TG_BOT_TOKEN"].strip(); CID = os.environ["TG_CHAT_ID"].strip()
 AIX = os.environ.get("AIX_APIKEY", "").strip()
-OFF_FILE = ".github/tg_offset.txt"
+OFF_FILE = os.environ.get("TG_OFFSET_FILE", ".github/tg_offset.txt")
+NO_COMMIT = os.environ.get("TG_NO_COMMIT", "") == "1"
 H = {"apikey": KEY, "Authorization": f"Bearer {KEY}", "Content-Type": "application/json"}
 
 
@@ -162,10 +163,11 @@ for u in updates:
 new_off = max(u["update_id"] for u in updates) + 1
 with open(OFF_FILE, "w") as f:
     f.write(str(new_off))
-subprocess.run(["git", "config", "user.name", "github-actions"], check=True)
-subprocess.run(["git", "config", "user.email", "actions@github.com"], check=True)
-subprocess.run(["git", "add", OFF_FILE], check=True)
-c = subprocess.run(["git", "commit", "-qm", f"tg offset {new_off} [skip ci]"])
-if c.returncode == 0:
-    subprocess.run(["git", "push", "-q"], check=True)
+if not NO_COMMIT:
+    subprocess.run(["git", "config", "user.name", "github-actions"], check=True)
+    subprocess.run(["git", "config", "user.email", "actions@github.com"], check=True)
+    subprocess.run(["git", "add", OFF_FILE], check=True)
+    c = subprocess.run(["git", "commit", "-qm", f"tg offset {new_off} [skip ci]"])
+    if c.returncode == 0:
+        subprocess.run(["git", "push", "-q"], check=True)
 print(f"{len(updates)} balasan terkirim, offset -> {new_off}")

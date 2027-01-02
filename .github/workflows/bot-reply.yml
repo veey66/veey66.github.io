@@ -2,8 +2,6 @@ name: Bot reply DuitMate
 permissions:
   contents: write
 on:
-  schedule:
-    - cron: "* * * * *" # tiap 1 menit
   workflow_dispatch:
 
 jobs:
