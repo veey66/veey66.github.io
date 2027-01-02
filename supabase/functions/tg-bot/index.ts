@@ -80,7 +80,28 @@ function nextExpiry(days: number, current?: string) {
   return new Date(base.getTime() + days * 86400000).toISOString().slice(0, 19) + "Z";
 }
 
-Deno.serve(async (req: Request) => {
+// ===== AI lihat gambar (vision, glm-4.7-flash) =====
+async function aiVision(imgB64: string, caption: string) {
+  const r = await fetch("https://tech-ai.sbs/api/v1/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${AIX}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "cf:glm-4.7-flash",
+      messages: [{
+        role: "user",
+        content: [
+          { type: "text", text: "Kamu AI pribadi pemilik DuitMate. Jelaskan gambar ini santai, bahasa Indonesia, singkat & berguna (maks 5 kalimat). Fokus ke informasi penting: kalau struk/bukti transfer sebutkan jumlah & penerima, kalau screenshot error sebutkan errornya. Kalau ada teks, bacakan yang relevan." + (caption ? `\n\nPesan pemilik: ${caption}` : "") },
+          { type: "image_url", image_url: { url: `data:image/jpeg;base64,${imgB64}` } },
+        ],
+      }],
+    }),
+    signal: AbortSignal.timeout(60000),
+  });
+  const d = await r.json();
+  return d?.choices?.[0]?.message?.content ? stripFooter(d.choices[0].message.content) : null;
+}
+
+Deno.serve(async (req) => {
   try {
     // mode diagnosa: ?debug=1
     const u = new URL(req.url);
@@ -101,7 +122,27 @@ Deno.serve(async (req: Request) => {
     }
     const up = await req.json();
     const m = up?.message;
-    if (!m?.text || m.chat?.id !== OWNER) return new Response("ok");
+    if (!m || m.chat?.id !== OWNER) return new Response("ok");
+
+    // Foto/gambar -> AI lihat
+    if (m.photo) {
+      const ph = m.photo[m.photo.length - 1];
+      if ((ph.file_size ?? 0) > 5_000_000) {
+        await tg("sendMessage", { chat_id: m.chat.id, text: "⚠️ Gambar terlalu besar (maks 5MB). Kirim yang lebih kecil ya." });
+        return new Response("ok");
+      }
+      const f = await tg("getFile", { file_id: ph.file_id });
+      const bin = await fetch(`https://api.telegram.org/file/bot${TG_TOKEN}/${f.file_path}`, { signal: AbortSignal.timeout(30000) });
+      const buf = new Uint8Array(await bin.arrayBuffer());
+      let s = "";
+      for (let i = 0; i < buf.length; i += 8192) s += String.fromCharCode(...buf.subarray(i, i + 8192));
+      const b64 = btoa(s);
+      const desc = await aiVision(b64, String(m.caption ?? "").slice(0, 300));
+      await tg("sendMessage", { chat_id: m.chat.id, text: ("👀 " + (desc ?? "AI gagal baca gambar, coba kirim ulang.")).slice(0, 4000) });
+      return new Response("ok");
+    }
+
+    if (!m.text) return new Response("ok");
 
     const text = String(m.text).trim().slice(0, 500);
     const lower = text.toLowerCase();
