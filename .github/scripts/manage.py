@@ -28,23 +28,40 @@ def auto_reply(msg):
     m = (msg or "").lower()
     T = "— Tim DuitMate"
     is_bug = bool(re.search(r"error|eror|bug|gagal|rusak|salah|crash|tidak bisa", m))
-    # Coba AI dulu untuk balasan yang lebih manusiawi
+    # Coba AI dulu: Tech AI -> neoxr -> template
+    tkey = os.environ.get("TECH_AI_API_KEY", "").strip()
     aix = os.environ.get("AIX_APIKEY", "").strip()
-    if aix:
-        try:
+    kind = ("pelaporan bug/error - minta detail langkah dan device (HP/PC, APK/Chrome), status tetap ditangani"
+            if is_bug else "masukan/sapaan biasa - jawab sesuai isinya dengan hangat")
+    sys_p = ("Kamu mewakili Tim DuitMate (aplikasi keuangan PWA). Tulis balasan feedback: santai, "
+             f"maks 2 kalimat, bahasa Indonesia + emoji, akhiri '- Tim DuitMate'. Jenis feedback: {kind}.")
+    try:
+        if tkey:
+            body = json.dumps({"model": "kn:glm-4-6", "messages": [
+                {"role": "system", "content": sys_p},
+                {"role": "user", "content": msg[:300]}]}).encode()
+            r = urllib.request.Request("https://tech-ai.sbs/api/v1/chat/completions", data=body,
+                headers={"Authorization": f"Bearer {tkey}", "Content-Type": "application/json",
+                         "User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(r, timeout=60) as res:
+                d = json.loads(res.read().decode())
+                txt = d.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+                lines = [l for l in txt.splitlines()
+                         if not l.strip().startswith(">") and "AI Agent by" not in l and "tech-ai.sbs" not in l]
+                txt = "\n".join(lines).strip()
+                if txt:
+                    return txt[:280], ("new" if is_bug else "done")
+        if aix:
             from urllib.parse import quote
-            kind = "pelaporan bug/error - minta detail langkah dan device (HP/PC, APK/Chrome), status tetap ditangani" if is_bug else "masukan/sapaan biasa - jawab sesuai isinya dengan hangat"
-            q = (f"Tulis balasan singkat (maks 2 kalimat, santai, bahasa Indonesia + emoji) untuk feedback "
-                 f"aplikasi keuangan DuitMate. Jenis: {kind}. Akhiri dengan '- Tim DuitMate'. "
-                 f"Isi feedback: {msg[:200]}")
+            q = sys_p + "\nIsi feedback: " + msg[:200]
             with urllib.request.urlopen(urllib.request.Request(
                     f"https://api.neoxr.eu/api/deepseek?q={quote(q)}&apikey={aix}",
                     headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13)"}), timeout=45) as res:
                 d = json.loads(res.read().decode())
                 if d.get("status") and d["data"].get("message"):
                     return d["data"]["message"].strip()[:280], ("new" if is_bug else "done")
-        except Exception as e:
-            print("  (AI gagal, pakai template:", str(e)[:60], ")")
+    except Exception as e:
+        print("  (AI gagal, pakai template:", str(e)[:60], ")")
     if is_bug:
         return ("Terima kasih laporannya! Bisa tulis detailnya: langkah yang kamu lakukan "
                 "+ jenis device (HP/PC, APK/Chrome)? Langsung kucek " + T, "new")

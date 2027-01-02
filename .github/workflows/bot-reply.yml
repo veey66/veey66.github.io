@@ -16,4 +16,5 @@ jobs:
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
           AIX_APIKEY: ${{ secrets.AIX_APIKEY }}
+          TECH_AI_API_KEY: ${{ secrets.TECH_AI_API_KEY }}
         run: python3 .github/scripts/tg_reply.py

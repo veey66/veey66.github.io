@@ -40,5 +40,6 @@ jobs:
           EMAIL: ${{ github.event.inputs.email }}
           PESAN: ${{ github.event.inputs.pesan }}
           AIX_APIKEY: ${{ secrets.AIX_APIKEY }}
+          TECH_AI_API_KEY: ${{ secrets.TECH_AI_API_KEY }}
           HARI: ${{ github.event.inputs.hari }}
         run: python3 .github/scripts/manage.py

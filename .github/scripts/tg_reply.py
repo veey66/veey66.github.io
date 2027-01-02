@@ -43,25 +43,55 @@ updates = [u for u in up.get("result", [])
 if not updates:
     raise SystemExit(0)  # tidak ada pesan baru -> diam
 
+def ai_call(user_text, instr):
+    """Panggil AI: utama Tech AI (OpenAI-format), fallback neoxr/deepseek. None kalau semua gagal."""
+    import urllib.parse
+    tkey = os.environ.get("TECH_AI_API_KEY", "").strip()
+    if tkey:
+        try:
+            body = json.dumps({"model": "kn:glm-4-6", "messages": [
+                {"role": "system", "content": instr},
+                {"role": "user", "content": user_text[:1500]}]}).encode()
+            r = urllib.request.Request("https://tech-ai.sbs/api/v1/chat/completions", data=body,
+                headers={"Authorization": f"Bearer {tkey}", "Content-Type": "application/json",
+                         "User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(r, timeout=60) as res:
+                d = json.loads(res.read().decode())
+                msg = d.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+                if msg:
+                    # buang footer tanda tangan provider
+                    lines = [l for l in msg.splitlines()
+                             if not l.strip().startswith(">")
+                             and "AI Agent by" not in l
+                             and "tech-ai.sbs" not in l]
+                    return "\n".join(lines).strip()
+        except Exception as e:
+            print("  (Tech AI gagal:", str(e)[:80], ")")
+    if AIX:
+        try:
+            q = instr + "\n\nPesan/user content: " + user_text[:1000]
+            with urllib.request.urlopen(urllib.request.Request(
+                    f"https://api.neoxr.eu/api/deepseek?q={quote(q)}&apikey={AIX}",
+                    headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13)"}), timeout=45) as res:
+                d = json.loads(res.read().decode())
+                if d.get("status"):
+                    return d["data"]["message"]
+        except Exception as e:
+            print("  (neoxr gagal:", str(e)[:60], ")")
+    return None
+
+
 def ai_chat(user_text):
-    """Tanya AI (neoxr/deepseek) untuk pesan biasa. Fallback: pesan bantuan statis."""
-    if not AIX:
-        return "🤖 Mode AI belum aktif (secret AIX_APIKEY belum dipasang). Perintah tersedia: /orders, /ok <kode>, /pro <email> <hari>, /reply <pesan>"
-    from urllib.parse import quote
-    q = ("Kamu asisten admin DuitMate (aplikasi keuangan PWA milik pemilik ini) di Telegram. "
-         "Jawab santai, singkat (maks 3 kalimat), bahasa Indonesia, pakai emoji secukupnya. "
-         "Fitur DuitMate: catat transaksi, anggaran, tagihan, hutang-piutang, patungan, rekap, "
-         "Pro via QRIS (7hr Rp5rb/30hr Rp15rb/90hr Rp35rb), feedback & chat ke pemilik. "
-         "Kamu TIDAK bisa eksekusi apa pun; untuk aksi bilang pakai perintah /orders, /ok, /pro. "
-         "Pesan pemilik: " + user_text[:1000])
-    try:
-        with urllib.request.urlopen(urllib.request.Request(
-                f"https://api.neoxr.eu/api/deepseek?q={quote(q)}&apikey={AIX}",
-                headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13)"}), timeout=45) as res:
-            d = json.loads(res.read().decode())
-            return d["data"]["message"] if d.get("status") else "🤖 AI lagi error, coba lagi nanti."
-    except Exception as e:
-        return f"🤖 AI lagi error ({str(e)[:60]}). Perintah tetap jalan: /orders, /ok, /pro, /reply."
+    """Tanya AI untuk pesan biasa. Fallback: pesan bantuan statis."""
+    instr = ("Kamu asisten admin DuitMate (aplikasi keuangan PWA milik pemilik ini) di Telegram. "
+             "Jawab santai, singkat (maks 3 kalimat), bahasa Indonesia, pakai emoji secukupnya. "
+             "Fitur DuitMate: catat transaksi, anggaran, tagihan, hutang-piutang, patungan, rekap, "
+             "Pro via QRIS (7hr Rp5rb/30hr Rp15rb/90hr Rp35rb), feedback & chat ke pemilik. "
+             "Kamu TIDAK bisa eksekusi apa pun; untuk aksi bilang pakai perintah /orders, /ok, /pro, /reply.")
+    reply = ai_call(user_text, instr)
+    if not reply:
+        reply = "🤖 AI lagi error, coba lagi nanti. Perintah tetap jalan: /orders, /ok, /pro, /reply."
+    return reply
 
 
 for u in updates:
