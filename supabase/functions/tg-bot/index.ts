@@ -67,6 +67,23 @@ function nextExpiry(days: number, current?: string) {
 
 Deno.serve(async (req: Request) => {
   try {
+    // mode diagnosa: ?debug=1
+    const u = new URL(req.url);
+    if (u.searchParams.get("debug") === "1") {
+      let q = "ok";
+      try {
+        const t = await sb("GET", "/rest/v1/dm_orders?status=eq.pending&select=code&limit=5");
+        q = `pending=${t.length}`;
+      } catch (e) {
+        q = "err " + String(e).slice(0, 150);
+      }
+      return new Response(JSON.stringify({
+        sb_key_len: SB_KEY.length,
+        tg_len: TG_TOKEN.length,
+        aix_len: AIX.length,
+        orders: q,
+      }), { headers: { "Content-Type": "application/json" } });
+    }
     const up = await req.json();
     const m = up?.message;
     if (!m?.text || m.chat?.id !== OWNER) return new Response("ok");
