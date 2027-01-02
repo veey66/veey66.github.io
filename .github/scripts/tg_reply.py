@@ -36,14 +36,17 @@ if not up.get("ok"):
     raise SystemExit(f"getUpdates error: {up}")
 updates = [u for u in up.get("result", [])
            if (u.get("message") or {}).get("text")
-           and u["message"]["chat"]["id"] == int(CID)
-           and not u["message"]["text"].startswith("/")]
+           and u["message"]["chat"]["id"] == int(CID)]
 
 if not updates:
     raise SystemExit(0)  # tidak ada pesan baru -> diam
 
 for u in updates:
     text = u["message"]["text"].strip()[:500]
+
+    # Perintah tak dikenal (diawali / tapi bukan /pro /orders /ok) -> abaikan
+    if text.startswith("/") and not any(text.lower().startswith(c) for c in ("/pro", "/orders", "/ok")):
+        continue
 
     # Perintah: /orders = daftar order pending
     if text.lower().startswith("/orders"):
