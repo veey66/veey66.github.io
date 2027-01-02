@@ -1,0 +1,151 @@
+// Supabase Edge Function: tg-bot
+// Webhook Telegram -> balasan instan untuk pemilik DuitMate.
+// Perintah: /orders, /ok <kode>, /pro <email> <hari>, /reply <pesan>. Pesan lain -> AI (Tech AI).
+// Env secrets yang harus diset di dashboard: SUPABASE_SERVICE_KEY, TG_BOT_TOKEN, TECH_AI_API_KEY
+// Verify JWT harus OFF (dipanggil oleh Telegram).
+
+const SB_URL = "https://kpijxagnouapywulhknr.supabase.co";
+const SB_KEY = Deno.env.get("SUPABASE_SERVICE_KEY") ?? "";
+const TG_TOKEN = Deno.env.get("TG_BOT_TOKEN") ?? "";
+const AIX = Deno.env.get("TECH_AI_API_KEY") ?? "";
+const OWNER = 5532487749;
+
+const H = { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json" };
+
+async function sb(method: string, path: string, body?: unknown, extra?: Record<string, string>) {
+  const r = await fetch(SB_URL + path, {
+    method,
+    headers: extra ? { ...H, ...extra } : H,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const raw = await r.text();
+  return raw ? JSON.parse(raw) : [];
+}
+
+async function tg(method: string, params: Record<string, unknown>) {
+  await fetch(`https://api.telegram.org/bot${TG_TOKEN}/${method}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(params),
+  });
+}
+
+function stripFooter(t: string) {
+  return t.split("\n")
+    .filter((l) => !l.trim().startsWith(">") && !l.includes("AI Agent by") && !l.includes("tech-ai.sbs"))
+    .join("\n").trim();
+}
+
+async function ai(instr: string, user: string): Promise<string | null> {
+  if (!AIX) return null;
+  try {
+    const r = await fetch("https://tech-ai.sbs/api/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${AIX}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "kn:glm-4-6",
+        messages: [{ role: "system", content: instr }, { role: "user", content: user.slice(0, 1500) }],
+      }),
+    });
+    const d = await r.json();
+    const msg = d?.choices?.[0]?.message?.content?.trim();
+    return msg ? stripFooter(msg) : null;
+  } catch (_e) {
+    return null;
+  }
+}
+
+function nextExpiry(days: number, current?: string) {
+  const now = new Date();
+  let base = now;
+  if (current) {
+    const d = new Date(current);
+    if (!isNaN(d.getTime()) && d > now) base = d;
+  }
+  return new Date(base.getTime() + days * 86400000).toISOString().slice(0, 19) + "Z";
+}
+
+Deno.serve(async (req: Request) => {
+  try {
+    const up = await req.json();
+    const m = up?.message;
+    if (!m?.text || m.chat?.id !== OWNER) return new Response("ok");
+
+    const text = String(m.text).trim().slice(0, 500);
+    const lower = text.toLowerCase();
+    const reply = (t: string) => tg("sendMessage", { chat_id: m.chat.id, text: t.slice(0, 4000) });
+
+    if (lower === "/orders") {
+      const od = await sb("GET", "/rest/v1/dm_orders?status=eq.pending&order=created_at.desc&limit=10");
+      if (!od.length) { await reply("✅ Tidak ada order pending."); }
+      else {
+        const lines = od.map((r: any) =>
+          `• ${r.code} | ${r.email ?? "?"} | Rp${r.amount ?? "?"} | ${String(r.created_at).slice(5, 16).replace("T", " ")}`);
+        await reply("💳 Order pending:\n" + lines.join("\n") + "\n\nKonfirmasi: /ok <kode>");
+      }
+      return new Response("ok");
+    }
+
+    if (lower.startsWith("/ok ")) {
+      const kode = text.split(/\s+/)[1].trim().toUpperCase();
+      const od = await sb("GET", `/rest/v1/dm_orders?code=eq.${kode}`);
+      if (!od.length) { await reply(`⚠️ Order ${kode} tidak ditemukan.`); return new Response("ok"); }
+      const o = od[0];
+      if (o.status !== "pending") { await reply(`⚠️ Order ${kode} statusnya ${o.status} (bukan pending).`); return new Response("ok"); }
+      const amount = parseInt(o.amount ?? "0") || 0;
+      const days = amount <= 15000 ? 30 : (amount <= 35000 ? 90 : 7);
+      const email = String(o.email ?? "").toLowerCase().trim();
+      const cur = await sb("GET", `/rest/v1/pro_users?email=eq.${email}`);
+      const exp = nextExpiry(days, cur?.[0]?.expires_at);
+      await sb("POST", "/rest/v1/pro_users",
+        { email, plan: "pro", expires_at: exp },
+        { Prefer: "resolution=merge-duplicates,return=representation" });
+      await sb("PATCH", `/rest/v1/dm_orders?code=eq.${kode}`, { status: "paid" });
+      await reply(`💎 ${email} -> Pro +${days} hari (sampai ${exp.slice(0, 10)})\nOrder ${kode}: paid ✅`);
+      return new Response("ok");
+    }
+
+    if (lower.startsWith("/pro")) {
+      const parts = text.split(/\s+/);
+      if (parts.length < 2) { await reply("⚠️ Format: /pro <email> <hari>\nContoh: /pro onlyova@gmail.com 30"); return new Response("ok"); }
+      const email = parts[1].toLowerCase().trim();
+      const days = parts[2] && /^\d+$/.test(parts[2]) ? parseInt(parts[2]) : 30;
+      const cur = await sb("GET", `/rest/v1/pro_users?email=eq.${email}`);
+      const exp = nextExpiry(days, cur?.[0]?.expires_at);
+      await sb("POST", "/rest/v1/pro_users",
+        { email, plan: "pro", expires_at: exp },
+        { Prefer: "resolution=merge-duplicates,return=representation" });
+      await reply(`💎 ${email} -> Pro aktif sampai ${exp.slice(0, 10)} (+${days} hari)`);
+      return new Response("ok");
+    }
+
+    if (lower.startsWith("/reply")) {
+      const isi = text.slice(6).trim();
+      if (!isi) { await reply("⚠️ Format: /reply <pesan>\nContoh: /reply Halo makasih udah chat!"); return new Response("ok"); }
+      const last = await sb("GET", "/rest/v1/dm_chat?sender=eq.user&order=created_at.desc&limit=1&select=email");
+      if (!last.length) { await reply("⚠️ Tidak ada thread chat untuk dibalas."); return new Response("ok"); }
+      const email = last[0].email;
+      await sb("POST", "/rest/v1/dm_chat", { email, sender: "owner", msg: isi.slice(0, 500), handled: true });
+      await sb("PATCH", `/rest/v1/dm_chat?email=eq.${email}&sender=eq.user&handled=eq.false`, { handled: true });
+      await reply(`✅ Terkirim ke ${email}: ${isi.slice(0, 80)}`);
+      return new Response("ok");
+    }
+
+    if (lower.startsWith("/")) {
+      await reply("🤖 Perintah tersedia: /orders, /ok <kode>, /pro <email> <hari>, /reply <pesan>");
+      return new Response("ok");
+    }
+
+    // Pesan biasa -> AI
+    const instr = "Kamu asisten admin DuitMate (aplikasi keuangan PWA milik pemilik ini) di Telegram. " +
+      "Jawab santai, singkat (maks 3 kalimat), bahasa Indonesia, pakai emoji secukupnya. " +
+      "Fitur DuitMate: catat transaksi, anggaran, tagihan, hutang-piutang, patungan, rekap, " +
+      "Pro via QRIS (7hr Rp5rb/30hr Rp15rb/90hr Rp35rb), feedback & chat ke pemilik. " +
+      "Kamu TIDAK bisa eksekusi apa pun; untuk aksi bilang pakai perintah /orders, /ok, /pro, /reply.";
+    const r = await ai(instr, text);
+    await reply(r ?? "🤖 AI lagi error, coba lagi nanti. Perintah tetap jalan: /orders, /ok, /pro, /reply.");
+    return new Response("ok");
+  } catch (_e) {
+    return new Response("ok");
+  }
+});
