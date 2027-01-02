@@ -1,0 +1,37 @@
+name: Kelola DuitMate (admin)
+on:
+  workflow_dispatch:
+    inputs:
+      aksi:
+        description: "Pilih aksi"
+        required: true
+        default: "balas-feedback"
+        type: choice
+        options:
+          - balas-feedback
+          - aktifkan-pro
+          - cek-semua
+      email:
+        description: "Email (khusus aktifkan-pro)"
+        required: false
+        default: ""
+      hari:
+        description: "Masa pakai Pro dalam hari (khusus aktifkan-pro, mis. 30)"
+        required: false
+        default: "30"
+  schedule:
+    - cron: "0 2 * * *" # 09:00 WIB - balas feedback otomatis harian
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Jalankan aksi
+        env:
+          SB_URL: https://kpijxagnouapywulhknr.supabase.co
+          SB_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          AKSI: ${{ github.event.inputs.aksi || 'balas-feedback' }}
+          EMAIL: ${{ github.event.inputs.email }}
+          HARI: ${{ github.event.inputs.hari }}
+        run: python3 .github/scripts/manage.py

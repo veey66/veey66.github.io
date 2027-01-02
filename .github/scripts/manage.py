@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Admin DuitMate via GitHub Actions: balas feedback / aktifkan Pro / cek semua."""
+import os, json, re, datetime, urllib.request, urllib.error
+
+URL = os.environ["SB_URL"]; KEY = os.environ["SB_KEY"]
+AKSI = os.environ["AKSI"]; EMAIL = os.environ.get("EMAIL", "").strip().lower()
+HARI = int(os.environ.get("HARI") or "30")
+H = {"apikey": KEY, "Authorization": f"Bearer {KEY}", "Content-Type": "application/json"}
+
+
+def req(method, path, body=None, headers=None):
+    r = urllib.request.Request(
+        URL + path, method=method,
+        data=json.dumps(body).encode() if body else None,
+        headers=headers or H)
+    try:
+        with urllib.request.urlopen(r) as res:
+            raw = res.read().decode()
+            return json.loads(raw) if raw else []
+    except urllib.error.HTTPError as e:
+        print("  WARN HTTP", e.code, e.read().decode()[:200])
+        return []
+
+
+def auto_reply(msg):
+    m = (msg or "").lower()
+    T = "- Tim DuitMate"
+    if re.search(r"error|eror|bug|gagal|rusak|salah|crash|tidak bisa", m):
+        return ("Terima kasih laporannya! Bisa tulis detailnya: langkah yang kamu lakukan "
+                "+ jenis device (HP/PC, APK/Chrome)? Langsung kucek " + T, "new")
+    if re.search(r"halo|hai|hello|pengguna baru|gabung|daftar", m):
+        return ("Halo! Selamat datang di DuitMate 😄 Mulai catat transaksi pertamamu di tab +, "
+                "dan hubungkan Cloud Sync di tab Akun biar datanya aman " + T, "done")
+    if re.search(r"apa yang baru|update|versi|fitur baru", m):
+        return ("Baru: login kode Gmail, tampilan premium, rekap tahunan, anggaran kategori, "
+                "kalender arus kas, scan struk, dan banyak lagi! Detail di changelog di app 😄 " + T, "done")
+    if re.search(r"langgan|pro\b|harga|premium|vip|beli|upgrade", m):
+        return ("Buka tab Akun → Kelola Langganan → pilih paket Pro (7 hari Rp5.000 / "
+                "30 hari Rp15.000 / 90 hari Rp35.000) via QRIS ✨ " + T, "done")
+    if re.search(r"gratis|bebas|free", m):
+        return ("Betul, DuitMate gratis untuk fitur dasar 🆓 Pro opsional untuk fitur premium " + T, "done")
+    return ("Makasih banyak masukannya! 🙏 Akan ditimbang untuk pengembangan berikutnya " + T, "done")
+
+
+if AKSI in ("balas-feedback", "cek-semua"):
+    fb = req("GET", "/rest/v1/dm_feedback?status=eq.new&order=created_at.asc")
+    print(f"Feedback baru: {len(fb)}")
+    for r in fb:
+        reply, st = auto_reply(r.get("msg", ""))
+        body = {"reply": reply}
+        if st == "done":
+            body["status"] = "done"
+        req("PATCH", f"/rest/v1/dm_feedback?id=eq.{r['id']}", body)
+        tag = "done" if st == "done" else "NEW (bug)"
+        print(f"  - {r['email']}: {r['msg'][:40]} -> {tag}")
+    if AKSI == "balas-feedback" and not fb:
+        print("  (tidak ada feedback baru)")
+
+if AKSI == "aktifkan-pro":
+    if not EMAIL:
+        raise SystemExit("Isi input 'email' dulu!")
+    now = datetime.datetime.now(datetime.timezone.utc)
+    old = req("GET", f"/rest/v1/pro_users?email=eq.{EMAIL}")
+    base = now
+    if old and old[0].get("expires_at"):
+        try:
+            d = datetime.datetime.fromisoformat(old[0]["expires_at"].replace("+00:00", "+00:00"))
+            if d > now:
+                base = d  # perpanjang dari sisa yang masih aktif
+        except Exception:
+            pass
+    exp = (base + datetime.timedelta(days=HARI)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    req("POST", "/rest/v1/pro_users",
+        {"email": EMAIL, "plan": "pro", "expires_at": exp},
+        {**H, "Prefer": "resolution=merge-duplicates,return=representation"})
+    print(f"OK {EMAIL} -> Pro aktif sampai {exp} (+{HARI} hari)")
+
+if AKSI == "cek-semua":
+    pro = req("GET", "/rest/v1/pro_users?order=expires_at.desc")
+    print(f"\nUser Pro: {len(pro)}")
+    for r in pro:
+        print(f"  {r['email']}: sampai {str(r.get('expires_at'))[:10]}")
+    od = req("GET", "/rest/v1/dm_orders?status=eq.pending&order=created_at.desc")
+    print(f"\nOrder pending: {len(od)}")
+    for r in od:
+        print(f"  {r['code']} {r['email']} Rp{r['amount']} ({str(r['created_at'])[:10]})")
