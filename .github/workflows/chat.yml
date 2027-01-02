@@ -1,4 +1,6 @@
-name: Chat watch DuitMate
+name: Notifikasi DuitMate
+permissions:
+  contents: write
 on:
   schedule:
     - cron: "*/15 * * * *" # tiap 15 menit
@@ -9,10 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Notifikasi chat baru via Telegram
+      - name: Cek chat/feedback/order/pro/uptime -> bot Telegram
         env:
           SB_URL: https://kpijxagnouapywulhknr.supabase.co
           SB_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-        run: python3 .github/scripts/chat_notify.py
+        run: python3 .github/scripts/notify_all.py
