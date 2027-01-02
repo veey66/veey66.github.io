@@ -3,7 +3,7 @@ permissions:
   contents: write
 on:
   schedule:
-    - cron: "*/5 * * * *" # tiap 5 menit
+    - cron: "* * * * *" # tiap 1 menit
   workflow_dispatch:
 
 jobs:
