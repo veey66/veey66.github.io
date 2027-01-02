@@ -2,7 +2,9 @@
 """Admin DuitMate via GitHub Actions: balas feedback / aktifkan Pro / cek semua."""
 import os, json, re, datetime, urllib.request, urllib.error
 
-URL = os.environ["SB_URL"]; KEY = os.environ["SB_KEY"]
+URL = os.environ["SB_URL"]; KEY = os.environ["SB_KEY"].strip()
+if not KEY.startswith("eyJ"):
+    raise SystemExit("Secret SUPABASE_SERVICE_KEY belum terpasang / salah (harus diawali 'eyJ...'). Cek Settings > Secrets and variables > Actions.")
 AKSI = os.environ["AKSI"]; EMAIL = os.environ.get("EMAIL", "").strip().lower()
 HARI = int(os.environ.get("HARI") or "30")
 H = {"apikey": KEY, "Authorization": f"Bearer {KEY}", "Content-Type": "application/json"}
