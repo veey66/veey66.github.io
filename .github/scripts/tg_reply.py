@@ -45,6 +45,51 @@ if not updates:
 for u in updates:
     text = u["message"]["text"].strip()[:500]
 
+    # Perintah: /orders = daftar order pending
+    if text.lower().startswith("/orders"):
+        od = sb("GET", "/rest/v1/dm_orders?status=eq.pending&order=created_at.desc&limit=10")
+        if not od:
+            tg("sendMessage", {"chat_id": CID, "text": "✅ Tidak ada order pending."})
+        else:
+            lines = ["💳 Order pending:"]
+            for r in od:
+                t = str(r.get("created_at", ""))[5:16].replace("T", " ")
+                lines.append(f"• {r['code']} | {r.get('email','?')} | Rp{r.get('amount','?')} | {t}")
+            lines.append("\nKonfirmasi: /ok <kode>")
+            tg("sendMessage", {"chat_id": CID, "text": "\n".join(lines)})
+        continue
+
+    # Perintah: /ok <kode> = konfirmasi order -> aktifkan Pro sesuai nominal
+    if text.lower().startswith("/ok "):
+        kode = text.split()[1].strip().upper()
+        od = sb("GET", f"/rest/v1/dm_orders?code=eq.{kode}")
+        if not od:
+            tg("sendMessage", {"chat_id": CID, "text": f"⚠️ Order {kode} tidak ditemukan."})
+            continue
+        o = od[0]
+        if o.get("status") != "pending":
+            tg("sendMessage", {"chat_id": CID, "text": f"⚠️ Order {kode} statusnya {o.get('status')} (bukan pending)."})
+            continue
+        amount = int(o.get("amount") or 0)
+        hari = 30 if amount <= 15000 else (90 if amount <= 35000 else 7)
+        email = o.get("email", "").lower().strip()
+        from datetime import datetime as dt, timezone as tz
+        n = dt.now(tz.utc); base = n
+        old = sb("GET", f"/rest/v1/pro_users?email=eq.{email}")
+        if old and old[0].get("expires_at"):
+            try:
+                d = dt.fromisoformat(str(old[0]["expires_at"]).replace(" ", "T"))
+                if d.tzinfo is None: d = d.replace(tzinfo=tz.utc)
+                if d > n: base = d
+            except Exception: pass
+        exp = (base + timedelta(days=hari)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        sb("POST", "/rest/v1/pro_users", {"email": email, "plan": "pro", "expires_at": exp},
+           {"apikey": KEY, "Authorization": f"Bearer {KEY}", "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates,return=representation"})
+        sb("PATCH", f"/rest/v1/dm_orders?code=eq.{kode}", {"status": "paid"})
+        tg("sendMessage", {"chat_id": CID, "text": f"💎 {email} -> Pro +{hari} hari (sampai {exp[:10]})\nOrder {kode}: paid ✅"})
+        continue
+
     # Perintah aktivasi Pro: /pro <email> <hari>
     if text.lower().startswith("/pro"):
         parts = text.split()
