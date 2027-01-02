@@ -3,8 +3,11 @@
 // Env secrets: SUPABASE_SERVICE_KEY, TG_BOT_TOKEN, TECH_AI_API_KEY. Verify JWT OFF.
 // State anti-spam disimpan di tabel notify_state (id=1, data jsonb).
 
-const SB_URL = "https://kpijxagnouapywulhknr.supabase.co";
-const SB_KEY = Deno.env.get("SUPABASE_SERVICE_KEY") ?? "";
+// Env: SUPABASE_SERVICE_ROLE_KEY & SUPABASE_URL otomatis dari Supabase.
+// Manual (Secrets project-level): TG_BOT_TOKEN, TECH_AI_API_KEY.
+
+const SB_URL = Deno.env.get("SUPABASE_URL") ?? "https://kpijxagnouapywulhknr.supabase.co";
+const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SERVICE_KEY") ?? "";
 const TG_TOKEN = Deno.env.get("TG_BOT_TOKEN") ?? "";
 const AIX = Deno.env.get("TECH_AI_API_KEY") ?? "";
 const OWNER = 5532487749;
