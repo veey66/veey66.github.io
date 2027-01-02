@@ -37,7 +37,9 @@ def auto_reply(msg):
             q = (f"Tulis balasan singkat (maks 2 kalimat, santai, bahasa Indonesia + emoji) untuk feedback "
                  f"aplikasi keuangan DuitMate. Jenis: {kind}. Akhiri dengan '- Tim DuitMate'. "
                  f"Isi feedback: {msg[:200]}")
-            with urllib.request.urlopen(f"https://api.neoxr.eu/api/deepseek?q={quote(q)}&apikey={aix}", timeout=45) as res:
+            with urllib.request.urlopen(urllib.request.Request(
+                    f"https://api.neoxr.eu/api/deepseek?q={quote(q)}&apikey={aix}",
+                    headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13)"}), timeout=45) as res:
                 d = json.loads(res.read().decode())
                 if d.get("status") and d["data"].get("message"):
                     return d["data"]["message"].strip()[:280], ("new" if is_bug else "done")

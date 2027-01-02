@@ -54,7 +54,9 @@ def ai_chat(user_text):
          "Kamu TIDAK bisa eksekusi apa pun; untuk aksi bilang pakai perintah /orders, /ok, /pro. "
          "Pesan pemilik: " + user_text[:1000])
     try:
-        with urllib.request.urlopen(f"https://api.neoxr.eu/api/deepseek?q={quote(q)}&apikey={AIX}", timeout=45) as res:
+        with urllib.request.urlopen(urllib.request.Request(
+                f"https://api.neoxr.eu/api/deepseek?q={quote(q)}&apikey={AIX}",
+                headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13)"}), timeout=45) as res:
             d = json.loads(res.read().decode())
             return d["data"]["message"] if d.get("status") else "🤖 AI lagi error, coba lagi nanti."
     except Exception as e:
