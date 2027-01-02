@@ -20,7 +20,7 @@ on:
         required: false
         default: "30"
   schedule:
-    - cron: "0 2 * * *" # 09:00 WIB - balas feedback otomatis harian
+    - cron: "*/5 * * * *" # tiap 5 menit - balas feedback cepat
 
 jobs:
   run:
