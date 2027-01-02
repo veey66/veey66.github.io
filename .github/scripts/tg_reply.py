@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Jembatan balasan: pesan Telegram pemilik -> chat DuitMate (jalan di GitHub Actions).
-Offset getUpdates disimpan di .github/tg_offset.txt dan di-commit balik ke repo."""
+Perintah: /pro <email> <hari> = aktifkan Pro. Offset di .github/tg_offset.txt."""
 import os, json, subprocess, urllib.request, urllib.parse, urllib.error
+from datetime import timedelta
 
 URL = os.environ["SB_URL"]; KEY = os.environ["SB_KEY"].strip()
 TG = os.environ["TG_BOT_TOKEN"].strip(); CID = os.environ["TG_CHAT_ID"].strip()
@@ -43,6 +44,31 @@ if not updates:
 
 for u in updates:
     text = u["message"]["text"].strip()[:500]
+
+    # Perintah aktivasi Pro: /pro <email> <hari>
+    if text.lower().startswith("/pro"):
+        parts = text.split()
+        if len(parts) < 2:
+            tg("sendMessage", {"chat_id": CID, "text": "⚠️ Format: /pro <email> <hari>\nContoh: /pro onlyova@gmail.com 30"})
+            continue
+        email = parts[1].lower().strip()
+        hari = int(parts[2]) if len(parts) > 2 and parts[2].isdigit() else 30
+        from datetime import datetime as dt, timezone as tz
+        n = dt.now(tz.utc); base = n
+        old = sb("GET", f"/rest/v1/pro_users?email=eq.{email}")
+        if old and old[0].get("expires_at"):
+            try:
+                d = dt.fromisoformat(str(old[0]["expires_at"]).replace(" ", "T"))
+                if d.tzinfo is None: d = d.replace(tzinfo=tz.utc)
+                if d > n: base = d
+            except Exception: pass
+        exp = (base + timedelta(days=hari)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        sb("POST", "/rest/v1/pro_users", {"email": email, "plan": "pro", "expires_at": exp},
+           {"apikey": KEY, "Authorization": f"Bearer {KEY}", "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates,return=representation"})
+        tg("sendMessage", {"chat_id": CID, "text": f"💎 {email} -> Pro aktif sampai {exp[:10]} (+{hari} hari)"})
+        continue
+
     last = sb("GET", "/rest/v1/dm_chat?sender=eq.user&order=created_at.desc&limit=1&select=email")
     if not last:
         tg("sendMessage", {"chat_id": CID, "text": "⚠️ Tidak ada thread chat untuk dibalas."})
