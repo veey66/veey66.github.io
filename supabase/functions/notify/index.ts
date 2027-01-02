@@ -43,7 +43,27 @@ async function saveState(state) {
     { Prefer: "resolution=merge-duplicates" });
 }
 
-Deno.serve(async (_req) => {
+Deno.serve(async (req) => {
+  // mode diagnosa: ?debug=1 -> lapor status env + tes query
+  const url = new URL(req.url);
+  if (url.searchParams.get("debug") === "1") {
+    const diag: Record<string, unknown> = {
+      sb_key_len: (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "").length,
+      sb_key_alt_len: (Deno.env.get("SUPABASE_SERVICE_KEY") ?? "").length,
+      sb_url: Deno.env.get("SUPABASE_URL") ?? "-",
+      tg_len: (Deno.env.get("TG_BOT_TOKEN") ?? "").length,
+      aix_len: (Deno.env.get("TECH_AI_API_KEY") ?? "").length,
+    };
+    try {
+      const rows = await sb("GET", "/rest/v1/dm_chat?select=id&limit=1");
+      diag.query_ok = true;
+      diag.rows = rows.length;
+    } catch (e) {
+      diag.query_ok = false;
+      diag.query_err = String(e).slice(0, 200);
+    }
+    return new Response(JSON.stringify(diag), { headers: { "Content-Type": "application/json" } });
+  }
   const state = await getState();
   const msgs = [];
   const now = new Date();
