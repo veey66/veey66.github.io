@@ -148,6 +148,38 @@ Deno.serve(async (req: Request) => {
       return new Response("ok");
     }
 
+    // Perintah: /ingat <hari|YYYY-MM-DD> <pesan> -> pengingat
+    if (lower.startsWith("/ingat")) {
+      const parts = text.slice(6).trim().split(/\s+/);
+      const isi = text.slice(6).trim().replace(/^[^\s]+\s*/, "");
+      if (parts.length < 2 || !isi) {
+        await reply("⚠️ Format:\n/ingat 3 Bayar WiFi (3 hari lagi)\n/ingat 2027-01-27 Bayar WiFi");
+        return new Response("ok");
+      }
+      let due;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(parts[0])) {
+        due = new Date(parts[0] + "T09:00:00Z");
+      } else if (/^\d+$/.test(parts[0])) {
+        due = new Date(Date.now() + parseInt(parts[0]) * 86400000);
+      } else {
+        await reply("⚠️ Hari harus angka (mis. 3) atau tanggal YYYY-MM-DD");
+        return new Response("ok");
+      }
+      await sb("POST", "/rest/v1/dm_reminders",
+        { text: isi.slice(0, 200), due_at: due.toISOString(), done: false });
+      await reply(`⏰ Oke! ${isi.slice(0, 60)} — kuingatkan ${due.toISOString().slice(0, 10)}`);
+      return new Response("ok");
+    }
+
+    // Perintah: /reminders -> daftar pengingat
+    if (lower.startsWith("/reminders") || lower === "/ingat") {
+      const rem = await sb("GET", "/rest/v1/dm_reminders?done=eq.false&order=due_at.asc&limit=20");
+      if (!rem.length) { await reply("✅ Tidak ada pengingat aktif. Buat: /ingat 3 <pesan>"); return new Response("ok"); }
+      const lines = rem.map((r) => `⏰ ${String(r.due_at).slice(0, 10)} | ${r.text}`);
+      await reply("📋 Pengingat aktif:\n" + lines.join("\n"));
+      return new Response("ok");
+    }
+
     if (lower.startsWith("/")) {
       await reply("🤖 Perintah tersedia: /orders, /ok <kode>, /pro <email> <hari>, /reply <pesan>");
       return new Response("ok");

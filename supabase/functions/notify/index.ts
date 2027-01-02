@@ -1,15 +1,14 @@
-// Supabase Edge Function: notify
-// Notifikasi DuitMate -> bot Telegram pemilik. Dipanggil pg_cron tiap 15 menit.
-// Env secrets: SUPABASE_SERVICE_KEY, TG_BOT_TOKEN, TECH_AI_API_KEY. Verify JWT OFF.
-// State anti-spam disimpan di tabel notify_state (id=1, data jsonb).
-
-// Env: SUPABASE_SERVICE_ROLE_KEY & SUPABASE_URL otomatis dari Supabase.
-// Manual (Secrets project-level): TG_BOT_TOKEN, TECH_AI_API_KEY.
+// Supabase Edge Function: notify — pusat notifikasi & laporan DuitMate.
+// Dipanggil pg_cron:
+//   */15 * * * *  -> notifikasi rutin (chat/feedback/order/pro/uptime/actions/reminder/lambat)
+//   0 1 * * *     -> ?mode=report  (laporan harian 09:00 WIB)
+//   0 1 * * 1     -> ?mode=weekly  (rekap mingguan Senin 09:00 WIB)
+// Env: SUPABASE_SERVICE_ROLE_KEY & SUPABASE_URL otomatis; TG_BOT_TOKEN manual.
+// State anti-spam di tabel notify_state (id=1). Reminder di tabel dm_reminders.
 
 const SB_URL = Deno.env.get("SUPABASE_URL") ?? "https://kpijxagnouapywulhknr.supabase.co";
 const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SERVICE_KEY") ?? "";
 const TG_TOKEN = Deno.env.get("TG_BOT_TOKEN") ?? "";
-const AIX = Deno.env.get("TECH_AI_API_KEY") ?? "";
 const OWNER = 5532487749;
 
 const H = { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json" };
@@ -34,7 +33,7 @@ async function tgSend(text) {
 
 async function getState() {
   const rows = await sb("GET", "/rest/v1/notify_state?id=eq.1&select=data");
-  return (rows?.[0]?.data) ?? { feedback_ids: [], order_codes: [], pro_warned: [], up: true };
+  return (rows?.[0]?.data) ?? { feedback_ids: [], order_codes: [], pro_warned: [], up: true, warned_fb: [], warned_od: [], gh_fail: false };
 }
 
 async function saveState(state) {
@@ -43,31 +42,10 @@ async function saveState(state) {
     { Prefer: "resolution=merge-duplicates" });
 }
 
-Deno.serve(async (req) => {
-  // mode diagnosa: ?debug=1 -> lapor status env + tes query
-  const url = new URL(req.url);
-  if (url.searchParams.get("debug") === "1") {
-    const diag: Record<string, unknown> = {
-      sb_key_len: (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "").length,
-      sb_key_alt_len: (Deno.env.get("SUPABASE_SERVICE_KEY") ?? "").length,
-      sb_url: Deno.env.get("SUPABASE_URL") ?? "-",
-      tg_len: (Deno.env.get("TG_BOT_TOKEN") ?? "").length,
-      aix_len: (Deno.env.get("TECH_AI_API_KEY") ?? "").length,
-    };
-    try {
-      const rows = await sb("GET", "/rest/v1/dm_chat?select=id&limit=1");
-      diag.query_ok = true;
-      diag.rows = rows.length;
-    } catch (e) {
-      diag.query_ok = false;
-      diag.query_err = String(e).slice(0, 200);
-    }
-    return new Response(JSON.stringify(diag), { headers: { "Content-Type": "application/json" } });
-  }
-  const state = await getState();
-  const msgs = [];
-  const now = new Date();
+const BUG_RE = /error|eror|bug|gagal|rusak|salah|crash|tidak bisa/i;
 
+// ===== cek rutin (tiap 15 menit) =====
+async function routine(state, msgs) {
   // 1. Chat user baru
   try {
     const chats = await sb("GET", "/rest/v1/dm_chat?sender=eq.user&handled=eq.false&order=created_at.asc");
@@ -137,10 +115,133 @@ Deno.serve(async (req) => {
     if (state.up) { msgs.push("🔴 WEBSITE DOWN! https://veey66.github.io tidak merespons."); state.up = false; }
   }
 
-  if (!msgs.length) return new Response("nothing");
-  for (const m of msgs) {
-    try { await tgSend(m); } catch (e) { console.log("tg err", e); }
+  // 6. Feedback bug nanggung (>24 jam masih new)
+  try {
+    const fb = await sb("GET", "/rest/v1/dm_feedback?status=eq.new&order=created_at.asc&limit=50");
+    const warned = new Set(state.warned_fb);
+    const stuck = fb.filter((r) => BUG_RE.test(r.msg ?? "") && Date.now() - new Date(r.created_at).getTime() > 86400000);
+    const lines = [];
+    for (const r of stuck) {
+      if (!warned.has(String(r.id))) {
+        lines.push(`• ${r.email ?? "?"} (${String(r.created_at).slice(5, 16)}): ${String(r.msg).slice(0, 50)}`);
+        state.warned_fb.push(String(r.id));
+      }
+    }
+    state.warned_fb = state.warned_fb.slice(-100);
+    if (lines.length) msgs.push("🐛 Feedback BUG nanggung >24 jam (jangan dilupa!):\n" + lines.join("\n"));
+  } catch (e) { console.log("stuck fb err", e); }
+
+  // 7. Order pending menggantung >3 hari
+  try {
+    const od = await sb("GET", "/rest/v1/dm_orders?status=eq.pending&order=created_at.asc&limit=50");
+    const warned = new Set(state.warned_od);
+    const lines = [];
+    for (const r of od) {
+      if (Date.now() - new Date(r.created_at).getTime() > 3 * 86400000 && !warned.has(r.code)) {
+        lines.push(`• ${r.code} | ${r.email ?? "?"} | Rp${r.amount ?? "?"} (${String(r.created_at).slice(0, 10)})`);
+        state.warned_od.push(r.code);
+      }
+    }
+    state.warned_od = state.warned_od.slice(-100);
+    if (lines.length) msgs.push("🕰️ Order pending >3 hari (bayar belum? batalin?):\n" + lines.join("\n"));
+  } catch (e) { console.log("stuck od err", e); }
+
+  // 8. GitHub Actions gagal (uptime/notify workflow)
+  try {
+    const r = await fetch("https://api.github.com/repos/veey66/veey66.github.io/actions/runs?per_page=5", {
+      headers: { "User-Agent": "duitmate-notify", "Accept": "application/vnd.github+json" },
+      signal: AbortSignal.timeout(20000),
+    });
+    if (r.ok) {
+      const d = await r.json();
+      const fail = (d.workflow_runs ?? []).some((w) => w.conclusion === "failure" && w.name !== "pages build and deployment");
+      if (fail && !state.gh_fail) msgs.push("⚠️ Ada GitHub Actions yang GAGAL — cek: https://github.com/veey66/veey66.github.io/actions");
+      state.gh_fail = fail;
+    }
+  } catch (_e) { /* API limit -> abaikan */ }
+
+  // 9. Reminder jatuh tempo
+  try {
+    const rem = await sb("GET", "/rest/v1/dm_reminders?done=eq.false&due_at=lte." + new Date().toISOString());
+    if (rem.length) {
+      const lines = rem.map((r) => `⏰ ${r.text} (jatuh tempo ${String(r.due_at).slice(0, 10)})`);
+      msgs.push("📋 PENGINGAT:\n" + lines.join("\n"));
+      for (const r of rem) await sb("PATCH", `/rest/v1/dm_reminders?id=eq.${r.id}`, { done: true });
+    }
+  } catch (e) { console.log("reminder err", e); }
+}
+
+// ===== laporan harian (09:00 WIB) =====
+async function report(state, msgs) {
+  const now = Date.now();
+  const d24 = new Date(now - 86400000).toISOString();
+  const d48 = new Date(now - 2 * 86400000).toISOString();
+  try {
+    const vis = await sb("GET", `/rest/v1/dm_visits?created_at=gte.${d24}&select=id`);
+    const visPrev = await sb("GET", `/rest/v1/dm_visits?created_at=gte.${d48}&created_at=lt.${d24}&select=id`);
+    const fb = await sb("GET", `/rest/v1/dm_feedback?created_at=gte.${d24}&select=id,msg,status`);
+    const ch = await sb("GET", `/rest/v1/dm_chat?sender=eq.user&created_at=gte.${d24}&select=id`);
+    const od = await sb("GET", "/rest/v1/dm_orders?status=eq.pending&select=code");
+    const pro = await sb("GET", "/rest/v1/pro_users?select=email");
+    const grow = visPrev.length ? Math.round(((vis.length - visPrev.length) / visPrev.length) * 100) : null;
+    const bugs = fb.filter((r) => BUG_RE.test(r.msg ?? "")).length;
+    const spike = vis.length > visPrev.length * 2 && vis.length >= 20;
+    msgs.push(
+      "📊 LAPORAN HARIAN DuitMate\n" +
+      `👥 Kunjungan 24 jam: ${vis.length}` + (grow !== null ? ` (${grow >= 0 ? "+" : ""}${grow}% dari kemarin)` : "") + (spike ? " 🔥 RAMAI!" : "") + "\n" +
+      `💬 Chat baru: ${ch.length}\n📬 Feedback baru: ${fb.length}${bugs ? ` (${bugs} bug! 🐛)` : ""}\n` +
+      `💳 Order pending: ${od.length}\n💎 User Pro aktif: ${pro.length}\n\n` +
+      "Semangat ngelola! 🚀"
+    );
+  } catch (e) { console.log("report err", e); }
+}
+
+// ===== rekap mingguan (Senin 09:00 WIB) =====
+async function weekly(msgs) {
+  const now = Date.now();
+  const d7 = new Date(now - 7 * 86400000).toISOString();
+  try {
+    const vis = await sb("GET", `/rest/v1/dm_visits?created_at=gte.${d7}&select=id`);
+    const fb = await sb("GET", `/rest/v1/dm_feedback?created_at=gte.${d7}&select=id`);
+    const ch = await sb("GET", `/rest/v1/dm_chat?sender=eq.user&created_at=gte.${d7}&select=id`);
+    const od = await sb("GET", `/rest/v1/dm_orders?created_at=gte.${d7}&status=eq.paid&select=id,amount`);
+    const income = od.reduce((a, r) => a + (parseInt(r.amount) || 0), 0);
+    msgs.push(
+      "📈 REKAP MINGGUAN DuitMate\n" +
+      `👥 Kunjungan: ${vis.length}\n📬 Feedback: ${fb.length}\n💬 Chat: ${ch.length}\n` +
+      `💳 Order paid: ${od.length} (Rp${income.toLocaleString("id-ID")})\n\n` +
+      "Mantap terus! 💪"
+    );
+  } catch (e) { console.log("weekly err", e); }
+}
+
+Deno.serve(async (req) => {
+  const url = new URL(req.url);
+  if (url.searchParams.get("debug") === "1") {
+    let q = "ok";
+    try {
+      const t = await sb("GET", "/rest/v1/dm_chat?select=id&limit=1");
+      q = `rows=${t.length}`;
+    } catch (e) { q = "err " + String(e).slice(0, 120); }
+    return new Response(JSON.stringify({
+      sb_key_len: SB_KEY.length, tg_len: TG_TOKEN.length, query: q,
+    }), { headers: { "Content-Type": "application/json" } });
   }
-  await saveState(state);
-  return new Response(`sent ${msgs.length}`);
+
+  const state = await getState();
+  const msgs = [];
+  const mode = url.searchParams.get("mode") ?? "";
+
+  if (mode === "report") await report(state, msgs);
+  else if (mode === "weekly") await weekly(msgs);
+  else await routine(state, msgs);
+
+  if (msgs.length) {
+    for (const m of msgs) {
+      try { await tgSend(m); } catch (e) { console.log("tg err", e); }
+    }
+    await saveState(state);
+    return new Response(`sent ${msgs.length}`);
+  }
+  return new Response("nothing");
 });
