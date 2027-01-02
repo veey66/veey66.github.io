@@ -176,7 +176,13 @@ async function execAksi(req) {
       const pro = await sb("GET", "/rest/v1/pro_users?select=email,expires_at");
       const fb = await sb("GET", "/rest/v1/dm_feedback?status=eq.new&select=id");
       const inc = paid.reduce((s, r) => s + (parseInt(r.amount) || 0), 0);
-      return `kunjungan 24 jam: ${vis1.length}, 7 hari: ${vis7.length}; order paid: ${paid.length} (Rp${inc.toLocaleString("id-ID")}); order pending: ${od.length} (${od.map((o) => o.code + " Rp" + o.amount).join(", ")}); pro aktif: ${pro.filter((p) => p.expires_at > now).length}/${pro.length}; feedback baru: ${fb.length}`;
+      const pot = od.reduce((s, r) => s + (parseInt(r.amount) || 0), 0);
+      return "Statistik DuitMate:\n" +
+        `👥 Kunjungan\n• 24 jam: ${vis1.length}\n• 7 hari: ${vis7.length}\n\n` +
+        `💰 Income\n• Order paid: ${paid.length} (total Rp${inc.toLocaleString("id-ID")})\n` +
+        `• Order pending: ${od.length} (potensi Rp${pot.toLocaleString("id-ID")})${od.length ? "\n• Kode: " + od.map((o) => `${o.code} Rp${o.amount}`).join(" · ") : ""}\n\n` +
+        `💎 User Pro aktif: ${pro.filter((p) => p.expires_at > now).length} dari ${pro.length}\n` +
+        `📬 Feedback baru: ${fb.length}`;
     }
     if (a === "cek_feedback") {
       const fb = await sb("GET", "/rest/v1/dm_feedback?status=eq.new&order=created_at.desc&limit=10");
